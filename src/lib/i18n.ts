@@ -12,6 +12,12 @@ export const UI_COPY: Record<
       mapSim: string;
       health: string;
     };
+    shortTabs: {
+      store: string;
+      ims: string;
+      mapSim: string;
+      health: string;
+    };
     heroEyebrow: string;
     heroTitle: string;
     heroTitleItalic: string;
@@ -41,28 +47,34 @@ export const UI_COPY: Record<
   }
 > = {
   es: {
-    brandSub: 'Salcoatitán · Red Ruta de las Flores',
+    brandSub: 'Occidente de El Salvador · Ruta de las Flores a Santa Ana',
     pdfCatalogBtn: 'Catálogo PDF',
     cartBtn: 'Pedido',
     tabs: {
-      store: 'Tienda y Guía',
-      ims: 'Foto-IMS',
-      mapSim: 'GPS y Sim',
-      health: 'Salud Pública',
+      store: 'Vista Cliente',
+      ims: 'Vista Farmacia',
+      mapSim: 'Diego · Orquestador',
+      health: 'Médico y Clínica',
     },
-    heroEyebrow: '01 / Botica Rural y Red de Distribución · Salcoatitán, El Salvador',
+    shortTabs: {
+      store: 'Cliente',
+      ims: 'Farmacia',
+      mapSim: 'Diego',
+      health: 'Médico',
+    },
+    heroEyebrow: 'Red Occidental · Salcoatitán, Sonsonate Norte, Ataco, Acajutla, Ahuachapán y Santa Ana',
     heroTitle: 'Medicinas y vitaminas en tu pueblo,',
     heroTitleItalic: 'sin perder cuatro horas en bus.',
     heroDek:
-      'Consulta existencias reales entre Salcoatitán, Santa Catarina Masahuat, Juayúa y Nahuizalco. Compra por pastilla, blíster o caja completa con envío en moto a $1 dentro de 5 km ($2 zona extendida) o recibe el catálogo en fotos por WhatsApp.',
-    heroStat1Label: 'Envío estándar ≤5 km',
+      'Encuentra existencias reales desde Acajutla y Sonsonate Norte hasta Apaneca, Ataco, Ahuachapán y Santa Ana. Compra por pastilla, blíster o caja, pide un encargo especial si no está en estante, o recibe el catálogo ilustrado en WhatsApp.',
+    heroStat1Label: 'Envío local ≤5 km',
     heroStat2Label: 'Zona extendida >5 km',
     heroStat3Label: 'Foto-IMS por farmacia',
     triageTitle: 'Asistente de Síntomas y Buscador de Stock 24/7',
     triageSubtitle:
-      '¿Te sientes mal después de horario o buscas algo difícil de hallar como Atarax, Melatonina o crema antihemorroidal? Pregunta aquí antes de hacer llamadas o tomar un bus.',
+      '¿Tienes fiebre o malestar después de horario, o buscas algo difícil de hallar como Atarax, Melatonina o crema antihemorroidal? Pregunta aquí antes de llamar a diez farmacias.',
     triagePlaceholder:
-      'Ej: "Tengo fiebre, dolor de estómago y mucha diarrea" o "¿Tienen Atarax o Vitamina D3 hoy?"',
+      'Ej: "Tengo fiebre, dolor de estómago y mucha diarrea" o "¿Tienen Atarax o Escitalopram?"',
     triageSend: 'Consultar',
     triagePatientMode: 'Paciente',
     triageDoctorMode: 'Vista Médica',
@@ -70,11 +82,11 @@ export const UI_COPY: Record<
       'Orientación automatizada preliminar — si estás muy enfermo, acude a un médico o clínica local.',
     possibleCausesLabel: 'Posibles causas orientativas',
     redFlagLabel: 'Cuándo consultar al médico',
-    matchedStockLabel: 'Disponible hoy en la red regional',
+    matchedStockLabel: 'Disponible hoy en la red occidental',
     catalogTitle: 'Catálogo Regional en Vivo',
     catalogSubtitle:
-      'Elige entre 1 pastilla suelta, 1 blíster de 10 o caja completa. Inventario compartido entre farmacias aliadas.',
-    searchPlaceholder: 'Buscar Melatonina, Atarax, Vitamina D, Suero, Gripe...',
+      'Elige entre 1 pastilla suelta, 1 blíster de 10 o caja completa. ¿Buscas un medicamento caro o de especialidad que no aparece? Haz un Encargo Especial abajo.',
+    searchPlaceholder: 'Buscar Melatonina, Atarax, Vitamina D, Escitalopram, Suero...',
     categories: {
       all: 'Todo',
       'scarce-supplements': 'Suplementos Escasos',
@@ -88,31 +100,37 @@ export const UI_COPY: Record<
     addToOrder: 'Agregar',
     stockedAt: 'En stock en',
     deliveryRuleBanner:
-      'Despacho 2× al día (10:00 AM y 4:00 PM) · $1.00 hasta 5 km desde farmacia con stock · $2.00 más allá de 5 km · Pago en USD o Bitcoin.',
+      'Despacho 2× al día (10:00 AM y 4:00 PM) · $1.00 hasta 5 km desde farmacia con stock · $2.00 zona extendida · Pago en USD o Bitcoin.',
   },
   en: {
-    brandSub: 'Salcoatitán · Ruta de las Flores Network',
+    brandSub: 'Western El Salvador · Ruta de las Flores to Santa Ana',
     pdfCatalogBtn: 'PDF Catalog',
     cartBtn: 'Order',
     tabs: {
-      store: 'Store & Guide',
-      ims: 'Photo-IMS',
-      mapSim: 'GPS & Sim',
-      health: 'Public Health',
+      store: 'Customer View',
+      ims: 'Pharmacy View',
+      mapSim: 'Diego · Orchestrator',
+      health: 'Doctor & Clinic',
     },
-    heroEyebrow: '01 / Rural Apothecary & Distribution Router · Salcoatitán, El Salvador',
+    shortTabs: {
+      store: 'Shop',
+      ims: 'Store',
+      mapSim: 'Diego',
+      health: 'Doctor',
+    },
+    heroEyebrow: 'Western Corridor · Salcoatitán, Sonsonate Norte, Ataco, Acajutla, Ahuachapán & Santa Ana',
     heroTitle: 'Essential medicine in your town,',
     heroTitleItalic: 'without a four-hour bus trip.',
     heroDek:
-      'Check live inventory across Salcoatitán, Santa Catarina Masahuat, Juayúa, and Nahuizalco. Buy by single pill, 10-blister, or full box with $1 moto delivery within 5 km ($2 beyond 5 km), or export a WhatsApp picture PDF in one tap.',
-    heroStat1Label: 'Standard delivery ≤5 km',
+      'Check live stock from Acajutla and Sonsonate Norte across Apaneca, Ataco, Ahuachapán, and Santa Ana. Buy by single pill, 10-blister, or full box — or place a pin-drop Special Order for expensive specialty meds.',
+    heroStat1Label: 'Local delivery ≤5 km',
     heroStat2Label: 'Extended zone >5 km',
     heroStat3Label: 'Partner Photo-IMS fee',
     triageTitle: '24/7 Symptom Diagnostics & Live Stock Finder',
     triageSubtitle:
       'Sick after hours or searching for scarce items like Atarax, Melatonin, Magnesium, or hemorrhoid cream? Get preliminary guidance and verified nearby stock before calling around.',
     triagePlaceholder:
-      'e.g. "I have a fever, stomach pain, and lots of diarrhea" or "Who has Atarax or Vitamin D3 today?"',
+      'e.g. "I have a fever, stomach pain, and lots of diarrhea" or "Can you get Escitalopram or Atarax?"',
     triageSend: 'Ask Assistant',
     triagePatientMode: 'Patient',
     triageDoctorMode: 'Doctor View',
@@ -120,11 +138,11 @@ export const UI_COPY: Record<
       'Automated preliminary guest estimate — if you feel seriously ill, please see a doctor right away.',
     possibleCausesLabel: 'Possible common causes',
     redFlagLabel: 'When to see a doctor immediately',
-    matchedStockLabel: 'Verified in stock nearby today',
+    matchedStockLabel: 'Verified in stock across Western corridor',
     catalogTitle: 'Live Regional Catalog',
     catalogSubtitle:
-      'Choose 1 single pill, 1 blister (10), or a full box. Shared live visibility across partner pharmacies so no single store carries all inventory cost.',
-    searchPlaceholder: 'Search Melatonin, Atarax, Vitamin D, Electrolytes, Cold...',
+      'Choose 1 single pill, 1 blister (10), or a full box. Need an expensive specialty item not on a small town shelf? Submit a Special Order below.',
+    searchPlaceholder: 'Search Melatonin, Atarax, Vitamin D, Escitalopram, Electrolytes...',
     categories: {
       all: 'All',
       'scarce-supplements': 'Scarce Supplements',
@@ -138,6 +156,6 @@ export const UI_COPY: Record<
     addToOrder: 'Add',
     stockedAt: 'In stock at',
     deliveryRuleBanner:
-      'Dispatched 2× daily (10:00 AM & 4:00 PM) · $1.00 within 5 km of stocked hub · $2.00 past 5 km · Pay with USD or Bitcoin.',
+      'Dispatched 2× daily (10:00 AM & 4:00 PM) · $1.00 within 5 km of stocked hub · $2.00 extended zone · Pay with USD or Bitcoin.',
   },
 };

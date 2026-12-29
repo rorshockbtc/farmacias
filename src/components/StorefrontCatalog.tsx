@@ -5,6 +5,7 @@ import {
   Bike,
   Check,
   MapPin,
+  PackageSearch,
   Pill,
   Plus,
   Search,
@@ -13,6 +14,8 @@ import {
 import { useAppState } from '@/context/AppStateContext';
 import {
   DELIVERY_DESTINATIONS,
+  getDestName,
+  getPharmacyShortName,
   PHARMACY_NETWORK,
   routeOrderToNearestHub,
 } from '@/lib/geo-delivery';
@@ -41,8 +44,10 @@ export function StorefrontCatalog() {
     selectedDestId,
     setSelectedDestId,
     customGpsPin,
+    openSpecialOrder,
   } = useAppState();
   const copy = UI_COPY[lang];
+  const isEs = lang === 'es';
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string>('all');
@@ -53,7 +58,7 @@ export function StorefrontCatalog() {
   const targetCoords = customGpsPin ? customGpsPin.coords : activeDestination.coords;
 
   const liveQuote = useMemo(
-    () => routeOrderToNearestHub(targetCoords, undefined, 'salcoatitan-flagship'),
+    () => routeOrderToNearestHub(targetCoords, undefined, 'nearest-network-node'),
     [targetCoords]
   );
 
@@ -76,25 +81,25 @@ export function StorefrontCatalog() {
   return (
     <section className="py-8 sm:py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Live 5 km Salcoatitán Delivery Strip */}
-        <div className="mb-8 flex flex-col gap-4 border-y border-[var(--a-rule)] bg-[var(--a-surface)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        {/* Live Western El Salvador Delivery Strip */}
+        <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-[#0057B8]/20 bg-[var(--a-blue-soft)]/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-sm font-semibold text-[var(--a-ink)]">
-              <Bike className="h-4 w-4 shrink-0 text-[var(--a-accent)]" aria-hidden="true" />
+            <p className="flex items-center gap-2 text-sm font-semibold text-[#004A9F]">
+              <Bike className="h-4 w-4 shrink-0 text-[#FA299E]" aria-hidden="true" />
               <span>
-                {lang === 'es'
-                  ? 'Calculador de envío desde Salcoatitán (Radio 5 km)'
-                  : 'Delivery calculator from Salcoatitán (5 km radius rule)'}
+                {isEs
+                  ? 'Calculador de envío occidental (Radio local 5 km)'
+                  : 'Western corridor delivery quote (5 km local radius)'}
               </span>
             </p>
-            <p className="mt-1 text-xs text-[var(--a-muted)]">
+            <p className="mt-1 text-xs text-[var(--a-ink)]/80">
               {copy.deliveryRuleBanner}
             </p>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <label htmlFor="dest-select" className="sr-only">
-              {lang === 'es' ? 'Tu pueblo o cantón' : 'Your town or canton'}
+              {isEs ? 'Tu pueblo o zona' : 'Your town or area'}
             </label>
             <select
               id="dest-select"
@@ -104,16 +109,16 @@ export function StorefrontCatalog() {
             >
               {DELIVERY_DESTINATIONS.map((dest) => (
                 <option key={dest.id} value={dest.id}>
-                  {dest.name}
+                  {getDestName(dest, lang)}
                 </option>
               ))}
             </select>
 
             <div
-              className={`font-code inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold ${
+              className={`font-num inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-xs font-bold ${
                 liveQuote.withinStandardRadius
-                  ? 'bg-[var(--wc-sage-soft)] text-[var(--a-accent-text)]'
-                  : 'bg-[var(--wc-ochre-soft)] text-[var(--wc-terracotta)]'
+                  ? 'bg-[#0057B8] text-white'
+                  : 'bg-[#FACC15] text-[#111827]'
               }`}
             >
               <MapPin className="h-4 w-4" aria-hidden="true" />
@@ -127,12 +132,12 @@ export function StorefrontCatalog() {
         {/* Heading + Search */}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-code text-xs font-semibold uppercase tracking-wider text-[var(--a-accent-text)]">
-              {lang === 'es'
-                ? `03 / ${inventory.length} Productos Activos en la Red`
-                : `03 / ${inventory.length} Active Network SKUs`}
-            </p>
-            <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-[var(--a-ink)] sm:text-3xl">
+            <span className="inline-flex rounded-full bg-[var(--a-pink-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-pink-text)]">
+              {isEs
+                ? `${inventory.length} medicamentos activos en Occidente`
+                : `${inventory.length} active SKUs across Western corridor`}
+            </span>
+            <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--a-ink)] sm:text-3xl">
               {copy.catalogTitle}
             </h2>
             <p className="mt-1.5 max-w-[60ch] text-base text-[var(--a-muted)]">
@@ -167,8 +172,8 @@ export function StorefrontCatalog() {
                 onClick={() => setCategory(cat)}
                 className={`h-11 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[var(--a-ink)] text-[var(--a-well)]'
-                    : 'border border-[var(--a-rule)] bg-[var(--a-surface)] text-[var(--a-ink)] hover:bg-[var(--a-well)]'
+                    ? 'bg-[#0057B8] text-white'
+                    : 'border border-[var(--a-rule)] bg-[var(--a-well)] text-[var(--a-ink)] hover:border-[#0057B8]'
                 }`}
               >
                 {copy.categories[cat]}
@@ -177,21 +182,70 @@ export function StorefrontCatalog() {
           })}
         </div>
 
-        {/* Hairline Product Ledger (Zero Nested Card Soup) */}
-        <div className="mt-6 divide-y divide-[var(--a-rule)] border-y border-[var(--a-rule)]">
-          {filteredProducts.map((product) => (
-            <ProductLedgerRow
-              key={product.id}
-              product={product}
-              lang={lang}
-              selectedUnit={getSelectedUnit(product.id)}
-              onSelectUnit={(unit) =>
-                setUnitSelection((prev) => ({ ...prev, [product.id]: unit }))
-              }
-              onAdd={(unit) => addToCart(product.id, unit)}
-            />
-          ))}
+        {/* Special Order / Out-of-Stock Callout Banner (Solves $40-$50 small-pharmacy carry problem) */}
+        <div className="mt-6 flex flex-col gap-3 rounded-2xl border-2 border-[#FA299E]/30 bg-[var(--a-pink-soft)]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="min-w-0">
+            <p className="font-display text-base font-semibold text-[var(--a-ink)]">
+              {isEs
+                ? '¿Buscas un medicamento caro o de especialidad ($40–$50) que no ves aquí?'
+                : 'Looking for an out-of-stock or $40–$50 specialty medicine (like an antidepressant or inhaler)?'}
+            </p>
+            <p className="mt-0.5 text-sm text-[var(--a-muted)]">
+              {isEs
+                ? 'Deja tu pin GPS y síntomas: Diego verifica con distribuidores en Santa Ana o Sonsonate y te responde cuánto tarda y si podemos entregártelo.'
+                : 'Share your GPS pin and indications — Diego checks Santa Ana & Sonsonate specialty hubs and quotes delivery without small village pharmacies risking dead inventory.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openSpecialOrder(search.trim())}
+            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FA299E] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#D41C82]"
+          >
+            <PackageSearch className="h-4 w-4" aria-hidden="true" />
+            <span>{isEs ? 'Hacer Encargo Especial' : 'Request Special Order'}</span>
+          </button>
         </div>
+
+        {/* Zero search results -> instant Special Order bridge */}
+        {filteredProducts.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-dashed border-[#FA299E] bg-[var(--a-well)] p-6 text-center">
+            <p className="font-display text-lg font-semibold text-[var(--a-ink)]">
+              {isEs
+                ? `“${search}” no está en los estantes locales hoy`
+                : `“${search}” is not currently on local shelves`}
+            </p>
+            <p className="mt-1 text-sm text-[var(--a-muted)]">
+              {isEs
+                ? 'Muchas farmacias pequeñas no pueden inmovilizar $40–$50 por caja. Pregúntanos en 15 segundos con tu pin GPS.'
+                : 'Small local pharmacies can’t tie up $40–$50 per box on low-volume meds. Drop your GPS pin and we’ll source it on demand.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => openSpecialOrder(search.trim())}
+              className="mt-4 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#FA299E] px-6 text-sm font-semibold text-white hover:bg-[#D41C82]"
+            >
+              <PackageSearch className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {isEs ? `Pedir encargo especial de “${search}”` : `Request Special Order for “${search}”`}
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div className="mt-6 divide-y divide-[var(--a-rule)] border-y border-[var(--a-rule)]">
+            {filteredProducts.map((product) => (
+              <ProductLedgerRow
+                key={product.id}
+                product={product}
+                lang={lang}
+                selectedUnit={getSelectedUnit(product.id)}
+                onSelectUnit={(unit) =>
+                  setUnitSelection((prev) => ({ ...prev, [product.id]: unit }))
+                }
+                onAdd={(unit) => addToCart(product.id, unit)}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -211,23 +265,24 @@ function ProductLedgerRow({
   onAdd: (u: UnitOption) => void;
 }) {
   const copy = UI_COPY[lang];
+  const isEs = lang === 'es';
   const price = getUnitPrice(product, selectedUnit);
   const totalBoxes = getTotalBoxes(product);
 
   const unitButtons: { id: UnitOption; label: string; price: number }[] = [
     {
       id: 'unit',
-      label: lang === 'es' ? product.unitLabelEs : product.unitLabelEn,
+      label: isEs ? product.unitLabelEs : product.unitLabelEn,
       price: product.priceUnit,
     },
     {
       id: 'blister',
-      label: lang === 'es' ? product.blisterLabelEs : product.blisterLabelEn,
+      label: isEs ? product.blisterLabelEs : product.blisterLabelEn,
       price: product.priceBlister,
     },
     {
       id: 'box',
-      label: lang === 'es' ? product.boxLabelEs : product.boxLabelEn,
+      label: isEs ? product.boxLabelEs : product.boxLabelEn,
       price: product.priceBox,
     },
   ];
@@ -238,7 +293,7 @@ function ProductLedgerRow({
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[var(--a-surface)] sm:h-20 sm:w-20">
           <img
             src={product.imageUrl}
-            alt={lang === 'es' ? product.nameEs : product.nameEn}
+            alt={isEs ? product.nameEs : product.nameEn}
             className="h-full w-full object-cover"
           />
         </div>
@@ -246,26 +301,26 @@ function ProductLedgerRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-display text-lg font-semibold leading-snug text-[var(--a-ink)]">
-              {lang === 'es' ? product.nameEs : product.nameEn}
+              {isEs ? product.nameEs : product.nameEn}
             </h3>
             {product.scarceLocally ? (
-              <span className="rounded-full bg-[var(--wc-ochre-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--wc-terracotta)]">
+              <span className="rounded-full bg-[var(--a-yellow-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--a-yellow-ink)] ring-1 ring-[var(--a-yellow-border)]/40">
                 {copy.scarceBadge}
               </span>
             ) : null}
             {product.discreetDelivery ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--a-sky-surface)] px-2.5 py-0.5 text-xs font-semibold text-[var(--a-sky-ink)]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--a-pink-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--a-pink-text)]">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {copy.discreetBadge}
               </span>
             ) : null}
             {product.sourceMethod !== 'seed' ? (
-              <span className="rounded-full bg-[var(--wc-sage-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--a-accent-text)]">
+              <span className="rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 text-xs font-semibold text-[#004A9F]">
                 {product.sourceMethod === 'shelf-photo-ai'
-                  ? lang === 'es'
+                  ? isEs
                     ? 'Nuevo · Foto-IMS'
                     : 'New · Photo-IMS'
-                  : lang === 'es'
+                  : isEs
                     ? 'Nuevo · Excel'
                     : 'New · Sheet'}
               </span>
@@ -273,22 +328,21 @@ function ProductLedgerRow({
           </div>
 
           <p className="mt-1 text-sm text-[var(--a-muted)]">
-            {lang === 'es' ? product.descriptionEs : product.descriptionEn}
+            {isEs ? product.descriptionEs : product.descriptionEn}
           </p>
 
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--a-muted)]">
-            <span className="inline-flex items-center gap-1 text-[var(--a-accent-text)] font-medium">
+            <span className="font-num inline-flex items-center gap-1 font-semibold text-[#004A9F]">
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              {totalBoxes} {lang === 'es' ? 'cajas en red' : 'boxes across network'}
+              {totalBoxes} {isEs ? 'cajas en red' : 'boxes across network'}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Pill className="h-3.5 w-3.5" aria-hidden="true" />
+              <Pill className="h-3.5 w-3.5 text-[#FA299E]" aria-hidden="true" />
               {product.stockByPharmacy
-                .map(
-                  (s) =>
-                    PHARMACY_NETWORK.find((ph) => ph.id === s.pharmacyId)?.shortName ||
-                    s.pharmacyId
-                )
+                .map((s) => {
+                  const found = PHARMACY_NETWORK.find((ph) => ph.id === s.pharmacyId);
+                  return found ? getPharmacyShortName(found, lang) : s.pharmacyId;
+                })
                 .join(' · ')}
             </span>
           </div>
@@ -299,7 +353,7 @@ function ProductLedgerRow({
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center lg:shrink-0">
         <div
           role="group"
-          aria-label={lang === 'es' ? 'Presentación' : 'Unit size'}
+          aria-label={isEs ? 'Presentación' : 'Unit size'}
           className="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-1"
         >
           {unitButtons.map((btn) => {
@@ -311,12 +365,12 @@ function ProductLedgerRow({
                 onClick={() => onSelectUnit(btn.id)}
                 className={`flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-lg px-2.5 py-1 text-center transition-colors ${
                   active
-                    ? 'bg-[var(--a-well)] text-[var(--a-ink)] shadow-xs ring-1 ring-[var(--a-accent)]'
+                    ? 'bg-[var(--a-well)] text-[var(--a-ink)] shadow-xs ring-2 ring-[#0057B8]'
                     : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
                 }`}
               >
                 <span className="text-xs font-medium leading-tight">{btn.label}</span>
-                <span className="font-code text-xs font-semibold text-[var(--a-accent-text)]">
+                <span className="font-num text-xs font-bold text-[#004A9F]">
                   ${btn.price.toFixed(2)}
                 </span>
               </button>
@@ -327,11 +381,11 @@ function ProductLedgerRow({
         <button
           type="button"
           onClick={() => onAdd(selectedUnit)}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-[var(--a-accent-fg)] transition-colors hover:bg-[var(--a-accent-fill-hover)]"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0057B8] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#003F87]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>
-            {copy.addToOrder} · <span className="font-code">${price.toFixed(2)}</span>
+          <span className="font-num">
+            {copy.addToOrder} · ${price.toFixed(2)}
           </span>
         </button>
       </div>

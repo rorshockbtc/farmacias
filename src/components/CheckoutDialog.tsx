@@ -7,7 +7,6 @@ import {
   Bitcoin,
   CheckCircle2,
   DollarSign,
-  ExternalLink,
   MessageCircle,
   Minus,
   Plus,
@@ -15,7 +14,8 @@ import {
 import { useAppState } from '@/context/AppStateContext';
 import {
   DELIVERY_DESTINATIONS,
-  PHARMACY_NETWORK,
+  getDestName,
+  getPharmacyShortName,
   routeOrderToNearestHub,
 } from '@/lib/geo-delivery';
 import { getStockedPharmacyIds, getUnitPrice } from '@/lib/seed-inventory';
@@ -35,6 +35,7 @@ export function CheckoutDialog() {
     checkoutOpen,
     setCheckoutOpen,
     recordOrder,
+    openWhatsAppSim,
     showToast,
   } = useAppState();
 
@@ -62,65 +63,76 @@ export function CheckoutDialog() {
   );
 
   const totalUsd = Math.round((cartSubtotalUsd + (cart.length > 0 ? quote.feeUsd : 0)) * 100) / 100;
-  // Approximate illustrative sats conversion ($95,000 / BTC -> ~1,053 sats per $1)
   const totalSats = Math.max(1000, Math.round(totalUsd * 1053));
 
   useEffect(() => {
     if (paymentMethod !== 'btc-lightning' || !checkoutOpen) return;
     const uri = `bitcoin:bc1qfarmaciaslasfloressalcoatitan0000demo?amount=${(totalUsd / 95000).toFixed(6)}&label=FarmaciasLasFlores`;
-    QRCode.toDataURL(uri, { width: 180, margin: 1, color: { dark: '#111827', light: '#FAF8F5' } })
+    QRCode.toDataURL(uri, { width: 180, margin: 1, color: { dark: '#111827', light: '#FFFFFF' } })
       .then((url) => setBtcQrUrl(url))
       .catch(() => setBtcQrUrl(''));
   }, [paymentMethod, checkoutOpen, totalUsd]);
 
-  const itemLines = cart
-    .map((item) => {
-      const prod = inventory.find((p) => p.id === item.productId);
-      if (!prod) return null;
-      const unitLbl =
-        item.unit === 'unit'
-          ? isEs
-            ? prod.unitLabelEs
-            : prod.unitLabelEn
-          : item.unit === 'blister'
-            ? isEs
-              ? prod.blisterLabelEs
-              : prod.blisterLabelEn
-            : isEs
-              ? prod.boxLabelEs
-              : prod.boxLabelEn;
-      const price = getUnitPrice(prod, item.unit) * item.quantity;
-      return `• ${item.quantity}× ${isEs ? prod.nameEs : prod.nameEn} (${unitLbl}) — $${price.toFixed(2)}`;
-    })
-    .filter(Boolean)
-    .join('\n');
+  const buildItemLines = (targetLang: 'en' | 'es') =>
+    cart
+      .map((item) => {
+        const prod = inventory.find((p) => p.id === item.productId);
+        if (!prod) return null;
+        const unitLbl =
+          item.unit === 'unit'
+            ? targetLang === 'es'
+              ? prod.unitLabelEs
+              : prod.unitLabelEn
+            : item.unit === 'blister'
+              ? targetLang === 'es'
+                ? prod.blisterLabelEs
+                : prod.blisterLabelEn
+              : targetLang === 'es'
+                ? prod.boxLabelEs
+                : prod.boxLabelEn;
+        const price = getUnitPrice(prod, item.unit) * item.quantity;
+        return `• ${item.quantity}× ${targetLang === 'es' ? prod.nameEs : prod.nameEn} (${unitLbl}) — $${price.toFixed(2)}`;
+      })
+      .filter(Boolean)
+      .join('\n');
 
-  const whatsappText = isEs
-    ? `Hola Diego (Farmacias Las Flores ❀), quiero confirmar este pedido:\n${itemLines || '• Consulta de stock'}\n\nDestino: ${customGpsPin ? customGpsPin.label : destination.name} (${quote.distanceKm.toFixed(1)} km)\nFarmacia enrutada: ${quote.originPharmacy.shortName}\nEnvío moto: $${quote.feeUsd.toFixed(2)}\nTotal: $${totalUsd.toFixed(2)} (${paymentMethod === 'btc-lightning' ? `Bitcoin ~${totalSats.toLocaleString()} sats` : paymentMethod === 'usd-transfer' ? 'USD Transferencia' : 'USD Efectivo contra entrega'})${customerNote ? `\nNota: ${customerNote}` : ''}`
-    : `Hi Diego (Farmacias Las Flores ❀), I’d like to place this order:\n${itemLines || '• Stock inquiry'}\n\nDestination: ${customGpsPin ? customGpsPin.label : destination.name} (${quote.distanceKm.toFixed(1)} km)\nRouted pharmacy: ${quote.originPharmacy.shortName}\nMoto delivery: $${quote.feeUsd.toFixed(2)}\nTotal: $${totalUsd.toFixed(2)} (${paymentMethod === 'btc-lightning' ? `Bitcoin ~${totalSats.toLocaleString()} sats` : 'USD'})${customerNote ? `\nNote: ${customerNote}` : ''}`;
-
-  const whatsappUrl = `https://wa.me/${PHARMACY_NETWORK[0].whatsappPhone}?text=${encodeURIComponent(whatsappText)}`;
+  const launchWhatsAppDemo = () => {
+    const itemsEs = buildItemLines('es') || '• Consulta de pedido';
+    const itemsEn = buildItemLines('en') || '• Order inquiry';
+    setCheckoutOpen(false);
+    setSubmittedOrderId(null);
+    openWhatsAppSim({
+      titleEs: 'Confirmación de Pedido · WhatsApp Demo',
+      titleEn: 'Order Dispatch · WhatsApp Demo',
+      customerMessageEs: `Hola Diego (Farmacias Las Flores ❀), quiero confirmar este pedido:\n${itemsEs}\nDestino: ${customGpsPin ? customGpsPin.label : destination.name} (${quote.distanceKm.toFixed(1)} km)\nTotal: $${totalUsd.toFixed(2)} (${paymentMethod === 'btc-lightning' ? `Bitcoin ~${totalSats.toLocaleString()} sats` : 'USD'})${customerNote ? `\nNota: ${customerNote}` : ''}`,
+      customerMessageEn: `Hi Diego (Farmacias Las Flores ❀), I’d like to confirm this order:\n${itemsEn}\nDestination: ${customGpsPin ? customGpsPin.label : destination.nameEn} (${quote.distanceKm.toFixed(1)} km)\nTotal: $${totalUsd.toFixed(2)} (${paymentMethod === 'btc-lightning' ? `Bitcoin ~${totalSats.toLocaleString()} sats` : 'USD'})${customerNote ? `\nNote: ${customerNote}` : ''}`,
+      botReplyEs: `¡Pedido recibido! Enrutado automáticamente a ${quote.originPharmacy.shortName} (${quote.distanceKm.toFixed(1)} km · envío $${quote.feeUsd.toFixed(2)}).`,
+      botReplyEn: `Order received! Automatically routed to ${quote.originPharmacy.shortNameEn} (${quote.distanceKm.toFixed(1)} km · $${quote.feeUsd.toFixed(2)} delivery).`,
+      diegoNoteEs: `Hola, soy Diego. Confirmé existencia con ${quote.originPharmacy.shortName} y ya quedó asignado a la salida de hoy.`,
+      diegoNoteEn: `Hey, Diego here. Confirmed stock with ${quote.originPharmacy.shortNameEn} and booked your courier on today’s wave.`,
+    });
+  };
 
   const handleConfirmOptimistic = () => {
     const id = `FLF-${Math.floor(1000 + Math.random() * 9000)}`;
     recordOrder({
       id,
       createdAt: new Date().toLocaleTimeString(),
-      destinationName: customGpsPin ? customGpsPin.label : destination.name,
+      destinationName: customGpsPin ? customGpsPin.label : getDestName(destination, lang),
       distanceKm: quote.distanceKm,
       deliveryFeeUsd: quote.feeUsd,
       subtotalUsd: cartSubtotalUsd,
       totalUsd,
       paymentMethod,
-      routedPharmacyName: quote.originPharmacy.shortName,
-      itemSummary: itemLines.replace(/\n/g, ' · '),
+      routedPharmacyName: getPharmacyShortName(quote.originPharmacy, lang),
+      itemSummary: buildItemLines(lang).replace(/\n/g, ' · '),
     });
     setSubmittedOrderId(id);
     clearCart();
     showToast(
       isEs
-        ? `Pedido ${id} enrutado con éxito a ${quote.originPharmacy.shortName}.`
-        : `Order ${id} optimistically routed to ${quote.originPharmacy.shortName}.`
+        ? `Pedido ${id} enrutado a ${quote.originPharmacy.shortName}.`
+        : `Order ${id} optimistically routed to ${quote.originPharmacy.shortNameEn}.`
     );
   };
 
@@ -140,9 +152,9 @@ export function CheckoutDialog() {
     >
       {submittedOrderId ? (
         <div className="space-y-4 py-2">
-          <div className="rounded-2xl border border-[var(--a-accent)]/30 bg-[var(--wc-sage-soft)] p-5">
-            <p className="flex items-center gap-2 font-semibold text-[var(--a-accent-text)]">
-              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+          <div className="rounded-2xl border border-[#0057B8]/30 bg-[var(--a-blue-soft)] p-5">
+            <p className="flex items-center gap-2 font-semibold text-[#004A9F]">
+              <CheckCircle2 className="h-5 w-5 text-[#FA299E]" aria-hidden="true" />
               <span>
                 {isEs
                   ? `¡Pedido ${submittedOrderId} confirmado en la ruta de hoy!`
@@ -151,21 +163,21 @@ export function CheckoutDialog() {
             </p>
             <p className="mt-2 text-sm text-[var(--a-ink)]">
               {isEs
-                ? `El router de Diego notificó a ${quote.originPharmacy.name}. Entrega optimista confirmada en ventana ${quote.estimatedDispatchWindowEs}.`
-                : `Diego’s router notified ${quote.originPharmacy.name}. Optimistic delivery scheduled via ${quote.estimatedDispatchWindowEn}.`}
+                ? `El orquestador de Diego notificó a ${quote.originPharmacy.name}. Entrega optimista: ${quote.estimatedDispatchWindowEs}.`
+                : `Diego’s orchestrator notified ${quote.originPharmacy.nameEn}. Optimistic schedule: ${quote.estimatedDispatchWindowEn}.`}
             </p>
           </div>
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-[var(--a-accent-fg)]"
+          <button
+            type="button"
+            onClick={launchWhatsAppDemo}
+            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FA299E] px-5 text-sm font-semibold text-white hover:bg-[#D41C82]"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>{isEs ? 'Abrir copia en WhatsApp con Diego' : 'Open copy in WhatsApp with Diego'}</span>
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </a>
+            <span>
+              {isEs ? 'Ver seguimiento en WhatsApp Demo' : 'Open tracking in WhatsApp Demo'}
+            </span>
+          </button>
         </div>
       ) : cart.length === 0 ? (
         <div className="py-8 text-center">
@@ -208,26 +220,26 @@ export function CheckoutDialog() {
                     <p className="font-semibold text-[var(--a-ink)]">
                       {isEs ? prod.nameEs : prod.nameEn}
                     </p>
-                    <p className="font-code text-xs text-[var(--a-muted)]">
-                      {unitLabel} · ${unitPrice.toFixed(2)} c/u
+                    <p className="font-num text-xs text-[var(--a-muted)]">
+                      {unitLabel} · ${unitPrice.toFixed(2)} {isEs ? 'c/u' : 'each'}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => updateCartQty(item.productId, item.unit, -1)}
-                      aria-label="Decrease quantity"
+                      aria-label={isEs ? 'Reducir cantidad' : 'Decrease quantity'}
                       className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)]"
                     >
                       <Minus className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    <span className="font-code w-7 text-center text-sm font-semibold">
+                    <span className="font-num w-7 text-center text-sm font-semibold">
                       {item.quantity}
                     </span>
                     <button
                       type="button"
                       onClick={() => updateCartQty(item.productId, item.unit, 1)}
-                      aria-label="Increase quantity"
+                      aria-label={isEs ? 'Aumentar cantidad' : 'Increase quantity'}
                       className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)]"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
@@ -240,9 +252,9 @@ export function CheckoutDialog() {
 
           {/* Destination & 5 km Radius Delivery Selector */}
           <div className="space-y-2.5 rounded-xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-4">
-            <label htmlFor="checkout-dest" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--a-muted)]">
-              <Bike className="h-4 w-4 text-[var(--a-accent)]" aria-hidden="true" />
-              <span>{isEs ? 'Destino de entrega (Radio 5 km)' : 'Delivery Destination (5 km Radius)'}</span>
+            <label htmlFor="checkout-dest" className="flex items-center gap-1.5 text-sm font-semibold text-[#004A9F]">
+              <Bike className="h-4 w-4 text-[#FA299E]" aria-hidden="true" />
+              <span>{isEs ? 'Destino de entrega (Radio local 5 km)' : 'Delivery Destination (5 km Local Radius)'}</span>
             </label>
             <select
               id="checkout-dest"
@@ -252,14 +264,17 @@ export function CheckoutDialog() {
             >
               {DELIVERY_DESTINATIONS.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.name}
+                  {getDestName(d, lang)}
                 </option>
               ))}
             </select>
             <p className="text-xs text-[var(--a-muted)]">
               {isEs ? 'Enrutado desde:' : 'Routed from:'}{' '}
-              <strong className="text-[var(--a-ink)]">{quote.originPharmacy.shortName}</strong> ·{' '}
-              <span className="font-code font-semibold text-[var(--a-accent-text)]">
+              <strong className="text-[var(--a-ink)]">
+                {getPharmacyShortName(quote.originPharmacy, lang)}
+              </strong>{' '}
+              ·{' '}
+              <span className="font-num font-bold text-[#004A9F]">
                 {quote.distanceKm.toFixed(1)} km → ${quote.feeUsd.toFixed(2)}
               </span>
             </p>
@@ -267,7 +282,7 @@ export function CheckoutDialog() {
 
           {/* Payment Method: USD or Bitcoin */}
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--a-muted)]">
+            <p className="text-sm font-semibold text-[var(--a-ink)]">
               {isEs ? 'Método de pago (USD o Bitcoin)' : 'Payment Method (USD or Bitcoin)'}
             </p>
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -285,7 +300,7 @@ export function CheckoutDialog() {
                 {
                   id: 'btc-lightning' as const,
                   label: 'Bitcoin / LN',
-                  icon: <Bitcoin className="h-4 w-4 text-[var(--wc-terracotta)]" aria-hidden="true" />,
+                  icon: <Bitcoin className="h-4 w-4" aria-hidden="true" />,
                 },
               ].map((m) => (
                 <button
@@ -294,7 +309,9 @@ export function CheckoutDialog() {
                   onClick={() => setPaymentMethod(m.id)}
                   className={`inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors ${
                     paymentMethod === m.id
-                      ? 'border-[var(--a-accent)] bg-[var(--a-accent-fill)] text-[var(--a-accent-fg)]'
+                      ? m.id === 'btc-lightning'
+                        ? 'border-[#D97706] bg-[#FACC15] text-[#111827]'
+                        : 'border-[#0057B8] bg-[#0057B8] text-white'
                       : 'border-[var(--a-rule)] bg-[var(--a-surface)] text-[var(--a-ink)]'
                   }`}
                 >
@@ -305,7 +322,7 @@ export function CheckoutDialog() {
             </div>
 
             {paymentMethod === 'btc-lightning' ? (
-              <div className="mt-3 flex flex-col items-center gap-3 rounded-xl border border-[var(--wc-terracotta)]/30 bg-[var(--wc-ochre-soft)] p-4 sm:flex-row">
+              <div className="mt-3 flex flex-col items-center gap-3 rounded-xl border border-[var(--a-yellow-border)] bg-[var(--a-yellow-soft)] p-4 sm:flex-row">
                 {btcQrUrl ? (
                   <img
                     src={btcQrUrl}
@@ -314,10 +331,10 @@ export function CheckoutDialog() {
                   />
                 ) : null}
                 <div className="text-center sm:text-left">
-                  <p className="font-code text-sm font-bold text-[var(--a-ink)]">
+                  <p className="font-num text-sm font-bold text-[var(--a-ink)]">
                     ~{totalSats.toLocaleString()} sats (${totalUsd.toFixed(2)} USD)
                   </p>
-                  <p className="mt-1 text-xs text-[var(--a-muted)]">
+                  <p className="mt-1 text-xs text-[var(--a-yellow-ink)]">
                     {isEs
                       ? 'Demo de factura Bitcoin / Lightning sin comisiones bancarias para El Salvador.'
                       : 'Bitcoin / Lightning invoice preview for zero-friction settlement in El Salvador.'}
@@ -327,9 +344,9 @@ export function CheckoutDialog() {
             ) : null}
           </div>
 
-          {/* Optional note / WhatsApp preview */}
+          {/* Optional note */}
           <div>
-            <label htmlFor="order-note" className="block text-xs font-semibold uppercase tracking-wider text-[var(--a-muted)]">
+            <label htmlFor="order-note" className="block text-sm font-semibold text-[var(--a-ink)]">
               {isEs ? 'Referencia / Empaque discreto (opcional)' : 'Landmark / Discreet note (optional)'}
             </label>
             <input
@@ -337,7 +354,11 @@ export function CheckoutDialog() {
               type="text"
               value={customerNote}
               onChange={(e) => setCustomerNote(e.target.value)}
-              placeholder={isEs ? 'Ej: Portón verde frente al parque, sobre cerrado' : 'e.g. Green gate by town square, plain envelope'}
+              placeholder={
+                isEs
+                  ? 'Ej: Portón azul frente al parque, sobre cerrado'
+                  : 'e.g. Blue gate by town square, plain sealed envelope'
+              }
               className="mt-1.5 h-11 w-full rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)] px-4 text-sm text-[var(--a-ink)]"
             />
           </div>
@@ -346,38 +367,39 @@ export function CheckoutDialog() {
           <div className="space-y-2 border-t border-[var(--a-rule)] pt-4">
             <div className="flex justify-between text-sm text-[var(--a-muted)]">
               <span>{isEs ? 'Subtotal medicinas' : 'Medicine subtotal'}</span>
-              <span className="font-code">${cartSubtotalUsd.toFixed(2)}</span>
+              <span className="font-num">${cartSubtotalUsd.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-sm text-[var(--a-muted)]">
               <span>
-                {isEs ? `Envío moto (${quote.distanceKm.toFixed(1)} km)` : `Moto delivery (${quote.distanceKm.toFixed(1)} km)`}
+                {isEs
+                  ? `Envío moto (${quote.distanceKm.toFixed(1)} km)`
+                  : `Moto delivery (${quote.distanceKm.toFixed(1)} km)`}
               </span>
-              <span className="font-code">${quote.feeUsd.toFixed(2)}</span>
+              <span className="font-num">${quote.feeUsd.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-base font-bold text-[var(--a-ink)]">
               <span>Total</span>
-              <span className="font-code">${totalUsd.toFixed(2)} USD</span>
+              <span className="font-num">${totalUsd.toFixed(2)} USD</span>
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={handleConfirmOptimistic}
-                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-[var(--a-accent-fg)] hover:bg-[var(--a-accent-fill-hover)]"
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0057B8] px-5 text-sm font-semibold text-white hover:bg-[#003F87]"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 <span>{isEs ? 'Confirmar Despacho Hoy' : 'Confirm Today’s Dispatch'}</span>
               </button>
 
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)] px-5 text-sm font-semibold text-[var(--a-ink)] hover:bg-[var(--a-bg)]"
+              <button
+                type="button"
+                onClick={launchWhatsAppDemo}
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FA299E] px-5 text-sm font-semibold text-white hover:bg-[#D41C82]"
               >
-                <MessageCircle className="h-4 w-4 text-[var(--a-accent)]" aria-hidden="true" />
-                <span>{isEs ? 'Pedir por WhatsApp a Diego' : 'Send via WhatsApp to Diego'}</span>
-              </a>
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>{isEs ? 'Simular Pedido en WhatsApp' : 'Simulate Order in WhatsApp'}</span>
+              </button>
             </div>
           </div>
         </div>

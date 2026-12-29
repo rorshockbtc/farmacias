@@ -53,6 +53,7 @@ export interface SimulatedGpsOrder {
   deliveryFeeUsd: number;
   basketUsd: number;
   routedToPartner: boolean;
+  isSpecialOrder?: boolean;
 }
 
 function mulberry32(seed: number) {
@@ -87,7 +88,6 @@ export function runMonteCarloSimulation(inputs: MonteCarloInputs): MonteCarloRes
   let sumCourierPool = 0;
 
   for (let t = 0; t < trials; t++) {
-    // Seasonal demand regime factor (flu/rainy season vs quiet week)
     const regimeMultiplier = Math.max(0.65, normalSample(rand, 1.0, 0.16));
     let monthOrders = 0;
     let monthDirectMargin = 0;
@@ -113,7 +113,6 @@ export function runMonteCarloSimulation(inputs: MonteCarloInputs): MonteCarloRes
         localOrders * BASE_DELIVERY_FEE_USD + extendedOrders * EXTENDED_DELIVERY_FEE_USD;
     }
 
-    // Diego keeps SaaS + direct margin + partner router fees (+ small 20% courier coordination margin)
     const totalDiegoEarnings =
       monthlyPlatformSaas + monthDirectMargin + monthRouterFees + monthCourierPool * 0.2;
 
@@ -159,9 +158,7 @@ export function runMonteCarloSimulation(inputs: MonteCarloInputs): MonteCarloRes
     expectedRouterFeeUsd: Math.round(sumRouterFees / trials),
     expectedDiegoDirectMarginUsd: Math.round(sumDirectMargin / trials),
     expectedCourierPoolUsd: Math.round(sumCourierPool / trials),
-    // Each connected store holds ~$1,200 of specialty inventory Diego doesn't have to finance himself
     inventoryCapitalAvoidedUsd: inputs.partnerPharmaciesCount * 1200,
-    // Average 3.5 hrs bus round-trip saved per rural order
     patientBusHoursSavedMonthly: Math.round(expectedMonthlyOrders * 3.5),
     histogram,
   };
@@ -174,6 +171,15 @@ const SAMPLE_LIVE_SCENARIOS = [
     basketUsd: 3.0,
     eligiblePharmacies: ['salcoatitan-main', 'juayua-aliada'],
     destId: 'santa-catarina-masahuat',
+    isSpecialOrder: false,
+  },
+  {
+    itemNameEs: 'Encargo Especial: Escitalopram 10mg ($44) — Turista en Ataco',
+    itemNameEn: 'Special Order: Escitalopram 10mg ($44) — Traveler in Ataco',
+    basketUsd: 44.0,
+    eligiblePharmacies: ['santa-ana-norte', 'sonsonate-centro'],
+    destId: 'ataco-pueblo',
+    isSpecialOrder: true,
   },
   {
     itemNameEs: 'Suero Oral + Bismuto — Fiebre y diarrea',
@@ -181,34 +187,31 @@ const SAMPLE_LIVE_SCENARIOS = [
     basketUsd: 6.75,
     eligiblePharmacies: ['salcoatitan-main', 'santa-catarina-botiquin'],
     destId: 'canton-el-puente',
+    isSpecialOrder: false,
   },
   {
     itemNameEs: 'Vitamina D3 5000 UI + Magnesio 400mg',
     itemNameEn: 'Vitamin D3 5000 IU + Magnesium 400mg',
     basketUsd: 16.5,
-    eligiblePharmacies: ['salcoatitan-main'],
-    destId: 'nahuizalco-pueblo',
+    eligiblePharmacies: ['salcoatitan-main', 'sonsonate-centro'],
+    destId: 'acajutla-playa',
+    isSpecialOrder: false,
   },
   {
-    itemNameEs: 'Crema Antihemorroidal 30g (Envío discreto)',
-    itemNameEn: 'Hemorrhoid Relief Cream 30g (Discreet delivery)',
-    basketUsd: 6.5,
-    eligiblePharmacies: ['santa-catarina-botiquin', 'salcoatitan-main'],
-    destId: 'caserio-san-juan',
+    itemNameEs: 'Encargo Especial: Inhalador Budesonida ($46) — Sin riesgo local',
+    itemNameEn: 'Special Order: Budesonide Inhaler ($46) — Zero carry risk',
+    basketUsd: 46.0,
+    eligiblePharmacies: ['santa-ana-norte'],
+    destId: 'ahuachapan-ciudad',
+    isSpecialOrder: true,
   },
   {
-    itemNameEs: 'Melatonina 5mg (Frasco ×60) + Yodo 150mcg',
-    itemNameEn: 'Melatonin 5mg (Bottle ×60) + Iodine 150mcg',
-    basketUsd: 11.6,
-    eligiblePharmacies: ['salcoatitan-main'],
-    destId: 'canton-el-majahual',
-  },
-  {
-    itemNameEs: 'Antigripal Día/Noche + Acetaminofén 500mg',
-    itemNameEn: 'Day/Night Cold & Flu + Acetaminophen 500mg',
-    basketUsd: 4.95,
-    eligiblePharmacies: ['juayua-aliada', 'apaneca-altura'],
-    destId: 'apaneca-pueblo',
+    itemNameEs: 'Melatonina 5mg (Frasco ×60) + Crema Antihemorroidal',
+    itemNameEn: 'Melatonin 5mg (Bottle ×60) + Hemorrhoid Cream',
+    basketUsd: 16.5,
+    eligiblePharmacies: ['apaneca-altura', 'juayua-aliada'],
+    destId: 'chalchuapa-corredor',
+    isSpecialOrder: false,
   },
 ];
 
@@ -234,6 +237,7 @@ export function simulateLiveGpsOrders(count = 6): SimulatedGpsOrder[] {
       deliveryFeeUsd: quote.feeUsd,
       basketUsd: sc.basketUsd,
       routedToPartner: quote.originPharmacy.id !== 'salcoatitan-main',
+      isSpecialOrder: sc.isSpecialOrder,
     };
   });
 }

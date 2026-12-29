@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import {
   Bricolage_Grotesque,
   Fraunces,
-  JetBrains_Mono,
   Newsreader,
   Plus_Jakarta_Sans,
 } from 'next/font/google';
@@ -38,24 +37,17 @@ const bricolage = Bricolage_Grotesque({
   display: 'swap',
 });
 
-const jetbrains = JetBrains_Mono({
-  variable: '--font-jetbrains',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://farmacias.vercel.app'
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://farmacias-kohl.vercel.app'
   ),
-  title: 'Farmacias Las Flores (❀) — Salcoatitán · Red Ruta de las Flores',
+  title: 'Farmacias Las Flores (❀) — Occidente de El Salvador · Red Regional',
   description:
-    'Inventario fotográfico con IA, guía de síntomas 24/7, catálogo PDF para WhatsApp y entrega en moto ($1 hasta 5 km / $2 zona extendida) entre Salcoatitán, Santa Catarina Masahuat, Juayúa y Nahuizalco.',
+    'Red regional de farmacias, clínicas y encargos especiales para Salcoatitán, Ruta de las Flores, Sonsonate Norte, Acajutla, Ahuachapán y Santa Ana.',
   openGraph: {
-    title: 'Farmacias Las Flores — Red Rural de Farmacias · Ruta de las Flores',
+    title: 'Farmacias Las Flores — Red de Farmacias y Salud en Occidente de El Salvador',
     description:
-      'Medicinas, suplementos difíciles de encontrar y foto-IMS móvil para farmacias locales en Salcoatitán y Ruta de las Flores, El Salvador.',
+      'Inventario por foto en celular, guía de síntomas 24/7, encargos especiales sin riesgo de capital y mapa de salud pública para médicos y clínicas.',
     type: 'website',
     images: [{ url: '/images/hero-watercolor-ruta.jpg', width: 1200, height: 675 }],
   },
@@ -64,7 +56,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#E8E2D5',
+  themeColor: '#FAF6EE',
 };
 
 export default function RootLayout({
@@ -74,8 +66,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="es"
-      className={`${fraunces.variable} ${newsreader.variable} ${jakarta.variable} ${bricolage.variable} ${jetbrains.variable} h-full antialiased`}
+      lang="en"
+      className={`${fraunces.variable} ${newsreader.variable} ${jakarta.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full w-full max-w-[100vw] overflow-x-clip flex flex-col">
         <AppStateProvider>{children}</AppStateProvider>

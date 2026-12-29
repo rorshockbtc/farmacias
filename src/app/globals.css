@@ -2,37 +2,43 @@
 @import "accent-ui/styles.css";
 
 :root {
-  /* Accént 3.0 Botanical Apothecary over Warm Sandstone (hacienda-emerald + Ruta herbarium) */
-  --a-bg: #E8E2D5;
-  --a-surface: #F3EFE9;
-  --a-card: #F3EFE9;
-  --a-well: #FAF8F5;
+  /* Accént 3.0 — Sunlit El Salvador Cobalt Blue, Bright Yellow & CHB #FA299E Pink */
+  --a-bg: #FAF6EE;
+  --a-surface: #F2ECDF;
+  --a-card: #F2ECDF;
+  --a-well: #FFFFFF;
   --a-ink: #111827;
   --a-muted: #4B5563;
-  --a-rule: rgba(17, 24, 39, 0.14);
+  --a-rule: rgba(17, 24, 39, 0.12);
 
-  /* Hacienda Botanical Emerald Primary (WCAG AAA >= 7.5:1 with #FFFFFF) */
-  --a-accent: #1B5E3A;
-  --a-accent-fill: #1B5E3A;
-  --a-accent-fill-hover: #111827;
+  /* Salvadoran Cobalt Blue Primary (WCAG AA/AAA >= 6.9:1 with #FFFFFF) */
+  --a-accent: #0057B8;
+  --a-accent-fill: #0057B8;
+  --a-accent-fill-hover: #003F87;
   --a-accent-fg: #FFFFFF;
-  --a-accent-text: #14532D;
+  --a-accent-text: #004A9F;
+  --a-blue-soft: #E0EEFF;
 
-  /* Flor de Café / Marigold Terracotta secondary warm botanical accents */
-  --wc-terracotta: #B45309;
-  --wc-marigold: #D97706;
-  --wc-ochre-soft: #F7E8D0;
-  --wc-sage-soft: #DCEBE0;
+  /* Bright El Salvador Sunshine Yellow (high-contrast #111827 ink) */
+  --a-yellow: #FACC15;
+  --a-yellow-soft: #FEF3C7;
+  --a-yellow-border: #F59E0B;
+  --a-yellow-ink: #78350F;
 
-  /* Sovereign Sky Clinical Telemetry & Doctor Verification */
-  --a-sky: #0369A1;
+  /* Signature CHB Vibrant Pink (#FA299E) */
+  --a-pink: #FA299E;
+  --a-pink-hover: #D41C82;
+  --a-pink-text: #B81468;
+  --a-pink-soft: #FCE7F3;
+
+  /* Clinical Sky & Urgent Medical Tones */
+  --a-sky: #0284C7;
   --a-sky-fg: #FFFFFF;
-  --a-sky-surface: #D4EBF5;
-  --a-sky-ink: #02212F;
+  --a-sky-surface: #E0F2FE;
+  --a-sky-ink: #0C4A6E;
 
-  /* Urgent medical warning tone */
-  --a-danger: #991B1B;
-  --a-danger-surface: #FDE8E8;
+  --a-danger: #B91C1C;
+  --a-danger-surface: #FEE2E2;
 
   --a-radius-cta: 9999px;
   --target-size: 44px;
@@ -46,7 +52,7 @@
   --font-serif: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mark: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
   /* Accént Layer 1 non-negotiable 13px minimum typographic floor */
   --text-xs: 0.8125rem;
@@ -110,7 +116,7 @@
   }
 
   :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-    outline: 2.5px solid var(--a-accent);
+    outline: 2.5px solid var(--a-pink);
     outline-offset: 2px;
   }
 }
@@ -127,30 +133,26 @@
   font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
-.font-code {
-  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+/* Human-friendly tabular numerals without robotic monospace */
+.font-num {
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Asterisk-inspired watercolor glazing: white paper plate dissolves into Warm Sandstone */
+/* Folk sunlit watercolor glazing */
 .wc-glaze {
   mix-blend-mode: multiply;
-}
-
-/* Subtle archival warm paper texture */
-.paper-grain {
-  background-image: radial-gradient(rgba(17, 24, 39, 0.04) 1px, transparent 0);
-  background-size: 20px 20px;
 }
 
 /* Native top-layer <dialog> rules (modern-web-guidance: dialog) */
 dialog.flf-dialog {
   padding: 0;
   border: 1px solid var(--a-rule);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--a-well);
   color: var(--a-ink);
-  max-width: min(94vw, 760px);
-  width: min(94vw, 760px);
+  max-width: min(94vw, 780px);
+  width: min(94vw, 780px);
   max-height: min(90dvh, 880px);
   margin: auto;
   box-shadow: 0 24px 64px rgba(17, 24, 39, 0.24);
