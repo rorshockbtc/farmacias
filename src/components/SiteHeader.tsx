@@ -36,13 +36,13 @@ export function SiteHeader() {
     {
       id: 'ims',
       label: copy.tabs.ims,
-      shortLabel: 'Foto-IMS',
+      shortLabel: lang === 'es' ? 'Fotos' : 'Scan',
       icon: <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />,
     },
     {
       id: 'mapSim',
       label: copy.tabs.mapSim,
-      shortLabel: lang === 'es' ? 'GPS · Sim' : 'GPS · Sim',
+      shortLabel: lang === 'es' ? 'Mapa' : 'Map',
       icon: <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />,
     },
     {
@@ -68,7 +68,10 @@ export function SiteHeader() {
             ❀
           </span>
           <span className="min-w-0 leading-tight">
-            <span className="font-display block truncate text-base font-semibold tracking-tight text-[var(--a-ink)] sm:text-lg">
+            <span className="font-display block text-base font-semibold tracking-tight text-[var(--a-ink)] sm:hidden whitespace-nowrap">
+              Las Flores
+            </span>
+            <span className="font-display hidden truncate text-lg font-semibold tracking-tight text-[var(--a-ink)] sm:block">
               Farmacias Las Flores
             </span>
             <span className="hidden truncate text-xs text-[var(--a-muted)] sm:block">

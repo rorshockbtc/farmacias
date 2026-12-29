@@ -79,7 +79,7 @@ export function HeroSection() {
             <div className="border-l border-[var(--a-rule)] pl-3">
               <dt className="text-xs text-[var(--a-muted)]">{copy.heroStat3Label}</dt>
               <dd className="font-code mt-1 text-lg font-semibold text-[var(--a-ink)] sm:text-xl">
-                $10/mes
+                {lang === 'es' ? '$10/mes' : '$10/mo'}
               </dd>
             </div>
           </dl>
@@ -102,7 +102,9 @@ export function HeroSection() {
                 <MapPin className="h-3.5 w-3.5 text-[var(--a-accent)]" aria-hidden="true" />
                 Salcoatitán · 13.8333° N, 89.7000° W
               </span>
-              <span className="font-code">Radio 5 km</span>
+              <span className="font-code">
+                {lang === 'es' ? 'Radio 5 km' : '5 km radius'}
+              </span>
             </figcaption>
           </figure>
         </div>

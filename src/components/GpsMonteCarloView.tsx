@@ -617,24 +617,29 @@ export function GpsMonteCarloView() {
                     : 'Simulated monthly net earnings distribution for Diego (1,000 runs)'}
                 </p>
                 <div
-                  className="mt-4 flex h-36 items-end gap-1.5"
+                  className="mt-4 flex h-40 items-end gap-1.5"
                   role="img"
                   aria-label="Monte Carlo earnings distribution histogram"
                 >
                   {mcResult.histogram.map((bucket) => {
-                    const heightPct = Math.max(8, Math.round((bucket.count / maxHistCount) * 100));
+                    const heightPct = Math.max(10, Math.round((bucket.count / maxHistCount) * 100));
                     const isMedianBand =
                       mcResult.p50MonthlyEarningsUsd >= bucket.minUsd &&
                       mcResult.p50MonthlyEarningsUsd <= bucket.maxUsd;
                     return (
-                      <div key={bucket.rangeLabel} className="flex flex-1 flex-col items-center gap-1">
-                        <div
-                          style={{ height: `${heightPct}%` }}
-                          className={`w-full rounded-t-md transition-all ${
-                            isMedianBand ? 'bg-[var(--a-accent-fill)]' : 'bg-[var(--a-ink)]/25'
-                          }`}
-                          title={`${bucket.rangeLabel}: ${bucket.pct}%`}
-                        />
+                      <div
+                        key={bucket.rangeLabel}
+                        className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
+                      >
+                        <div className="flex h-32 w-full items-end">
+                          <div
+                            style={{ height: `${heightPct}%` }}
+                            className={`w-full rounded-t-md transition-all ${
+                              isMedianBand ? 'bg-[var(--a-accent-fill)]' : 'bg-[var(--a-ink)]/25'
+                            }`}
+                            title={`${bucket.rangeLabel}: ${bucket.pct}%`}
+                          />
+                        </div>
                         <span className="font-code hidden text-xs text-[var(--a-muted)] sm:block">
                           {bucket.rangeLabel.replace('$', '')}
                         </span>
