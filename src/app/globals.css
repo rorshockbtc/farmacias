@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@import "accent-ui/styles.css";
+
+:root {
+  /* Accént 3.0 Botanical Apothecary over Warm Sandstone (hacienda-emerald + Ruta herbarium) */
+  --a-bg: #E8E2D5;
+  --a-surface: #F3EFE9;
+  --a-card: #F3EFE9;
+  --a-well: #FAF8F5;
+  --a-ink: #111827;
+  --a-muted: #4B5563;
+  --a-rule: rgba(17, 24, 39, 0.14);
+
+  /* Hacienda Botanical Emerald Primary (WCAG AAA >= 7.5:1 with #FFFFFF) */
+  --a-accent: #1B5E3A;
+  --a-accent-fill: #1B5E3A;
+  --a-accent-fill-hover: #111827;
+  --a-accent-fg: #FFFFFF;
+  --a-accent-text: #14532D;
+
+  /* Flor de Café / Marigold Terracotta secondary warm botanical accents */
+  --wc-terracotta: #B45309;
+  --wc-marigold: #D97706;
+  --wc-ochre-soft: #F7E8D0;
+  --wc-sage-soft: #DCEBE0;
+
+  /* Sovereign Sky Clinical Telemetry & Doctor Verification */
+  --a-sky: #0369A1;
+  --a-sky-fg: #FFFFFF;
+  --a-sky-surface: #D4EBF5;
+  --a-sky-ink: #02212F;
+
+  /* Urgent medical warning tone */
+  --a-danger: #991B1B;
+  --a-danger-surface: #FDE8E8;
+
+  --a-radius-cta: 9999px;
+  --target-size: 44px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-background: var(--a-bg);
+  --color-foreground: var(--a-ink);
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mark: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Accént Layer 1 non-negotiable 13px minimum typographic floor */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+}
+
+@layer base {
+  html,
+  body {
+    max-width: 100vw;
+    overflow-x: clip;
+    background-color: var(--a-bg);
+    color: var(--a-ink);
+  }
+
+  html {
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 1em);
+  }
+
+  :where(
+    button,
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"]),
+    [role="button"],
+    [role="tab"],
+    nav a
+  ) {
+    min-block-size: var(--target-size);
+  }
+
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2.5px solid var(--a-accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.font-editorial {
+  font-family: var(--font-newsreader), Georgia, serif;
+}
+
+.font-mark {
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-code {
+  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Asterisk-inspired watercolor glazing: white paper plate dissolves into Warm Sandstone */
+.wc-glaze {
+  mix-blend-mode: multiply;
+}
+
+/* Subtle archival warm paper texture */
+.paper-grain {
+  background-image: radial-gradient(rgba(17, 24, 39, 0.04) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Native top-layer <dialog> rules (modern-web-guidance: dialog) */
+dialog.flf-dialog {
+  padding: 0;
+  border: 1px solid var(--a-rule);
+  border-radius: 16px;
+  background: var(--a-well);
+  color: var(--a-ink);
+  max-width: min(94vw, 760px);
+  width: min(94vw, 760px);
+  max-height: min(90dvh, 880px);
+  margin: auto;
+  box-shadow: 0 24px 64px rgba(17, 24, 39, 0.24);
+  overflow: hidden;
+}
+
+dialog.flf-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.flf-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.flf-dialog::backdrop {
+  background: rgba(17, 24, 39, 0.56);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* WhatsApp Visual PDF Print Stylesheet */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-catalog {
+    display: block !important;
+  }
+
+  dialog.flf-dialog {
+    position: static !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-ping {
+    animation: none !important;
+  }
+}
