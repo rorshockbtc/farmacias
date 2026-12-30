@@ -1,6 +1,14 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   dbInsertOrder,
   dbInsertSpecialOrder,
@@ -281,6 +289,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [dbSyncing, setDbSyncing] = useState(false);
 
   const [inventory, setInventory] = useState<MedicineProduct[]>(SEED_INVENTORY);
+  const inventoryRef = useRef<MedicineProduct[]>(inventory);
+  inventoryRef.current = inventory;
   const [shelfScans, setShelfScans] = useState<ShelfScanRecord[]>([
     {
       id: 'seed-scan-1',
@@ -434,36 +444,36 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     boxesDelta: number,
     blistersDelta: number
   ) => {
-    let nextBoxes = 0;
-    let nextBlisters = 0;
+    const currentList = inventoryRef.current;
+    const currentProd = currentList.find((p) => p.id === productId);
+    const existingEntry = currentProd?.stockByPharmacy.find((s) => s.pharmacyId === pharmacyId);
+    const nextBoxes = Math.max(0, (existingEntry?.boxesInStock ?? 0) + boxesDelta);
+    const nextBlisters = Math.max(0, (existingEntry?.looseBlisters ?? 0) + blistersDelta);
 
-    setInventory((prev) =>
-      prev.map((prod) => {
-        if (prod.id !== productId) return prod;
-        const idx = prod.stockByPharmacy.findIndex((s) => s.pharmacyId === pharmacyId);
-        const updated = [...prod.stockByPharmacy];
-        if (idx >= 0) {
-          nextBoxes = Math.max(0, updated[idx].boxesInStock + boxesDelta);
-          nextBlisters = Math.max(0, updated[idx].looseBlisters + blistersDelta);
-          updated[idx] = {
-            ...updated[idx],
-            boxesInStock: nextBoxes,
-            looseBlisters: nextBlisters,
-            updatedAtLabel: 'Live DB',
-          };
-        } else {
-          nextBoxes = Math.max(0, boxesDelta);
-          nextBlisters = Math.max(0, blistersDelta);
-          updated.push({
-            pharmacyId,
-            boxesInStock: nextBoxes,
-            looseBlisters: nextBlisters,
-            updatedAtLabel: 'Live DB',
-          });
-        }
-        return { ...prod, stockByPharmacy: updated };
-      })
-    );
+    const nextList = currentList.map((prod) => {
+      if (prod.id !== productId) return prod;
+      const idx = prod.stockByPharmacy.findIndex((s) => s.pharmacyId === pharmacyId);
+      const updated = [...prod.stockByPharmacy];
+      if (idx >= 0) {
+        updated[idx] = {
+          ...updated[idx],
+          boxesInStock: nextBoxes,
+          looseBlisters: nextBlisters,
+          updatedAtLabel: 'Live DB',
+        };
+      } else {
+        updated.push({
+          pharmacyId,
+          boxesInStock: nextBoxes,
+          looseBlisters: nextBlisters,
+          updatedAtLabel: 'Live DB',
+        });
+      }
+      return { ...prod, stockByPharmacy: updated };
+    });
+
+    inventoryRef.current = nextList;
+    setInventory(nextList);
 
     const saved = await dbUpsertPharmacyStock(productId, pharmacyId, nextBoxes, nextBlisters);
     showToast(
