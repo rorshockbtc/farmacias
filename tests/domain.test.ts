@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   computeDeliveryFeeUsd,
+  computeEstimatedDelivery,
   DELIVERY_DESTINATIONS,
   haversineKm,
   PHARMACY_NETWORK,
@@ -130,4 +131,24 @@ test('English generic medicines include familiar [Brand] equivalents and accurat
   const orsUnitsEn = getShortUnitLabels(byId.get('suero-oral-electrolitos')!, 'en');
   assert.equal(orsUnitsEn.unit, '1 Packet');
   assert.equal(orsUnitsEn.blister, '10 Packets');
+});
+
+test('Clock-aware El Salvador delivery ETA adapts to 10 AM and 4 PM moto waves', () => {
+  // 08:30 CST = 14:30 UTC -> same-day 10 AM wave
+  const morning = computeEstimatedDelivery(2.0, new Date('2026-12-29T14:30:00Z'));
+  assert.equal(morning.afterHours, false);
+  assert.ok(morning.shortEn.startsWith('Today ~10:'));
+  assert.ok(morning.shortEs.startsWith('Hoy ~10:'));
+
+  // 13:15 CST = 19:15 UTC -> same-day 4 PM wave
+  const afternoon = computeEstimatedDelivery(3.0, new Date('2026-12-29T19:15:00Z'));
+  assert.equal(afternoon.afterHours, false);
+  assert.ok(afternoon.shortEn.startsWith('Today ~4:'));
+  assert.ok(afternoon.shortEs.startsWith('Hoy ~4:'));
+
+  // 19:50 CST = 01:50 UTC next day -> tomorrow 10 AM wave + afterHours flag
+  const evening = computeEstimatedDelivery(4.0, new Date('2026-12-30T01:50:00Z'));
+  assert.equal(evening.afterHours, true);
+  assert.ok(evening.shortEn.startsWith('Tomorrow ~10:'));
+  assert.ok(evening.shortEs.startsWith('Mañana ~10:'));
 });

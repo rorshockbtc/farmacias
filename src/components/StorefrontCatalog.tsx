@@ -2,24 +2,32 @@
 
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Bike,
+  Clock,
+  Crosshair,
   Droplets,
   FileText,
   Leaf,
+  MapPin,
   Moon,
   PackageSearch,
   Plus,
   Search,
   ShieldCheck,
+  ShoppingBag,
   Thermometer,
 } from 'lucide-react';
 import { useAppState } from '@/context/AppStateContext';
 import {
+  computeEstimatedDelivery,
   DELIVERY_DESTINATIONS,
   getDestName,
   getPharmacyShortName,
   PHARMACY_NETWORK,
+  projectWesternSv,
   routeOrderToNearestHub,
+  unprojectWesternSv,
 } from '@/lib/geo-delivery';
 import { UI_COPY } from '@/lib/i18n';
 import { getShortUnitLabels, localizeActiveIngredient } from '@/lib/med-localization';
@@ -63,16 +71,44 @@ const CATEGORY_TILE: Record<string, { icon: React.ReactNode; tile: string }> = {
   },
 };
 
+const LANDMARK_CHIPS = [
+  {
+    es: 'Parada de bus / km de carretera',
+    en: 'Highway km marker / bus stop',
+    fillEs: 'Orilla de carretera, junto a la parada de bus (sin número de casa)',
+    fillEn: 'Roadside by the highway bus stop / km marker (no street address)',
+  },
+  {
+    es: 'Portón de lámina + árbol',
+    en: 'Tin gate + mango/ceiba tree',
+    fillEs: 'Portón de lámina verde junto al árbol grande, camino al cantón',
+    fillEn: 'Green tin gate next to the big tree on the cantón road',
+  },
+  {
+    es: 'Parque central / iglesia',
+    en: 'Town plaza / church steps',
+    fillEs: 'Entregar frente a la iglesia / banca del parque central',
+    fillEn: 'Meet by the church steps / town square bench',
+  },
+];
+
 export function StorefrontCatalog() {
   const {
     lang,
     inventory,
     addToCart,
+    cartCount,
+    cartSubtotalUsd,
+    setCheckoutOpen,
     selectedDestId,
     setSelectedDestId,
     customGpsPin,
+    setCustomGpsPin,
+    deliveryNote,
+    setDeliveryNote,
     openSpecialOrder,
     setPdfCatalogOpen,
+    showToast,
   } = useAppState();
   const copy = UI_COPY[lang];
   const isEs = lang === 'es';
@@ -80,6 +116,7 @@ export function StorefrontCatalog() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string>('all');
   const [unitSelection, setUnitSelection] = useState<Record<string, UnitOption>>({});
+  const [pinDrawerOpen, setPinDrawerOpen] = useState(false);
 
   const activeDestination =
     DELIVERY_DESTINATIONS.find((d) => d.id === selectedDestId) || DELIVERY_DESTINATIONS[0];
@@ -89,6 +126,62 @@ export function StorefrontCatalog() {
     () => routeOrderToNearestHub(targetCoords, undefined, 'nearest-network-node'),
     [targetCoords]
   );
+
+  const liveEta = useMemo(
+    () => computeEstimatedDelivery(liveQuote.distanceKm),
+    [liveQuote.distanceKm]
+  );
+
+  const handleUsePhoneGps = () => {
+    if (!navigator.geolocation) {
+      setPinDrawerOpen(true);
+      showToast(
+        isEs
+          ? 'Toca el mapa abajo para dejar tu pin GPS.'
+          : 'Tap the mini-map below to drop your GPS pin.'
+      );
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = {
+          lat: Math.round(pos.coords.latitude * 10000) / 10000,
+          lng: Math.round(pos.coords.longitude * 10000) / 10000,
+        };
+        setCustomGpsPin({
+          label: isEs
+            ? `Mi GPS (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`
+            : `My GPS (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`,
+          coords,
+        });
+        setPinDrawerOpen(true);
+        showToast(isEs ? 'Pin GPS guardado.' : 'GPS pin saved.');
+      },
+      () => {
+        setPinDrawerOpen(true);
+        showToast(
+          isEs
+            ? 'Toca cualquier punto del mapa para fijar tu pin sin dirección.'
+            : 'Tap anywhere on the map below to drop a pin without an address.'
+        );
+      }
+    );
+  };
+
+  const handleMiniMapPin = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 340;
+    const y = ((e.clientY - rect.top) / rect.height) * 180;
+    const coords = unprojectWesternSv(x, y, 340, 180);
+    setCustomGpsPin({
+      label: isEs
+        ? `Pin en mapa (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`
+        : `Dropped Pin (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`,
+      coords,
+    });
+  };
+
+  const pinSvgPt = projectWesternSv(targetCoords, 340, 180);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -145,44 +238,211 @@ export function StorefrontCatalog() {
           </div>
         </div>
 
-        {/* Deliver-to bar */}
-        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[var(--a-rule)] bg-[var(--a-well)] p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--a-leaf-soft)] text-[var(--a-leaf)]">
-              <Bike className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <label htmlFor="dest-select" className="block text-xs font-medium text-[var(--a-muted)]">
-                {isEs ? 'Entregar en' : 'Deliver to'}
-              </label>
-              <select
-                id="dest-select"
-                value={selectedDestId}
-                onChange={(e) => setSelectedDestId(e.target.value)}
-                className="-ml-1 max-w-full cursor-pointer truncate rounded-lg bg-transparent px-1 text-base font-semibold text-[var(--a-ink)] focus:outline-none"
-                style={{ minBlockSize: 32 }}
+        {/* Rural-first Deliver-to card: town OR GPS pin, live ETA, and addressless roadside notes */}
+        <div className="mt-5 rounded-2xl border border-[var(--a-rule)] bg-[var(--a-well)] p-3.5 shadow-[var(--shadow-soft)] sm:p-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--a-leaf-soft)] text-[var(--a-leaf)]">
+                <Bike className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <label htmlFor="dest-select" className="block text-xs font-medium text-[var(--a-muted)]">
+                  {isEs ? 'Entregar cerca de (o con pin GPS)' : 'Deliver near (or by GPS pin)'}
+                </label>
+                {customGpsPin ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--a-accent-text)]">
+                      <MapPin className="h-4 w-4 text-[var(--a-clay)]" aria-hidden="true" />
+                      {customGpsPin.label}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCustomGpsPin(null)}
+                      className="cursor-pointer text-xs font-semibold text-[var(--a-muted)] underline underline-offset-2 hover:text-[var(--a-ink)]"
+                      style={{ minBlockSize: 28 }}
+                    >
+                      {isEs ? 'Cambiar a pueblo' : 'Switch to town'}
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    id="dest-select"
+                    value={selectedDestId}
+                    onChange={(e) => setSelectedDestId(e.target.value)}
+                    className="-ml-1 max-w-full cursor-pointer truncate rounded-lg bg-transparent px-1 text-base font-semibold text-[var(--a-ink)] focus:outline-none"
+                    style={{ minBlockSize: 32 }}
+                  >
+                    {DELIVERY_DESTINATIONS.map((dest) => (
+                      <option key={dest.id} value={dest.id}>
+                        {getDestName(dest, lang)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+
+            {/* Live ETA + Fee + 1-tap GPS / Pin Drawer controls */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--a-rule)] pt-3 lg:border-0 lg:pt-0">
+              <span
+                data-testid="catalog-eta-badge"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--a-yellow-soft)] px-3.5 text-xs font-bold text-[var(--a-yellow-ink)]"
               >
-                {DELIVERY_DESTINATIONS.map((dest) => (
-                  <option key={dest.id} value={dest.id}>
-                    {getDestName(dest, lang)}
-                  </option>
-                ))}
-              </select>
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {isEs ? 'Llegada est.:' : 'Est. arrival:'}{' '}
+                  {isEs ? liveEta.shortEs : liveEta.shortEn}
+                </span>
+              </span>
+
+              <span
+                className={`font-num inline-flex h-10 shrink-0 items-center rounded-full px-3.5 text-xs font-bold ${
+                  liveQuote.withinStandardRadius
+                    ? 'bg-[var(--a-leaf-soft)] text-[var(--a-leaf-text)]'
+                    : 'bg-[var(--a-clay-soft)] text-[var(--a-clay-text)]'
+                }`}
+              >
+                ${liveQuote.feeUsd.toFixed(2)} · {liveQuote.distanceKm.toFixed(1)} km
+              </span>
+
+              <button
+                type="button"
+                data-testid="catalog-use-gps-btn"
+                onClick={handleUsePhoneGps}
+                className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-bg)] px-3.5 text-xs font-semibold text-[var(--a-ink)] transition-colors hover:border-[var(--a-accent)] hover:text-[var(--a-accent-text)]"
+              >
+                <Crosshair className="h-3.5 w-3.5 text-[var(--a-accent)]" aria-hidden="true" />
+                <span>{isEs ? 'Usar mi GPS' : 'Use phone GPS'}</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="catalog-pin-toggle-btn"
+                aria-expanded={pinDrawerOpen}
+                onClick={() => setPinDrawerOpen((open) => !open)}
+                className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                  pinDrawerOpen || deliveryNote.trim() || customGpsPin
+                    ? 'bg-[var(--a-accent-fill)] text-white hover:bg-[var(--a-accent-fill-hover)]'
+                    : 'border border-[var(--a-clay)]/35 bg-[var(--a-clay-soft)] text-[var(--a-clay-text)] hover:bg-[var(--a-clay)] hover:text-white'
+                }`}
+              >
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {isEs
+                    ? deliveryNote.trim()
+                      ? 'Editar pin y seña'
+                      : 'Fijar pin / Seña sin dirección'
+                    : deliveryNote.trim()
+                      ? 'Edit pin & landmark'
+                      : 'Drop pin / Roadside note'}
+                </span>
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-[var(--a-rule)] pt-3 sm:border-0 sm:pt-0">
-            <p className="text-sm text-[var(--a-muted)]">{copy.deliveryRuleBanner}</p>
-            <span
-              className={`font-num inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm font-bold ${
-                liveQuote.withinStandardRadius
-                  ? 'bg-[var(--a-leaf-soft)] text-[var(--a-leaf-text)]'
-                  : 'bg-[var(--a-yellow-soft)] text-[var(--a-yellow-ink)]'
-              }`}
-            >
-              ${liveQuote.feeUsd.toFixed(2)} · {liveQuote.distanceKm.toFixed(1)} km
-            </span>
-          </div>
+          <p className="mt-2.5 text-xs text-[var(--a-muted)]">
+            {isEs ? liveEta.fullEs : liveEta.fullEn}
+            {deliveryNote.trim() ? (
+              <span className="ml-2 font-medium text-[var(--a-ink)]">
+                · {isEs ? 'Seña:' : 'Landmark:'} “{deliveryNote.trim()}”
+              </span>
+            ) : null}
+          </p>
+
+          {/* Expandable No-Address Pin & Roadside Landmark Drawer */}
+          {pinDrawerOpen ? (
+            <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[var(--a-rule)] pt-4 lg:grid-cols-12">
+              <div className="space-y-2.5 lg:col-span-7">
+                <label
+                  htmlFor="catalog-landmark-input"
+                  className="block text-sm font-semibold text-[var(--a-ink)]"
+                >
+                  {isEs
+                    ? '¿Sin dirección formal? Escribe una seña para el motorista'
+                    : 'No street address? Tell the moto driver what to look for'}
+                </label>
+                <p className="text-xs text-[var(--a-muted)]">
+                  {isEs
+                    ? 'Muchas casas y puestos a la orilla de carretera aquí no tienen dirección. Indica un km, parada de bus, tienda, palo de mango o color de portón:'
+                    : 'Most rural homes and roadside spots here don’t have formal addresses. Share a highway km marker, bus stop, tienda, tree, or gate color:'}
+                </p>
+                <textarea
+                  id="catalog-landmark-input"
+                  data-testid="catalog-landmark-input"
+                  rows={2}
+                  value={deliveryNote}
+                  onChange={(e) => setDeliveryNote(e.target.value)}
+                  placeholder={
+                    isEs
+                      ? 'Ej: Km 84 carretera a Juayúa, casa de lámina verde junto al palo de mango'
+                      : 'e.g. Km 84 highway to Juayúa, green tin gate next to the big mango tree'
+                  }
+                  className="w-full rounded-xl border border-[var(--a-rule-strong)] bg-[var(--a-bg)] p-3 text-sm text-[var(--a-ink)] placeholder:text-[var(--a-muted)] focus:border-[var(--a-accent)] focus:bg-white focus:outline-none"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {LANDMARK_CHIPS.map((chip) => (
+                    <button
+                      key={chip.en}
+                      type="button"
+                      onClick={() => setDeliveryNote(isEs ? chip.fillEs : chip.fillEn)}
+                      className="min-h-[44px] cursor-pointer rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)] px-3 text-xs font-medium text-[var(--a-ink)] hover:border-[var(--a-accent)]"
+                    >
+                      {isEs ? chip.es : chip.en}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="flex items-center justify-between pb-1.5">
+                  <span className="text-xs font-semibold text-[var(--a-ink)]">
+                    {isEs ? 'Toca el mapa para fijar tu pin exacto' : 'Tap the map to drop your exact pin'}
+                  </span>
+                  <span className="font-num text-xs text-[var(--a-muted)]">
+                    {targetCoords.lat.toFixed(3)}°N, {Math.abs(targetCoords.lng).toFixed(3)}°W
+                  </span>
+                </div>
+                <div className="overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[#FCFAF6]">
+                  <svg
+                    viewBox="0 0 340 180"
+                    onClick={handleMiniMapPin}
+                    role="img"
+                    aria-label={
+                      isEs
+                        ? 'Toca para colocar tu pin de entrega en Occidente de El Salvador'
+                        : 'Tap to drop your delivery pin in Western El Salvador'
+                    }
+                    className="h-40 w-full cursor-crosshair select-none"
+                  >
+                    <rect width="340" height="180" fill="#F6F1E8" />
+                    <path d="M 0 140 Q 150 166, 340 148 L 340 180 L 0 180 Z" fill="#CDEBE4" />
+                    <path
+                      d="M 72 162 L 156 118 L 172 78 L 128 69 L 55 62 L 58 45 L 194 20 L 296 18"
+                      fill="none"
+                      stroke="#D9962A"
+                      strokeOpacity="0.6"
+                      strokeWidth="2"
+                      strokeDasharray="4 4"
+                    />
+                    <text x="16" y="168" fontSize="10.5" fill="#0D6B64" fontWeight="600">
+                      {isEs ? 'Costa · Acajutla' : 'Coast · Acajutla'}
+                    </text>
+                    <text x="238" y="28" fontSize="10.5" fill="#2A2420" fontWeight="600">
+                      Santa Ana
+                    </text>
+                    <text x="150" y="86" fontSize="10.5" fill="#0F766E" fontWeight="700">
+                      Salcoatitán
+                    </text>
+                    <text x="34" y="60" fontSize="10.5" fill="#2A2420" fontWeight="600">
+                      Ataco / Juayúa
+                    </text>
+                    <circle cx={pinSvgPt.x} cy={pinSvgPt.y} r="11" fill="#B8492B" fillOpacity="0.24" />
+                    <circle cx={pinSvgPt.x} cy={pinSvgPt.y} r="5.5" fill="#B8492B" stroke="#FFFFFF" strokeWidth="2" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
 
         {/* Category chips — one swipeable row on phones, with scroll-driven edge fades */}
@@ -265,6 +525,41 @@ export function StorefrontCatalog() {
               className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-ink)] px-5 text-sm font-semibold text-white hover:bg-black"
             >
               <span>{isEs ? 'Hacer encargo' : 'Request it'}</span>
+            </button>
+          </div>
+        ) : null}
+        {/* Floating Cart + Live ETA Bar once items are added */}
+        {cartCount > 0 ? (
+          <div
+            data-testid="sticky-cart-bar"
+            className="no-print sticky bottom-3 z-30 mt-8 flex flex-col gap-2.5 rounded-2xl border border-[var(--a-accent)]/30 bg-[#2B211C] p-3.5 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between sm:px-5"
+          >
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                <ShoppingBag className="h-4 w-4 text-[#F2B33D]" aria-hidden="true" />
+                <span className="font-num">
+                  {cartCount} {isEs ? (cartCount === 1 ? 'artículo' : 'artículos') : cartCount === 1 ? 'item' : 'items'} · $
+                  {cartSubtotalUsd.toFixed(2)} + ${liveQuote.feeUsd.toFixed(2)} {isEs ? 'moto' : 'moto'}
+                </span>
+              </p>
+              <p className="mt-0.5 text-xs text-[#FCFAF6]/80">
+                {isEs ? 'Llegada est.:' : 'Est. arrival:'} {isEs ? liveEta.shortEs : liveEta.shortEn}
+                {customGpsPin || deliveryNote.trim()
+                  ? isEs
+                    ? ' · Pin / seña listos'
+                    : ' · Pin / landmark saved'
+                  : isEs
+                    ? ' · Puedes agregar tu pin GPS al confirmar'
+                    : ' · Drop a GPS pin or roadside note at checkout'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCheckoutOpen(true)}
+              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F2B33D] px-5 text-sm font-bold text-[#2A2420] transition-colors hover:bg-[#F7C55C]"
+            >
+              <span>{isEs ? 'Revisar pedido y pin' : 'Review order & pin'}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         ) : null}

@@ -56,9 +56,9 @@ export const SEED_INVENTORY: MedicineProduct[] = [
     scarceLocally: true,
     discreetDelivery: true,
     descriptionEs:
-      'Antihistamínico ansiolítico de venta local difícil de encontrar en pueblos. Evita un viaje en bus de 2 horas durante ansiedad aguda o alergias intensas.',
+      'Antihistamínico ansiolítico de venta local poco común en pueblos. Alivio rápido para ansiedad aguda o alergias intensas con entrega discreta.',
     descriptionEn:
-      'Over-the-counter antihistamine commonly used for acute anxiety and allergy relief. Prevents a 2-hour crowded bus trip during a panic episode.',
+      'Local antihistamine commonly used for acute anxiety and allergy relief, stocked in town for fast discreet delivery.',
     unitLabelEs: '1 Pastilla',
     unitLabelEn: '1 Pill',
     blisterLabelEs: '1 Blíster (10)',
@@ -99,9 +99,9 @@ export const SEED_INVENTORY: MedicineProduct[] = [
     category: 'anxiety-sleep',
     scarceLocally: true,
     descriptionEs:
-      'Suplemento clave para conciliar el sueño que normalmente obliga a viajar hasta Sonsonate o San Salvador.',
+      'Suplemento clave para conciliar el sueño, disponible por tableta, blíster o frasco en nuestra red de pueblos.',
     descriptionEn:
-      'Essential sleep-cycle supplement almost never stocked in rural town pharmacies without a 4-hour round trip.',
+      'Essential sleep-cycle supplement stocked locally by single tablet, 10-blister, or full 60-count bottle.',
     unitLabelEs: '1 Tableta',
     unitLabelEn: '1 Tablet',
     blisterLabelEs: '1 Blíster (10)',

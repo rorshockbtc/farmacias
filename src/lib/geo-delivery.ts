@@ -383,6 +383,91 @@ export interface DeliveryQuote {
   googleMapsUrl: string;
 }
 
+export interface EstimatedDeliveryWindow {
+  waveLabelEs: string;
+  waveLabelEn: string;
+  shortEs: string;
+  shortEn: string;
+  fullEs: string;
+  fullEn: string;
+  afterHours: boolean;
+}
+
+function format12h(totalMinutes: number): string {
+  const normalized = ((totalMinutes % 1440) + 1440) % 1440;
+  const h24 = Math.floor(normalized / 60);
+  const m = normalized % 60;
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+}
+
+/**
+ * Computes a realistic clock-aware El Salvador (UTC-6) estimated moto arrival window
+ * based on distance from the nearest stocked pharmacy and our 10:00 AM / 4:00 PM waves.
+ */
+export function computeEstimatedDelivery(
+  distanceKm: number,
+  now: Date = new Date()
+): EstimatedDeliveryWindow {
+  // El Salvador does not observe DST; always UTC-6
+  const svHour = (now.getUTCHours() + 18) % 24;
+  const svMinute = now.getUTCMinutes();
+  const svTotalMin = svHour * 60 + svMinute;
+
+  const rideMin = Math.max(15, Math.min(75, Math.round(14 + distanceKm * 3.2)));
+  const windowSpread = 20;
+
+  // Before 9:45 AM -> 10:00 AM wave today
+  if (svTotalMin < 9 * 60 + 45) {
+    const startMin = 10 * 60 + rideMin;
+    const endMin = startMin + windowSpread;
+    const mid = format12h(startMin + 10);
+    const range = `${format12h(startMin)}–${format12h(endMin)}`;
+    return {
+      waveLabelEs: 'Salida 10:00 AM hoy',
+      waveLabelEn: '10:00 AM moto wave',
+      shortEs: `Hoy ~${mid}`,
+      shortEn: `Today ~${mid}`,
+      fullEs: `Hoy ${range} (moto 10:00 AM)`,
+      fullEn: `Today ${range} (10:00 AM moto run)`,
+      afterHours: false,
+    };
+  }
+
+  // 9:45 AM to 3:45 PM -> 4:00 PM wave today
+  if (svTotalMin < 15 * 60 + 45) {
+    const startMin = 16 * 60 + rideMin;
+    const endMin = startMin + windowSpread;
+    const mid = format12h(startMin + 10);
+    const range = `${format12h(startMin)}–${format12h(endMin)}`;
+    return {
+      waveLabelEs: 'Salida 4:00 PM hoy',
+      waveLabelEn: '4:00 PM moto wave',
+      shortEs: `Hoy ~${mid}`,
+      shortEn: `Today ~${mid}`,
+      fullEs: `Hoy ${range} (moto 4:00 PM)`,
+      fullEn: `Today ${range} (4:00 PM moto run)`,
+      afterHours: false,
+    };
+  }
+
+  // After 3:45 PM -> Tomorrow 10:00 AM wave (plus urgent WhatsApp option)
+  const startMin = 10 * 60 + rideMin;
+  const endMin = startMin + windowSpread;
+  const mid = format12h(startMin + 10);
+  const range = `${format12h(startMin)}–${format12h(endMin)}`;
+  return {
+    waveLabelEs: 'Mañana 10:00 AM (o urgente por WhatsApp)',
+    waveLabelEn: 'Tomorrow 10:00 AM (or urgent via WhatsApp)',
+    shortEs: `Mañana ~${mid}`,
+    shortEn: `Tomorrow ~${mid}`,
+    fullEs: `Mañana ${range} (¿urgente esta noche? Escríbele a Diego por WhatsApp)`,
+    fullEn: `Tomorrow ${range} (need it tonight? Message Diego on WhatsApp)`,
+    afterHours: true,
+  };
+}
+
 export function routeOrderToNearestHub(
   destinationCoords: Coordinates,
   eligiblePharmacyIds?: string[],

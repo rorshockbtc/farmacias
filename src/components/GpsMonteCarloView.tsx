@@ -272,6 +272,17 @@ export function GpsMonteCarloView() {
                     {isEs ? 'Enrutado a:' : 'Routed to:'} {localized.pharmacy}
                   </p>
                   <p className="mt-1 text-xs text-[var(--a-muted)]">{localized.summary}</p>
+                  {ord.landmarkNote ? (
+                    <p className="mt-1.5 rounded-lg bg-[var(--a-surface)] px-2.5 py-1.5 text-xs text-[var(--a-ink)]">
+                      <span className="font-semibold text-[var(--a-clay-text)]">
+                        {isEs ? 'Seña / Pin:' : 'Landmark / Pin:'}
+                      </span>{' '}
+                      {ord.landmarkNote}
+                      {ord.gpsCoords
+                        ? ` (${ord.gpsCoords.lat.toFixed(3)}°N, ${Math.abs(ord.gpsCoords.lng).toFixed(3)}°W)`
+                        : ''}
+                    </p>
+                  ) : null}
 
                   {/* Live Status Stepper */}
                   <div className="mt-3 flex flex-wrap gap-1.5">

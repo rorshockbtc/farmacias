@@ -10,6 +10,6 @@ Someone in Salcoatitán, Juayúa or Ataco who feels unwell, may be on a cheap An
 
 ## 2. Visual architecture
 
-1. **Blooms, not bouquets.** The floral identity lives in small, pale, geometric five-petal blooms (maquilishuat / izote silhouettes) tucked into corners and the logo mark — never full watercolor wreaths, which read as a greeting card.
-2. **Photography for trust.** The desktop hero uses pharmacy-shelf photography. The current shelf images are generated stand-ins; replace them with photos of Diego's real shelves as soon as possible (same crop: 4:3, eye-level, shelf labels legible).
+1. **Tropical Ruta de las Flores botanicals & spreading vines.** Rather than generic daisies, the hero margins come alive with subtly spreading botanical vines, curling tendrils, and blooming *Passiflora* (passion flowers), *Clavelón* (hibiscus), *Veranera* (bougainvillea), and *Flor de Mayo* (plumeria) that settle quietly after opening.
+2. **Warm village presence + addressless reality.** Desktop hero frames the warm village moto-delivery artwork alongside stocked shelf imagery and live next-moto ETA. Every delivery flow treats GPS pin-drops and roadside landmarks (highway km markers, bus stops, mango trees, tin gates) as first-class because most rural customers do not have street addresses.
 3. **Calm medical dignity.** White space, one action color, plain-language headings ("How are you feeling?"), visible emergency guidance (911), and discreet-care cues for sensitive purchases.

@@ -98,6 +98,8 @@ export async function fetchLiveBootstrap(): Promise<LiveBootstrapPayload | null>
         ? (o.items_json as {
             destId?: string;
             lines?: { productId: string; unit: 'unit' | 'blister' | 'box'; quantity: number }[];
+            landmarkNote?: string;
+            gpsCoords?: { lat: number; lng: number };
           })
         : null;
     return {
@@ -114,6 +116,8 @@ export async function fetchLiveBootstrap(): Promise<LiveBootstrapPayload | null>
       routedPharmacyName: o.routed_pharmacy_name,
       itemSummary: o.item_summary,
       lines: Array.isArray(rawMeta?.lines) ? rawMeta.lines : undefined,
+      landmarkNote: typeof rawMeta?.landmarkNote === 'string' ? rawMeta.landmarkNote : undefined,
+      gpsCoords: rawMeta?.gpsCoords,
       status: (o.status || 'pending') as OrderStatus,
     };
   });
@@ -332,6 +336,8 @@ export async function dbInsertOrder(order: PlacedOrder): Promise<boolean> {
     items_json: {
       destId: order.destId || null,
       lines: order.lines || [],
+      landmarkNote: order.landmarkNote || null,
+      gpsCoords: order.gpsCoords || null,
     },
     status: order.status,
   });

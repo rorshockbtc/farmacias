@@ -55,6 +55,8 @@ export interface PlacedOrder {
   routedPharmacyName: string;
   itemSummary: string;
   lines?: { productId: string; unit: UnitOption; quantity: number }[];
+  landmarkNote?: string;
+  gpsCoords?: Coordinates;
   status: OrderStatus;
 }
 
@@ -251,6 +253,8 @@ interface AppStateContextValue {
   setSelectedDestId: (id: string) => void;
   customGpsPin: { label: string; coords: Coordinates } | null;
   setCustomGpsPin: (pin: { label: string; coords: Coordinates } | null) => void;
+  deliveryNote: string;
+  setDeliveryNote: (note: string) => void;
   checkoutOpen: boolean;
   setCheckoutOpen: (open: boolean) => void;
   pdfCatalogOpen: boolean;
@@ -306,6 +310,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedDestId, setSelectedDestId] = useState<string>(DELIVERY_DESTINATIONS[0].id);
   const [customGpsPin, setCustomGpsPin] = useState<{ label: string; coords: Coordinates } | null>(null);
+  const [deliveryNote, setDeliveryNote] = useState<string>('');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [pdfCatalogOpen, setPdfCatalogOpen] = useState(false);
   const [specialOrderOpen, setSpecialOrderOpen] = useState(false);
@@ -705,6 +710,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setSelectedDestId,
         customGpsPin,
         setCustomGpsPin,
+        deliveryNote,
+        setDeliveryNote,
         checkoutOpen,
         setCheckoutOpen,
         pdfCatalogOpen,

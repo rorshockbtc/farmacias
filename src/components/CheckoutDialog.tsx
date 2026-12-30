@@ -6,17 +6,23 @@ import {
   Bike,
   Bitcoin,
   CheckCircle2,
+  Clock,
+  Crosshair,
   DollarSign,
+  MapPin,
   MessageCircle,
   Minus,
   Plus,
 } from 'lucide-react';
 import { useAppState } from '@/context/AppStateContext';
 import {
+  computeEstimatedDelivery,
   DELIVERY_DESTINATIONS,
   getDestName,
   getPharmacyShortName,
+  projectWesternSv,
   routeOrderToNearestHub,
+  unprojectWesternSv,
 } from '@/lib/geo-delivery';
 import { getStockedPharmacyIds, getUnitPrice } from '@/lib/seed-inventory';
 import { NativeDialog } from './NativeDialog';
@@ -32,6 +38,9 @@ export function CheckoutDialog() {
     selectedDestId,
     setSelectedDestId,
     customGpsPin,
+    setCustomGpsPin,
+    deliveryNote,
+    setDeliveryNote,
     checkoutOpen,
     setCheckoutOpen,
     recordOrder,
@@ -43,7 +52,7 @@ export function CheckoutDialog() {
   const [paymentMethod, setPaymentMethod] = useState<'usd-cash' | 'usd-transfer' | 'btc-lightning'>(
     'usd-cash'
   );
-  const [customerNote, setCustomerNote] = useState('');
+  const [showPinMap, setShowPinMap] = useState(false);
   const [btcQrUrl, setBtcQrUrl] = useState<string>('');
   const [submittedOrderId, setSubmittedOrderId] = useState<string | null>(null);
 
@@ -61,6 +70,51 @@ export function CheckoutDialog() {
     () => routeOrderToNearestHub(coords, eligiblePharmacyIds, 'nearest-network-node'),
     [coords, eligiblePharmacyIds]
   );
+
+  const eta = useMemo(() => computeEstimatedDelivery(quote.distanceKm), [quote.distanceKm]);
+
+  const handleUseGpsInCheckout = () => {
+    if (!navigator.geolocation) {
+      setShowPinMap(true);
+      showToast(isEs ? 'Toca el mapa para dejar tu pin.' : 'Tap the map below to drop your pin.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const nextCoords = {
+          lat: Math.round(pos.coords.latitude * 10000) / 10000,
+          lng: Math.round(pos.coords.longitude * 10000) / 10000,
+        };
+        setCustomGpsPin({
+          label: isEs
+            ? `Mi GPS (${nextCoords.lat.toFixed(3)}, ${nextCoords.lng.toFixed(3)})`
+            : `My GPS (${nextCoords.lat.toFixed(3)}, ${nextCoords.lng.toFixed(3)})`,
+          coords: nextCoords,
+        });
+        setShowPinMap(true);
+        showToast(isEs ? 'Pin GPS capturado.' : 'GPS pin captured.');
+      },
+      () => {
+        setShowPinMap(true);
+        showToast(isEs ? 'Toca el mapa abajo para marcar tu punto.' : 'Tap the map below to drop your pin.');
+      }
+    );
+  };
+
+  const handleCheckoutMapClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 320;
+    const y = ((e.clientY - rect.top) / rect.height) * 165;
+    const nextCoords = unprojectWesternSv(x, y, 320, 165);
+    setCustomGpsPin({
+      label: isEs
+        ? `Pin en mapa (${nextCoords.lat.toFixed(3)}, ${nextCoords.lng.toFixed(3)})`
+        : `Dropped Pin (${nextCoords.lat.toFixed(3)}, ${nextCoords.lng.toFixed(3)})`,
+      coords: nextCoords,
+    });
+  };
+
+  const pinPt = projectWesternSv(coords, 320, 165);
 
   const totalUsd = Math.round((cartSubtotalUsd + (cart.length > 0 ? quote.feeUsd : 0)) * 100) / 100;
   const totalSats = Math.max(1000, Math.round(totalUsd * 1053));
@@ -99,17 +153,18 @@ export function CheckoutDialog() {
   const launchWhatsAppDemo = () => {
     const itemsEs = buildItemLines('es') || '• Consulta de pedido';
     const itemsEn = buildItemLines('en') || '• Order inquiry';
+    const gpsPinLine = `https://maps.google.com/?q=${coords.lat},${coords.lng}`;
     setCheckoutOpen(false);
     setSubmittedOrderId(null);
     openWhatsAppSim({
       titleEs: 'Confirmación de Pedido · WhatsApp Demo',
       titleEn: 'Order Dispatch · WhatsApp Demo',
-      customerMessageEs: `Hola Diego (Farmacias Las Flores ❀), quiero confirmar este pedido:\n${itemsEs}\nDestino: ${customGpsPin ? customGpsPin.label : destination.name} (${quote.distanceKm.toFixed(1)} km)\nTotal: $${totalUsd.toFixed(2)} (${paymentMethod === 'btc-lightning' ? `Bitcoin ~${totalSats.toLocaleString()} sats` : 'USD'})${customerNote ? `\nNota: ${customerNote}` : ''}`,
-      customerMessageEn: `Hi Diego (Farmacias Las Flores ❀), I’d like to confirm this order:\n${itemsEn}\nDestination: ${customGpsPin ? customGpsPin.label : destination.nameEn} (${quote.distanceKm.toFixed(1)} km)\nTotal: $${totalUsd.toFixed(2)} (${paymentMethod === 'btc-lightning' ? `Bitcoin ~${totalSats.toLocaleString()} sats` : 'USD'})${customerNote ? `\nNote: ${customerNote}` : ''}`,
-      botReplyEs: `¡Pedido recibido! Enrutado automáticamente a ${quote.originPharmacy.shortName} (${quote.distanceKm.toFixed(1)} km · envío $${quote.feeUsd.toFixed(2)}).`,
-      botReplyEn: `Order received! Automatically routed to ${quote.originPharmacy.shortNameEn} (${quote.distanceKm.toFixed(1)} km · $${quote.feeUsd.toFixed(2)} delivery).`,
-      diegoNoteEs: `Hola, soy Diego. Confirmé existencia con ${quote.originPharmacy.shortName} y ya quedó asignado a la salida de hoy.`,
-      diegoNoteEn: `Hey, Diego here. Confirmed stock with ${quote.originPharmacy.shortNameEn} and booked your courier on today’s wave.`,
+      customerMessageEs: `Hola Diego (Farmacias Las Flores), quiero confirmar este pedido:\n${itemsEs}\nDestino: ${customGpsPin ? customGpsPin.label : destination.name} (${quote.distanceKm.toFixed(1)} km)\nPin GPS: ${gpsPinLine}\nTotal: $${totalUsd.toFixed(2)} (${paymentMethod === 'btc-lightning' ? `Bitcoin ~${totalSats.toLocaleString()} sats` : 'USD'})${deliveryNote.trim() ? `\nSeña / Referencia: ${deliveryNote.trim()}` : ''}`,
+      customerMessageEn: `Hi Diego (Farmacias Las Flores), I’d like to confirm this order:\n${itemsEn}\nDestination: ${customGpsPin ? customGpsPin.label : destination.nameEn} (${quote.distanceKm.toFixed(1)} km)\nGPS Pin: ${gpsPinLine}\nTotal: $${totalUsd.toFixed(2)} (${paymentMethod === 'btc-lightning' ? `Bitcoin ~${totalSats.toLocaleString()} sats` : 'USD'})${deliveryNote.trim() ? `\nRoadside landmark: ${deliveryNote.trim()}` : ''}`,
+      botReplyEs: `¡Pedido recibido! Enrutado a ${quote.originPharmacy.shortName} (${quote.distanceKm.toFixed(1)} km · envío $${quote.feeUsd.toFixed(2)}). Llegada estimada: ${eta.shortEs}.`,
+      botReplyEn: `Order received! Routed to ${quote.originPharmacy.shortNameEn} (${quote.distanceKm.toFixed(1)} km · $${quote.feeUsd.toFixed(2)} delivery). Estimated arrival: ${eta.shortEn}.`,
+      diegoNoteEs: `Hola, soy Diego. Ya tengo tu pin GPS y señas con ${quote.originPharmacy.shortName} — te aviso en cuanto salga el motorista.`,
+      diegoNoteEn: `Hey, Diego here. Got your GPS pin and roadside notes with ${quote.originPharmacy.shortNameEn} — I’ll ping you the minute the moto leaves.`,
     });
   };
 
@@ -129,6 +184,8 @@ export function CheckoutDialog() {
       routedPharmacyName: getPharmacyShortName(quote.originPharmacy, lang),
       itemSummary: buildItemLines(lang).replace(/\n/g, ' · '),
       lines: cart.map((c) => ({ productId: c.productId, unit: c.unit, quantity: c.quantity })),
+      landmarkNote: deliveryNote.trim() || undefined,
+      gpsCoords: customGpsPin ? customGpsPin.coords : coords,
       status: 'pending',
     });
     setSubmittedOrderId(id);
@@ -254,34 +311,132 @@ export function CheckoutDialog() {
             })}
           </div>
 
-          {/* Destination & 5 km Radius Delivery Selector */}
-          <div className="space-y-2.5 rounded-xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-4">
-            <label htmlFor="checkout-dest" className="flex items-center gap-1.5 text-sm font-semibold text-[var(--a-accent-text)]">
-              <Bike className="h-4 w-4 text-[var(--a-leaf)]" aria-hidden="true" />
-              <span>{isEs ? 'Destino de entrega (Radio local 5 km)' : 'Delivery Destination (5 km Local Radius)'}</span>
-            </label>
-            <select
-              id="checkout-dest"
-              value={selectedDestId}
-              onChange={(e) => setSelectedDestId(e.target.value)}
-              className="h-11 w-full rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-4 text-sm font-semibold text-[var(--a-ink)]"
-            >
-              {DELIVERY_DESTINATIONS.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {getDestName(d, lang)}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-[var(--a-muted)]">
-              {isEs ? 'Enrutado desde:' : 'Routed from:'}{' '}
-              <strong className="text-[var(--a-ink)]">
-                {getPharmacyShortName(quote.originPharmacy, lang)}
-              </strong>{' '}
-              ·{' '}
-              <span className="font-num font-bold text-[var(--a-accent-text)]">
-                {quote.distanceKm.toFixed(1)} km → ${quote.feeUsd.toFixed(2)}
+          {/* Destination, GPS Pin, Estimated Arrival & Roadside Landmark (no formal address required) */}
+          <div className="space-y-3 rounded-2xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="checkout-dest" className="flex items-center gap-1.5 text-sm font-semibold text-[var(--a-accent-text)]">
+                <Bike className="h-4 w-4 text-[var(--a-leaf)]" aria-hidden="true" />
+                <span>{isEs ? 'Dónde entregamos (sin necesitar dirección)' : 'Where to deliver (no street address needed)'}</span>
+              </label>
+              <span
+                data-testid="checkout-eta-badge"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-yellow-soft)] px-3 py-1 text-xs font-bold text-[var(--a-yellow-ink)]"
+              >
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isEs ? eta.shortEs : eta.shortEn}</span>
               </span>
-            </p>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <select
+                id="checkout-dest"
+                value={selectedDestId}
+                onChange={(e) => {
+                  setCustomGpsPin(null);
+                  setSelectedDestId(e.target.value);
+                }}
+                className="h-11 flex-1 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-4 text-sm font-semibold text-[var(--a-ink)]"
+              >
+                {DELIVERY_DESTINATIONS.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {getDestName(d, lang)}
+                  </option>
+                ))}
+              </select>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={handleUseGpsInCheckout}
+                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-accent-fill)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--a-accent-fill-hover)]"
+                >
+                  <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isEs ? 'Mi GPS' : 'Phone GPS'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPinMap((s) => !s)}
+                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-3.5 text-xs font-semibold text-[var(--a-ink)] hover:border-[var(--a-accent)]"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-[var(--a-clay)]" aria-hidden="true" />
+                  <span>{isEs ? 'Fijar pin' : 'Drop pin'}</span>
+                </button>
+              </div>
+            </div>
+
+            {showPinMap || customGpsPin ? (
+              <div className="overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[#FCFAF6]">
+                <svg
+                  viewBox="0 0 320 165"
+                  onClick={handleCheckoutMapClick}
+                  role="img"
+                  aria-label={isEs ? 'Toca para fijar pin GPS de entrega' : 'Tap to drop delivery GPS pin'}
+                  className="h-36 w-full cursor-crosshair select-none"
+                >
+                  <rect width="320" height="165" fill="#F6F1E8" />
+                  <path d="M 0 130 Q 140 154, 320 138 L 320 165 L 0 165 Z" fill="#CDEBE4" />
+                  <text x="14" y="154" fontSize="10" fill="#0D6B64" fontWeight="600">
+                    {isEs ? 'Costa · Acajutla' : 'Coast · Acajutla'}
+                  </text>
+                  <text x="225" y="24" fontSize="10" fill="#2A2420" fontWeight="600">
+                    Santa Ana
+                  </text>
+                  <text x="142" y="80" fontSize="10" fill="#0F766E" fontWeight="700">
+                    Salcoatitán
+                  </text>
+                  <text x="34" y="56" fontSize="10" fill="#2A2420" fontWeight="600">
+                    Ataco / Juayúa
+                  </text>
+                  <circle cx={pinPt.x} cy={pinPt.y} r="10" fill="#B8492B" fillOpacity="0.24" />
+                  <circle cx={pinPt.x} cy={pinPt.y} r="5" fill="#B8492B" stroke="#FFFFFF" strokeWidth="2" />
+                </svg>
+                <div className="flex items-center justify-between border-t border-[var(--a-rule)] bg-[var(--a-well)] px-3 py-1.5 text-xs text-[var(--a-muted)]">
+                  <span>
+                    {customGpsPin ? customGpsPin.label : isEs ? 'Toca cualquier punto del mapa' : 'Tap anywhere on the map'}
+                  </span>
+                  <span className="font-num">
+                    {coords.lat.toFixed(3)}°N, {Math.abs(coords.lng).toFixed(3)}°W
+                  </span>
+                </div>
+              </div>
+            ) : null}
+
+            <div>
+              <label htmlFor="order-note" className="block text-xs font-semibold text-[var(--a-ink)]">
+                {isEs
+                  ? 'Señas / referencia para el motorista (carretera, tienda, árbol o portón)'
+                  : 'Roadside landmark / directions (highway km, tienda, tree, or gate color)'}
+              </label>
+              <textarea
+                id="order-note"
+                data-testid="checkout-landmark-input"
+                rows={2}
+                value={deliveryNote}
+                onChange={(e) => setDeliveryNote(e.target.value)}
+                placeholder={
+                  isEs
+                    ? 'Ej: Km 84 carretera a Juayúa, portón de lámina verde frente al palo de mango, sobre cerrado'
+                    : 'e.g. Km 84 road to Juayúa, green tin gate by the mango tree, plain sealed pack'
+                }
+                className="mt-1.5 w-full rounded-xl border border-[var(--a-rule)] bg-[var(--a-well)] p-3 text-sm text-[var(--a-ink)]"
+              />
+            </div>
+
+            <div className="space-y-0.5 text-xs text-[var(--a-muted)]">
+              <p>
+                {isEs ? 'Enrutado desde:' : 'Routed from:'}{' '}
+                <strong className="text-[var(--a-ink)]">
+                  {getPharmacyShortName(quote.originPharmacy, lang)}
+                </strong>{' '}
+                ·{' '}
+                <span className="font-num font-bold text-[var(--a-accent-text)]">
+                  {quote.distanceKm.toFixed(1)} km → ${quote.feeUsd.toFixed(2)}
+                </span>
+              </p>
+              <p className="font-medium text-[var(--a-ink)]">
+                {isEs ? 'Llegada estimada:' : 'Estimated arrival:'} {isEs ? eta.fullEs : eta.fullEn}
+              </p>
+            </div>
           </div>
 
           {/* Payment Method: USD or Bitcoin */}
@@ -346,25 +501,6 @@ export function CheckoutDialog() {
                 </div>
               </div>
             ) : null}
-          </div>
-
-          {/* Optional note */}
-          <div>
-            <label htmlFor="order-note" className="block text-sm font-semibold text-[var(--a-ink)]">
-              {isEs ? 'Referencia / Empaque discreto (opcional)' : 'Landmark / Discreet note (optional)'}
-            </label>
-            <input
-              id="order-note"
-              type="text"
-              value={customerNote}
-              onChange={(e) => setCustomerNote(e.target.value)}
-              placeholder={
-                isEs
-                  ? 'Ej: Portón azul frente al parque, sobre cerrado'
-                  : 'e.g. Blue gate by town square, plain sealed envelope'
-              }
-              className="mt-1.5 h-11 w-full rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)] px-4 text-sm text-[var(--a-ink)]"
-            />
           </div>
 
           {/* Totals & Actions */}

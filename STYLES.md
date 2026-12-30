@@ -37,11 +37,11 @@ Local and warm, never corporate; calm enough for someone who feels sick. Most of
 - **UI & body**: `Plus Jakarta Sans` (variable, `16px` base, `tabular-nums` via `.font-num`).
 - No serif display, no italics, no monospace, no all-caps eyebrows. `.font-editorial` is kept as an alias to the sans so legacy markup never renders faux italics.
 
-## 3. Motion — "bloom once, then be still"
+## 3. Motion — tropical Ruta de las Flores flora & vines ("bloom once, then be still")
 
-- `BloomField` / `Bloom` / `FlowerMark` (`src/components/BloomField.tsx`): pale five-petal flowers unfold petal-by-petal on load (`petal-unfold`, 1.5s, 85ms stagger) with two soft Semi-style light leaks (`leak-arrive`). After ~2.5s **nothing moves** — no infinite loops beside content (WCAG 2.2.2, and kind to nauseous users).
-- All motion is opt-in under `@media (prefers-reduced-motion: no-preference)` and uses only `transform` / `opacity`. Reduced motion shows the fully-bloomed static state.
-- SVG petals rotate with `transform-box: view-box`; keep the viewBox at `0 0 100 100` with the flower centred at `50,50` (an offset viewBox breaks the rotation origin).
+- `BloomField` / `PassionFlower` / `HibiscusBloom` / `BougainvilleaCluster` / `PlumeriaBloom` / `FlowerMark` (`src/components/BloomField.tsx`): authentic tropical Central American flora (Passiflora corona, ruffled hibiscus, 3-bract veranera, Flor de Mayo pinwheel) anchored to subtly spreading botanical vine stems and curling tendrils (`stroke-dashoffset` with `pathLength="1"`). After ~3.2s **nothing moves** — no infinite loops beside content (WCAG 2.2.2, and kind to nauseous users).
+- All motion is opt-in under `@media (prefers-reduced-motion: no-preference)` and uses compositor/stroke properties. Reduced motion shows the fully-bloomed static vines and flowers.
+- SVG petals rotate with `transform-box: view-box`; keep the viewBox at `0 0 100 100` with flowers centred at `50,50`.
 - Horizontal chip rows use `.chip-scroller` (Asterisk tablist technique): scroll-driven edge fades with registered `--fade-start/--fade-end`. Keep the explicit `animation-duration: auto` — the minifier otherwise writes `0s` and pins the fades on.
 
 ## 4. Layout & IA invariants (`390×844` mandatory gate)
