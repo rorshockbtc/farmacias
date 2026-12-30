@@ -387,61 +387,61 @@ export function BloomField() {
       >
         {/* Main sweeping vine from top-right edge */}
         <path
-          pathLength={1}
+          pathLength={1000}
           className="vine-stem"
           d="M 465 -8 C 415 26, 360 22, 312 52 C 266 80, 214 68, 152 44 C 110 28, 72 34, 34 14"
           fill="none"
           stroke="#468336"
-          strokeOpacity="0.34"
-          strokeWidth="2.4"
+          strokeOpacity="0.50"
+          strokeWidth="2.6"
           strokeLinecap="round"
           style={{ ['--d' as string]: '0ms' }}
         />
         {/* Secondary downward branch along right edge */}
         <path
-          pathLength={1}
+          pathLength={1000}
           className="vine-stem"
           d="M 432 14 C 418 76, 444 128, 412 192 C 392 232, 410 272, 386 310"
           fill="none"
           stroke="#468336"
-          strokeOpacity="0.30"
-          strokeWidth="2"
+          strokeOpacity="0.46"
+          strokeWidth="2.2"
           strokeLinecap="round"
           style={{ ['--d' as string]: '280ms' }}
         />
         {/* Curling passion-flower tendrils */}
         <path
-          pathLength={1}
+          pathLength={1000}
           className="vine-tendril"
           d="M 278 65 C 264 82, 274 102, 256 105 C 244 107, 240 94, 250 88 C 258 84, 264 92, 258 98"
           fill="none"
           stroke="#468336"
-          strokeOpacity="0.38"
-          strokeWidth="1.5"
+          strokeOpacity="0.52"
+          strokeWidth="1.65"
           strokeLinecap="round"
-          style={{ ['--d' as string]: '820ms' }}
+          style={{ ['--d' as string]: '750ms' }}
         />
         <path
-          pathLength={1}
+          pathLength={1000}
           className="vine-tendril"
           d="M 417 154 C 392 162, 386 144, 372 152 C 362 158, 366 170, 376 168 C 383 166, 382 157, 375 158"
           fill="none"
           stroke="#468336"
-          strokeOpacity="0.35"
-          strokeWidth="1.4"
+          strokeOpacity="0.48"
+          strokeWidth="1.55"
           strokeLinecap="round"
-          style={{ ['--d' as string]: '1050ms' }}
+          style={{ ['--d' as string]: '980ms' }}
         />
         <path
-          pathLength={1}
+          pathLength={1000}
           className="vine-tendril"
           d="M 122 38 C 108 54, 118 68, 102 72 C 92 74, 88 64, 96 60"
           fill="none"
           stroke="#468336"
-          strokeOpacity="0.30"
-          strokeWidth="1.35"
+          strokeOpacity="0.44"
+          strokeWidth="1.45"
           strokeLinecap="round"
-          style={{ ['--d' as string]: '1200ms' }}
+          style={{ ['--d' as string]: '1150ms' }}
         />
 
         {/* Budding tropical leaves along top-right vine */}
@@ -449,49 +449,49 @@ export function BloomField() {
           className="vine-leaf"
           d="M 358 32 C 344 12, 326 8, 314 14 C 326 28, 342 36, 358 32 Z"
           fill="#68A455"
-          fillOpacity="0.34"
+          fillOpacity="0.46"
           style={{ ['--d' as string]: '360ms' }}
         />
         <path
           className="vine-leaf"
           d="M 308 54 C 318 76, 336 84, 348 76 C 340 62, 326 52, 308 54 Z"
           fill="#4E8E3E"
-          fillOpacity="0.30"
+          fillOpacity="0.42"
           style={{ ['--d' as string]: '520ms' }}
         />
         <path
           className="vine-leaf"
           d="M 220 64 C 204 44, 186 44, 174 52 C 188 66, 204 72, 220 64 Z"
           fill="#68A455"
-          fillOpacity="0.32"
+          fillOpacity="0.44"
           style={{ ['--d' as string]: '720ms' }}
         />
         <path
           className="vine-leaf"
           d="M 164 48 C 170 68, 184 76, 196 70 C 190 58, 178 48, 164 48 Z"
           fill="#4E8E3E"
-          fillOpacity="0.26"
+          fillOpacity="0.38"
           style={{ ['--d' as string]: '920ms' }}
         />
         <path
           className="vine-leaf"
           d="M 426 106 C 402 98, 390 108, 388 122 C 404 124, 418 118, 426 106 Z"
           fill="#68A455"
-          fillOpacity="0.34"
+          fillOpacity="0.46"
           style={{ ['--d' as string]: '660ms' }}
         />
         <path
           className="vine-leaf"
           d="M 412 198 C 432 206, 444 222, 438 236 C 422 228, 412 214, 412 198 Z"
           fill="#4E8E3E"
-          fillOpacity="0.30"
+          fillOpacity="0.42"
           style={{ ['--d' as string]: '960ms' }}
         />
         <path
           className="vine-leaf"
           d="M 398 256 C 378 248, 366 258, 366 270 C 380 272, 392 266, 398 256 Z"
           fill="#68A455"
-          fillOpacity="0.28"
+          fillOpacity="0.40"
           style={{ ['--d' as string]: '1140ms' }}
         />
       </svg>
@@ -504,35 +504,35 @@ export function BloomField() {
         className="vine-svg bottom-0 left-0 w-[200px] sm:w-[320px] lg:w-[380px] h-auto"
       >
         <path
-          pathLength={1}
+          pathLength={1000}
           className="vine-stem"
           d="M -10 202 C 36 172, 74 188, 128 164 C 176 142, 224 166, 286 196 C 318 212, 344 208, 372 218"
           fill="none"
           stroke="#468336"
-          strokeOpacity="0.30"
-          strokeWidth="2.1"
+          strokeOpacity="0.44"
+          strokeWidth="2.2"
           strokeLinecap="round"
           style={{ ['--d' as string]: '300ms' }}
         />
         <path
-          pathLength={1}
+          pathLength={1000}
           className="vine-stem"
           d="M 18 186 C 12 134, 34 94, 14 42"
           fill="none"
           stroke="#468336"
-          strokeOpacity="0.24"
-          strokeWidth="1.8"
+          strokeOpacity="0.38"
+          strokeWidth="1.9"
           strokeLinecap="round"
           style={{ ['--d' as string]: '520ms' }}
         />
         <path
-          pathLength={1}
+          pathLength={1000}
           className="vine-tendril"
           d="M 164 152 C 172 132, 158 120, 172 114 C 184 110, 190 122, 180 128 C 174 131, 170 124, 176 121"
           fill="none"
           stroke="#468336"
-          strokeOpacity="0.34"
-          strokeWidth="1.4"
+          strokeOpacity="0.46"
+          strokeWidth="1.5"
           strokeLinecap="round"
           style={{ ['--d' as string]: '1050ms' }}
         />
@@ -540,55 +540,55 @@ export function BloomField() {
           className="vine-leaf"
           d="M 64 176 C 54 154, 66 138, 82 136 C 84 152, 78 166, 64 176 Z"
           fill="#68A455"
-          fillOpacity="0.30"
+          fillOpacity="0.42"
           style={{ ['--d' as string]: '620ms' }}
         />
         <path
           className="vine-leaf"
           d="M 122 166 C 138 182, 156 184, 166 174 C 154 162, 138 158, 122 166 Z"
           fill="#4E8E3E"
-          fillOpacity="0.26"
+          fillOpacity="0.38"
           style={{ ['--d' as string]: '820ms' }}
         />
         <path
           className="vine-leaf"
           d="M 226 168 C 236 146, 254 142, 266 150 C 254 162, 240 168, 226 168 Z"
           fill="#68A455"
-          fillOpacity="0.28"
+          fillOpacity="0.40"
           style={{ ['--d' as string]: '980ms' }}
         />
       </svg>
 
-      {/* Top-right tropical flower cluster anchored to the spreading vine */}
+      {/* Top-right tropical flower cluster anchored inside the visible frame */}
       <PassionFlower
-        size={110}
+        size={112}
         delayMs={320}
-        style={{ right: -18, top: -18 }}
+        style={{ right: 10, top: 8 }}
       />
       <HibiscusBloom
-        size={68}
+        size={72}
         delayMs={640}
         className="hidden sm:block"
-        style={{ right: 86, top: 8 }}
+        style={{ right: 124, top: 14 }}
       />
       <PlumeriaBloom
-        size={46}
+        size={48}
         delayMs={900}
-        style={{ right: 34, top: 82 }}
+        style={{ right: 56, top: 112 }}
       />
       <BougainvilleaCluster
-        size={56}
+        size={58}
         delayMs={1120}
         className="hidden lg:block"
-        style={{ right: -8, top: 164 }}
+        style={{ right: 6, top: 176 }}
       />
 
       {/* Bottom-left tropical cluster anchored to the bottom vine */}
       <BougainvilleaCluster
-        size={72}
+        size={74}
         delayMs={720}
         className="hidden sm:block"
-        style={{ left: -12, bottom: 18 }}
+        style={{ left: 8, bottom: 18 }}
       />
       <PassionFlower
         size={58}
@@ -598,13 +598,13 @@ export function BloomField() {
         accentColor="#B8492B"
         delayMs={980}
         className="hidden sm:block"
-        style={{ left: 66, bottom: -8 }}
+        style={{ left: 78, bottom: 4 }}
       />
       <PlumeriaBloom
         size={38}
         delayMs={1180}
         className="hidden md:block"
-        style={{ left: 146, bottom: 18 }}
+        style={{ left: 152, bottom: 20 }}
       />
     </div>
   );

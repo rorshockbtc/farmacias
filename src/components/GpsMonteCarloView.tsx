@@ -26,17 +26,20 @@ import {
   getPharmacyName,
   getPharmacyShortName,
   PHARMACY_NETWORK,
-  projectWesternSv,
   routeOrderToNearestHub,
-  unprojectWesternSv,
   type Coordinates,
 } from '@/lib/geo-delivery';
+import {
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsPinUrl,
+} from '@/lib/google-maps';
 import { getShortUnitLabels } from '@/lib/med-localization';
 import {
   runMonteCarloSimulation,
   simulateLiveGpsOrders,
 } from '@/lib/monte-carlo';
 import type { MedicineProduct } from '@/lib/seed-inventory';
+import { GoogleMapSurface } from './GoogleMapSurface';
 
 const ORDER_FLOW: { id: OrderStatus; labelEs: string; labelEn: string }[] = [
   { id: 'pending', labelEs: 'Pendiente', labelEn: 'Pending' },
@@ -187,23 +190,6 @@ export function GpsMonteCarloView() {
     );
   };
 
-  const handleMapClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 640;
-    const y = ((e.clientY - rect.top) / rect.height) * 420;
-    const coords = unprojectWesternSv(x, y, 640, 420);
-    setPlayingDay(false);
-    setSelectedPin({
-      labelEs: `Pin GPS (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`,
-      labelEn: `Dropped GPS Pin (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`,
-      coords,
-    });
-    setCustomGpsPin({ label: `${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)}`, coords });
-  };
-
-  const originSvg = projectWesternSv(quote.originPharmacy.coords, 640, 420);
-  const destSvg = projectWesternSv(displayCoords, 640, 420);
-  const radius5kmPx = 46;
   const maxHistCount = Math.max(1, ...mcResult.histogram.map((b) => b.count));
 
   return (
@@ -250,6 +236,20 @@ export function GpsMonteCarloView() {
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               {recentOrders.slice(0, 6).map((ord) => {
                 const localized = formatOrderForLang(ord, lang, inventory);
+                const destObj = ord.destId
+                  ? DELIVERY_DESTINATIONS.find((d) => d.id === ord.destId)
+                  : DELIVERY_DESTINATIONS.find(
+                      (d) => d.name === ord.destinationName || d.nameEn === ord.destinationName
+                    );
+                const orderCoords = ord.gpsCoords || destObj?.coords;
+                const originPh = ord.routedPharmacyId
+                  ? PHARMACY_NETWORK.find((p) => p.id === ord.routedPharmacyId)
+                  : undefined;
+                const orderMapsUrl = orderCoords
+                  ? originPh
+                    ? buildGoogleMapsDirectionsUrl(originPh.coords, orderCoords)
+                    : buildGoogleMapsPinUrl(orderCoords)
+                  : null;
                 return (
                 <article
                   key={ord.id}
@@ -282,6 +282,18 @@ export function GpsMonteCarloView() {
                         ? ` (${ord.gpsCoords.lat.toFixed(3)}°N, ${Math.abs(ord.gpsCoords.lng).toFixed(3)}°W)`
                         : ''}
                     </p>
+                  ) : null}
+                  {orderMapsUrl ? (
+                    <a
+                      href={orderMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--a-accent-text)] underline underline-offset-2 hover:text-[var(--a-ink)]"
+                    >
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{isEs ? 'Ruta en Google Maps' : 'Open route in Google Maps'}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
                   ) : null}
 
                   {/* Live Status Stepper */}
@@ -358,8 +370,18 @@ export function GpsMonteCarloView() {
                       ? `Relevo: ${req.sourcedFromEs} · ${req.etaLabelEs}`
                       : `Relay: ${req.sourcedFromEn} · ${req.etaLabelEn}`}
                   </p>
+                  <a
+                    href={buildGoogleMapsPinUrl(req.coords)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--a-accent-text)] underline underline-offset-2 hover:text-[var(--a-ink)]"
+                  >
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{isEs ? 'Ver pin en Google Maps' : 'Open pin in Google Maps'}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
 
-                  {/* Interactive Supabase Status Pills */}
+                  {/* Interactive Status Pills */}
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {SPECIAL_FLOW.map((st) => {
                       const active = req.status === st.id;
@@ -371,7 +393,7 @@ export function GpsMonteCarloView() {
                           onClick={() => advanceSpecialOrderStatus(req.id, st.id)}
                           className={`h-11 cursor-pointer rounded-full px-2.5 text-xs font-semibold transition-colors ${
                             active
-                              ? 'bg-[var(--a-leaf)] text-white'
+                              ? 'bg-[var(--a-accent-fill)] text-white'
                               : 'border border-[var(--a-rule)] bg-[var(--a-surface)] text-[var(--a-muted)] hover:text-[var(--a-ink)]'
                           }`}
                         >
@@ -439,7 +461,7 @@ export function GpsMonteCarloView() {
                 <button
                   type="button"
                   onClick={() => setPlayingDay((p) => !p)}
-                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-leaf)] px-4 text-xs font-semibold text-white hover:bg-[var(--a-leaf-hover)]"
+                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-accent-fill)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
                 >
                   {playingDay ? (
                     <Square className="h-3.5 w-3.5" aria-hidden="true" />
@@ -468,126 +490,46 @@ export function GpsMonteCarloView() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#FCFAF6]">
-              <svg
-                viewBox="0 0 640 420"
-                role="img"
-                aria-label={
-                  isEs
-                    ? 'Mapa GPS interactivo de Occidente de El Salvador'
-                    : 'Interactive GPS map of Western El Salvador'
-                }
-                onClick={handleMapClick}
-                className="h-auto w-full cursor-crosshair select-none"
-              >
-                <defs>
-                  <linearGradient id="westLandMuted" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#FDF1D6" stopOpacity="0.55" />
-                    <stop offset="100%" stopColor="#E3F2EF" stopOpacity="0.55" />
-                  </linearGradient>
-                </defs>
-                <rect width="640" height="420" fill="#FCFAF6" />
-                <rect width="640" height="420" fill="url(#westLandMuted)" />
-
-                <path
-                  d="M 0 330 Q 170 375, 340 390 L 640 410 L 640 420 L 0 420 Z"
-                  fill="#CDEBE4"
-                />
-                <text x="26" y="404" fill="#0D6B64" fontSize="12" fontWeight="600">
-                  {isEs ? 'Océano Pacífico · Costa Occidental (Acajutla)' : 'Pacific Coast · Acajutla Coastal Strip'}
-                </text>
-
-                <path
-                  d="M 135 375 L 295 275 L 325 182 L 245 162 L 104 148 L 108 104 L 366 47 L 558 41"
-                  fill="none"
-                  stroke="#D9962A"
-                  strokeOpacity="0.65"
-                  strokeWidth="3"
-                  strokeDasharray="6 5"
-                />
-
-                {(routingMode === 'salcoatitan-flagship'
-                  ? [PHARMACY_NETWORK[0]]
-                  : PHARMACY_NETWORK
-                ).map((node) => {
-                  const pt = projectWesternSv(node.coords, 640, 420);
-                  const isMain = node.id === 'salcoatitan-main';
-                  return (
-                    <circle
-                      key={`ring-${node.id}`}
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={radius5kmPx}
-                      fill={isMain ? 'rgba(31, 78, 120, 0.10)' : 'rgba(200, 155, 66, 0.08)'}
-                      stroke={isMain ? '#0F766E' : '#D9962A'}
-                      strokeOpacity={isMain ? '0.55' : '0.35'}
-                      strokeWidth={isMain ? '1.8' : '1.1'}
-                      strokeDasharray="4 4"
-                    />
-                  );
-                })}
-
-                <line
-                  x1={originSvg.x}
-                  y1={originSvg.y}
-                  x2={destSvg.x}
-                  y2={destSvg.y}
-                  stroke="#3F7A2E"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-
-                {PHARMACY_NETWORK.map((node) => {
-                  const pt = projectWesternSv(node.coords, 640, 420);
-                  const isMain = node.id === 'salcoatitan-main';
-                  const isWholesale = node.role === 'specialty-distributor';
-                  return (
-                    <g key={node.id}>
-                      <circle
-                        cx={pt.x}
-                        cy={pt.y}
-                        r={isMain ? 9 : isWholesale ? 7.5 : 5.5}
-                        fill={isMain ? '#3F7A2E' : isWholesale ? '#D9962A' : '#0F766E'}
-                        stroke="#FCFBF8"
-                        strokeWidth="2"
-                      />
-                      <text
-                        x={pt.x}
-                        y={pt.y - 12}
-                        textAnchor="middle"
-                        fill="#2A2420"
-                        fontSize="11.5"
-                        fontWeight={isMain || isWholesale ? '700' : '600'}
-                      >
-                        {node.town}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                <g>
-                  <circle cx={destSvg.x} cy={destSvg.y} r="12" fill="#3F7A2E" fillOpacity="0.22" />
-                  <circle cx={destSvg.x} cy={destSvg.y} r="5.5" fill="#3F7A2E" stroke="#FFFFFF" strokeWidth="2" />
-                </g>
-              </svg>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--a-rule)] bg-[var(--a-surface)] px-4 py-2.5 text-xs text-[var(--a-muted)]">
-                <span>
-                  {isEs
-                    ? 'Toca cualquier zona de Occidente para simular un pedido GPS'
-                    : 'Tap anywhere across Western El Salvador to drop a simulated GPS pin'}
-                </span>
-                <a
-                  href={quote.googleMapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[var(--a-accent-text)] underline"
-                >
-                  <span>Google Maps</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
+            <GoogleMapSurface
+              selectedCoords={displayCoords}
+              originCoords={quote.originPharmacy.coords}
+              onSelectCoords={(coords) => {
+                setPlayingDay(false);
+                setSelectedPin({
+                  labelEs: `Pin GPS (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`,
+                  labelEn: `Dropped GPS Pin (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`,
+                  coords,
+                });
+                setCustomGpsPin({
+                  label: `${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)}`,
+                  coords,
+                });
+              }}
+              markers={(routingMode === 'salcoatitan-flagship'
+                ? [PHARMACY_NETWORK[0]]
+                : PHARMACY_NETWORK
+              ).map((node) => ({
+                id: node.id,
+                label: node.town,
+                coords: node.coords,
+                kind:
+                  node.id === 'salcoatitan-main'
+                    ? 'flagship'
+                    : node.role === 'specialty-distributor'
+                      ? 'wholesale'
+                      : 'partner',
+              }))}
+              showRadiusRings
+              lang={lang}
+              heightClass="h-[340px] sm:h-[400px]"
+              directionsUrl={quote.googleMapsUrl}
+              footerHint={
+                isEs
+                  ? 'Toca cualquier zona de Occidente para simular un pedido GPS'
+                  : 'Tap anywhere across Western El Salvador to drop a simulated GPS pin'
+              }
+              testIdPrefix="network-map"
+            />
           </div>
 
           <div className="flex flex-col justify-between gap-4 lg:col-span-5">

@@ -20,11 +20,11 @@ import {
   DELIVERY_DESTINATIONS,
   getDestName,
   getPharmacyShortName,
-  projectWesternSv,
   routeOrderToNearestHub,
-  unprojectWesternSv,
 } from '@/lib/geo-delivery';
+import { buildGoogleMapsPinUrl } from '@/lib/google-maps';
 import { getStockedPharmacyIds, getUnitPrice } from '@/lib/seed-inventory';
+import { GoogleMapSurface } from './GoogleMapSurface';
 import { NativeDialog } from './NativeDialog';
 
 export function CheckoutDialog() {
@@ -101,21 +101,6 @@ export function CheckoutDialog() {
     );
   };
 
-  const handleCheckoutMapClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 320;
-    const y = ((e.clientY - rect.top) / rect.height) * 165;
-    const nextCoords = unprojectWesternSv(x, y, 320, 165);
-    setCustomGpsPin({
-      label: isEs
-        ? `Pin en mapa (${nextCoords.lat.toFixed(3)}, ${nextCoords.lng.toFixed(3)})`
-        : `Dropped Pin (${nextCoords.lat.toFixed(3)}, ${nextCoords.lng.toFixed(3)})`,
-      coords: nextCoords,
-    });
-  };
-
-  const pinPt = projectWesternSv(coords, 320, 165);
-
   const totalUsd = Math.round((cartSubtotalUsd + (cart.length > 0 ? quote.feeUsd : 0)) * 100) / 100;
   const totalSats = Math.max(1000, Math.round(totalUsd * 1053));
 
@@ -153,7 +138,7 @@ export function CheckoutDialog() {
   const launchWhatsAppDemo = () => {
     const itemsEs = buildItemLines('es') || '• Consulta de pedido';
     const itemsEn = buildItemLines('en') || '• Order inquiry';
-    const gpsPinLine = `https://maps.google.com/?q=${coords.lat},${coords.lng}`;
+    const gpsPinLine = buildGoogleMapsPinUrl(coords);
     setCheckoutOpen(false);
     setSubmittedOrderId(null);
     openWhatsAppSim({
@@ -232,7 +217,7 @@ export function CheckoutDialog() {
           <button
             type="button"
             onClick={launchWhatsAppDemo}
-            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-leaf)] px-5 text-sm font-semibold text-white hover:bg-[var(--a-leaf-hover)]"
+            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -365,40 +350,23 @@ export function CheckoutDialog() {
             </div>
 
             {showPinMap || customGpsPin ? (
-              <div className="overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[#FCFAF6]">
-                <svg
-                  viewBox="0 0 320 165"
-                  onClick={handleCheckoutMapClick}
-                  role="img"
-                  aria-label={isEs ? 'Toca para fijar pin GPS de entrega' : 'Tap to drop delivery GPS pin'}
-                  className="h-36 w-full cursor-crosshair select-none"
-                >
-                  <rect width="320" height="165" fill="#F6F1E8" />
-                  <path d="M 0 130 Q 140 154, 320 138 L 320 165 L 0 165 Z" fill="#CDEBE4" />
-                  <text x="14" y="154" fontSize="10" fill="#0D6B64" fontWeight="600">
-                    {isEs ? 'Costa · Acajutla' : 'Coast · Acajutla'}
-                  </text>
-                  <text x="225" y="24" fontSize="10" fill="#2A2420" fontWeight="600">
-                    Santa Ana
-                  </text>
-                  <text x="142" y="80" fontSize="10" fill="#0F766E" fontWeight="700">
-                    Salcoatitán
-                  </text>
-                  <text x="34" y="56" fontSize="10" fill="#2A2420" fontWeight="600">
-                    Ataco / Juayúa
-                  </text>
-                  <circle cx={pinPt.x} cy={pinPt.y} r="10" fill="#B8492B" fillOpacity="0.24" />
-                  <circle cx={pinPt.x} cy={pinPt.y} r="5" fill="#B8492B" stroke="#FFFFFF" strokeWidth="2" />
-                </svg>
-                <div className="flex items-center justify-between border-t border-[var(--a-rule)] bg-[var(--a-well)] px-3 py-1.5 text-xs text-[var(--a-muted)]">
-                  <span>
-                    {customGpsPin ? customGpsPin.label : isEs ? 'Toca cualquier punto del mapa' : 'Tap anywhere on the map'}
-                  </span>
-                  <span className="font-num">
-                    {coords.lat.toFixed(3)}°N, {Math.abs(coords.lng).toFixed(3)}°W
-                  </span>
-                </div>
-              </div>
+              <GoogleMapSurface
+                selectedCoords={coords}
+                originCoords={quote.originPharmacy.coords}
+                onSelectCoords={(nextCoords) =>
+                  setCustomGpsPin({
+                    label: isEs
+                      ? `Pin en mapa (${nextCoords.lat.toFixed(3)}, ${nextCoords.lng.toFixed(3)})`
+                      : `Dropped Pin (${nextCoords.lat.toFixed(3)}, ${nextCoords.lng.toFixed(3)})`,
+                    coords: nextCoords,
+                  })
+                }
+                lang={lang}
+                heightClass="h-40"
+                directionsUrl={quote.googleMapsUrl}
+                footerHint={customGpsPin ? customGpsPin.label : undefined}
+                testIdPrefix="checkout-map"
+              />
             ) : null}
 
             <div>
@@ -535,7 +503,7 @@ export function CheckoutDialog() {
               <button
                 type="button"
                 onClick={launchWhatsAppDemo}
-                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--a-leaf)]/40 bg-[var(--a-leaf-soft)] px-5 text-sm font-semibold text-[var(--a-leaf-text)] hover:bg-[var(--a-leaf)] hover:text-white"
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--a-rule-strong)] bg-[var(--a-well)] px-5 text-sm font-semibold text-[var(--a-ink)] transition-colors hover:border-[var(--a-accent)] hover:text-[var(--a-accent-text)]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>{isEs ? 'Simular Pedido en WhatsApp' : 'Simulate Order in WhatsApp'}</span>

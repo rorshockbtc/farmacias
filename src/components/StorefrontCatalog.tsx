@@ -25,10 +25,9 @@ import {
   getDestName,
   getPharmacyShortName,
   PHARMACY_NETWORK,
-  projectWesternSv,
   routeOrderToNearestHub,
-  unprojectWesternSv,
 } from '@/lib/geo-delivery';
+import { GoogleMapSurface } from './GoogleMapSurface';
 import { UI_COPY } from '@/lib/i18n';
 import { getShortUnitLabels, localizeActiveIngredient } from '@/lib/med-localization';
 import {
@@ -167,21 +166,6 @@ export function StorefrontCatalog() {
       }
     );
   };
-
-  const handleMiniMapPin = (e: React.MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 340;
-    const y = ((e.clientY - rect.top) / rect.height) * 180;
-    const coords = unprojectWesternSv(x, y, 340, 180);
-    setCustomGpsPin({
-      label: isEs
-        ? `Pin en mapa (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`
-        : `Dropped Pin (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`,
-      coords,
-    });
-  };
-
-  const pinSvgPt = projectWesternSv(targetCoords, 340, 180);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -394,52 +378,22 @@ export function StorefrontCatalog() {
               </div>
 
               <div className="lg:col-span-5">
-                <div className="flex items-center justify-between pb-1.5">
-                  <span className="text-xs font-semibold text-[var(--a-ink)]">
-                    {isEs ? 'Toca el mapa para fijar tu pin exacto' : 'Tap the map to drop your exact pin'}
-                  </span>
-                  <span className="font-num text-xs text-[var(--a-muted)]">
-                    {targetCoords.lat.toFixed(3)}°N, {Math.abs(targetCoords.lng).toFixed(3)}°W
-                  </span>
-                </div>
-                <div className="overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[#FCFAF6]">
-                  <svg
-                    viewBox="0 0 340 180"
-                    onClick={handleMiniMapPin}
-                    role="img"
-                    aria-label={
-                      isEs
-                        ? 'Toca para colocar tu pin de entrega en Occidente de El Salvador'
-                        : 'Tap to drop your delivery pin in Western El Salvador'
-                    }
-                    className="h-40 w-full cursor-crosshair select-none"
-                  >
-                    <rect width="340" height="180" fill="#F6F1E8" />
-                    <path d="M 0 140 Q 150 166, 340 148 L 340 180 L 0 180 Z" fill="#CDEBE4" />
-                    <path
-                      d="M 72 162 L 156 118 L 172 78 L 128 69 L 55 62 L 58 45 L 194 20 L 296 18"
-                      fill="none"
-                      stroke="#D9962A"
-                      strokeOpacity="0.6"
-                      strokeWidth="2"
-                      strokeDasharray="4 4"
-                    />
-                    <text x="16" y="168" fontSize="10.5" fill="#0D6B64" fontWeight="600">
-                      {isEs ? 'Costa · Acajutla' : 'Coast · Acajutla'}
-                    </text>
-                    <text x="238" y="28" fontSize="10.5" fill="#2A2420" fontWeight="600">
-                      Santa Ana
-                    </text>
-                    <text x="150" y="86" fontSize="10.5" fill="#0F766E" fontWeight="700">
-                      Salcoatitán
-                    </text>
-                    <text x="34" y="60" fontSize="10.5" fill="#2A2420" fontWeight="600">
-                      Ataco / Juayúa
-                    </text>
-                    <circle cx={pinSvgPt.x} cy={pinSvgPt.y} r="11" fill="#B8492B" fillOpacity="0.24" />
-                    <circle cx={pinSvgPt.x} cy={pinSvgPt.y} r="5.5" fill="#B8492B" stroke="#FFFFFF" strokeWidth="2" />
-                  </svg>
-                </div>
+                <GoogleMapSurface
+                  selectedCoords={targetCoords}
+                  originCoords={liveQuote.originPharmacy.coords}
+                  onSelectCoords={(coords) =>
+                    setCustomGpsPin({
+                      label: isEs
+                        ? `Pin en mapa (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`
+                        : `Dropped Pin (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`,
+                      coords,
+                    })
+                  }
+                  lang={lang}
+                  heightClass="h-44"
+                  directionsUrl={liveQuote.googleMapsUrl}
+                  testIdPrefix="catalog-map"
+                />
               </div>
             </div>
           ) : null}
@@ -522,7 +476,7 @@ export function StorefrontCatalog() {
             <button
               type="button"
               onClick={() => openSpecialOrder(search.trim())}
-              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-ink)] px-5 text-sm font-semibold text-white hover:bg-black"
+              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
             >
               <span>{isEs ? 'Hacer encargo' : 'Request it'}</span>
             </button>
@@ -532,17 +486,17 @@ export function StorefrontCatalog() {
         {cartCount > 0 ? (
           <div
             data-testid="sticky-cart-bar"
-            className="no-print sticky bottom-3 z-30 mt-8 flex flex-col gap-2.5 rounded-2xl border border-[var(--a-accent)]/30 bg-[#2B211C] p-3.5 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between sm:px-5"
+            className="no-print sticky bottom-3 z-30 mt-8 flex flex-col gap-2.5 rounded-2xl border border-[var(--a-rule-strong)] bg-[var(--a-well)]/95 p-3.5 text-[var(--a-ink)] shadow-[0_12px_36px_rgba(42,36,32,0.16)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-5"
           >
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                <ShoppingBag className="h-4 w-4 text-[#F2B33D]" aria-hidden="true" />
+              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--a-ink)]">
+                <ShoppingBag className="h-4 w-4 text-[var(--a-accent)]" aria-hidden="true" />
                 <span className="font-num">
                   {cartCount} {isEs ? (cartCount === 1 ? 'artículo' : 'artículos') : cartCount === 1 ? 'item' : 'items'} · $
                   {cartSubtotalUsd.toFixed(2)} + ${liveQuote.feeUsd.toFixed(2)} {isEs ? 'moto' : 'moto'}
                 </span>
               </p>
-              <p className="mt-0.5 text-xs text-[#FCFAF6]/80">
+              <p className="mt-0.5 text-xs text-[var(--a-muted)]">
                 {isEs ? 'Llegada est.:' : 'Est. arrival:'} {isEs ? liveEta.shortEs : liveEta.shortEn}
                 {customGpsPin || deliveryNote.trim()
                   ? isEs
@@ -555,8 +509,9 @@ export function StorefrontCatalog() {
             </div>
             <button
               type="button"
+              data-testid="sticky-cart-cta"
               onClick={() => setCheckoutOpen(true)}
-              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F2B33D] px-5 text-sm font-bold text-[#2A2420] transition-colors hover:bg-[#F7C55C]"
+              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
             >
               <span>{isEs ? 'Revisar pedido y pin' : 'Review order & pin'}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -305,7 +305,7 @@ export function MobileShelfImsView() {
         {/* Mobile Smartphone Camera Upload Card */}
         <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[var(--a-accent)]/25 bg-[var(--a-blue-soft)]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--a-leaf)] text-white">
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--a-accent-fill)] text-white">
               <Camera className="h-6 w-6" aria-hidden="true" />
             </span>
             <div>
@@ -748,7 +748,7 @@ export function MobileShelfImsView() {
                       publishDetectedItems(detectedItems, 'shelf-photo-ai');
                       setActiveTab('store');
                     }}
-                    className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-leaf)] px-5 text-sm font-semibold text-white hover:bg-[var(--a-leaf-hover)]"
+                    className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
                   >
                     <span>
                       {isEs
@@ -922,7 +922,7 @@ export function MobileShelfImsView() {
                   <button
                     type="button"
                     onClick={() => publishDetectedItems(sheetRows, 'spreadsheet-import')}
-                    className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-leaf)] px-4 text-xs font-semibold text-white"
+                    className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-accent-fill)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     <span>{isEs ? 'Importar al inventario' : 'Import to inventory'}</span>

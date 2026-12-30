@@ -1,3 +1,5 @@
+import { buildGoogleMapsDirectionsUrl } from './google-maps.ts';
+
 export interface Coordinates {
   lat: number;
   lng: number;
@@ -509,6 +511,6 @@ export function routeOrderToNearestHub(
     estimatedDispatchWindowEn: withinStandardRadius
       ? 'Local moto dispatch · 10:00 AM or 4:00 PM today ($1.00)'
       : 'Extended western corridor dispatch · 4:00 PM today ($2.00)',
-    googleMapsUrl: `https://www.google.com/maps/dir/?api=1&origin=${best.coords.lat},${best.coords.lng}&destination=${destinationCoords.lat},${destinationCoords.lng}`,
+    googleMapsUrl: buildGoogleMapsDirectionsUrl(best.coords, destinationCoords, 'driving'),
   };
 }

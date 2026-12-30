@@ -58,7 +58,7 @@ export function WhatsAppPdfDialog() {
                   includePdfCard: true,
                 });
               }}
-              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-leaf)] px-4 text-xs font-semibold text-white hover:bg-[var(--a-leaf-hover)]"
+              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--a-rule-strong)] bg-[var(--a-well)] px-4 text-xs font-semibold text-[var(--a-ink)] transition-colors hover:border-[var(--a-accent)] hover:text-[var(--a-accent-text)]"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>{isEs ? 'Simular Envío en WhatsApp' : 'Preview in WhatsApp Demo'}</span>

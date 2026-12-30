@@ -25,6 +25,13 @@ import {
   localizeActiveIngredient,
   localizeDosage,
 } from '../src/lib/med-localization.ts';
+import {
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsEmbedUrl,
+  buildGoogleMapsPinUrl,
+  formatGpsCoords,
+  isValidElSalvadorCoords,
+} from '../src/lib/google-maps.ts';
 import { SEED_INVENTORY } from '../src/lib/seed-inventory.ts';
 import { evaluateSymptomTriage } from '../src/lib/triage-engine.ts';
 
@@ -151,4 +158,35 @@ test('Clock-aware El Salvador delivery ETA adapts to 10 AM and 4 PM moto waves',
   assert.equal(evening.afterHours, true);
   assert.ok(evening.shortEn.startsWith('Tomorrow ~10:'));
   assert.ok(evening.shortEs.startsWith('Mañana ~10:'));
+});
+
+test('Google Maps helpers build official URLs v1, Embed API v1 / fallback URLs, and validate El Salvador bounds', () => {
+  const pinUrl = buildGoogleMapsPinUrl(SALCOATITAN_COORDS);
+  assert.ok(pinUrl.startsWith('https://www.google.com/maps/search/?api=1&query='));
+  assert.ok(pinUrl.includes('13.83330,-89.70000'));
+
+  const ataco = DELIVERY_DESTINATIONS.find((d) => d.id === 'ataco-pueblo')!;
+  const dirUrl = buildGoogleMapsDirectionsUrl(SALCOATITAN_COORDS, ataco.coords);
+  assert.ok(dirUrl.startsWith('https://www.google.com/maps/dir/?api=1&origin='));
+  assert.ok(dirUrl.includes('&destination='));
+  assert.ok(dirUrl.includes('&travelmode=driving'));
+
+  const embedNoKey = buildGoogleMapsEmbedUrl({ coords: SALCOATITAN_COORDS, zoom: 14, lang: 'en', apiKey: '' });
+  assert.ok(embedNoKey.startsWith('https://maps.google.com/maps?'));
+  assert.ok(embedNoKey.includes('output=embed'));
+  assert.ok(embedNoKey.includes('hl=en'));
+
+  const embedWithKey = buildGoogleMapsEmbedUrl({
+    coords: SALCOATITAN_COORDS,
+    zoom: 15,
+    lang: 'es',
+    apiKey: 'AIzaTestKey123',
+  });
+  assert.ok(embedWithKey.startsWith('https://www.google.com/maps/embed/v1/place?key=AIzaTestKey123'));
+  assert.ok(embedWithKey.includes('language=es'));
+  assert.ok(embedWithKey.includes('zoom=15'));
+
+  assert.equal(isValidElSalvadorCoords(SALCOATITAN_COORDS), true);
+  assert.equal(isValidElSalvadorCoords({ lat: 40.7128, lng: -74.006 }), false);
+  assert.equal(formatGpsCoords(SALCOATITAN_COORDS, 3), '13.833, -89.700');
 });

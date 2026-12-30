@@ -198,8 +198,8 @@
 
 .vine-stem,
 .vine-tendril {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
+  stroke-dasharray: 1000px;
+  stroke-dashoffset: 0px;
 }
 
 .vine-leaf {
@@ -231,12 +231,12 @@
   }
 
   .vine-stem {
-    animation: vine-grow 2.8s var(--ease-editorial) both;
+    animation: vine-grow 3.4s var(--ease-editorial) both;
     animation-delay: var(--d, 0ms);
   }
 
   .vine-tendril {
-    animation: vine-grow 2.2s var(--ease-editorial) both;
+    animation: vine-grow 2.6s var(--ease-editorial) both;
     animation-delay: var(--d, 700ms);
   }
 
@@ -266,15 +266,15 @@
 }
 
 @keyframes vine-grow {
-  from {
-    stroke-dashoffset: 1;
-    opacity: 0.15;
+  0% {
+    stroke-dashoffset: 1000px;
+    opacity: 0;
   }
-  25% {
+  15% {
     opacity: 1;
   }
-  to {
-    stroke-dashoffset: 0;
+  100% {
+    stroke-dashoffset: 0px;
     opacity: 1;
   }
 }

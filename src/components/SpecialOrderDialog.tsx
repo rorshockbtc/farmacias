@@ -12,11 +12,10 @@ import { useAppState, type SpecialOrderRequest } from '@/context/AppStateContext
 import {
   DELIVERY_DESTINATIONS,
   getDestName,
-  projectWesternSv,
-  unprojectWesternSv,
   type Coordinates,
 } from '@/lib/geo-delivery';
 import { enrichEnglishGenericName } from '@/lib/med-localization';
+import { GoogleMapSurface } from './GoogleMapSurface';
 import { NativeDialog } from './NativeDialog';
 
 const QUICK_EXAMPLES = [
@@ -103,19 +102,6 @@ export function SpecialOrderDialog() {
     );
   };
 
-  const handleMiniMapClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 320;
-    const y = ((e.clientY - rect.top) / rect.height) * 180;
-    const coords = unprojectWesternSv(x, y, 320, 180);
-    setPinCoords(coords);
-    setLocationNote(
-      isEs
-        ? `Pin GPS (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`
-        : `Dropped GPS Pin (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`
-    );
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!medicine.trim()) return;
@@ -170,8 +156,6 @@ export function SpecialOrderDialog() {
         : `Special order ${id} sent to Diego’s Orchestrator queue.`
     );
   };
-
-  const pinPt = projectWesternSv(pinCoords, 320, 180);
 
   return (
     <NativeDialog
@@ -236,7 +220,7 @@ export function SpecialOrderDialog() {
                 diegoNoteEn: `Hey, Diego here in Salcoatitán. I can reserve this on today’s regional relay so you don’t need a bus ride. Want to confirm with USD or Bitcoin?`,
               });
             }}
-            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-leaf)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-leaf-hover)]"
+            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -307,8 +291,8 @@ export function SpecialOrderDialog() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <select
                   id="so-dest"
                   value={selectedDestId}
@@ -336,38 +320,22 @@ export function SpecialOrderDialog() {
                   }
                   className="h-11 w-full rounded-xl border border-[var(--a-rule)] bg-[var(--a-well)] px-3 text-sm text-[var(--a-ink)]"
                 />
-                <p className="font-num text-xs text-[var(--a-muted)]">
-                  Pin: {pinCoords.lat.toFixed(4)}° N, {Math.abs(pinCoords.lng).toFixed(4)}° W
-                </p>
               </div>
 
-              {/* Tap-to-drop Western El Salvador Mini Pin Map */}
-              <div className="overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[#FCFAF6]">
-                <svg
-                  viewBox="0 0 320 180"
-                  onClick={handleMiniMapClick}
-                  role="img"
-                  aria-label={isEs ? 'Toca para colocar tu pin en Occidente' : 'Tap to drop your pin in Western El Salvador'}
-                  className="h-36 w-full cursor-crosshair"
-                >
-                  <rect width="320" height="180" fill="#F6F1E8" />
-                  <path d="M 0 138 Q 140 165, 320 148 L 320 180 L 0 180 Z" fill="#CDEBE4" />
-                  <text x="16" y="168" fontSize="11" fill="#0D6B64" fontWeight="600">
-                    {isEs ? 'Costa Occidental · Acajutla' : 'Pacific Coast · Acajutla'}
-                  </text>
-                  <text x="225" y="28" fontSize="11" fill="#2A2420" fontWeight="600">
-                    Santa Ana
-                  </text>
-                  <text x="140" y="88" fontSize="11" fill="#0F766E" fontWeight="700">
-                    Salcoatitán
-                  </text>
-                  <text x="40" y="64" fontSize="11" fill="#2A2420" fontWeight="600">
-                    Ataco / Ahuachapán
-                  </text>
-                  <circle cx={pinPt.x} cy={pinPt.y} r="10" fill="#3F7A2E" fillOpacity="0.24" />
-                  <circle cx={pinPt.x} cy={pinPt.y} r="5.5" fill="#3F7A2E" stroke="#FFFFFF" strokeWidth="2" />
-                </svg>
-              </div>
+              <GoogleMapSurface
+                selectedCoords={pinCoords}
+                onSelectCoords={(coords) => {
+                  setPinCoords(coords);
+                  setLocationNote(
+                    isEs
+                      ? `Pin GPS (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`
+                      : `Dropped GPS Pin (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`
+                  );
+                }}
+                lang={lang}
+                heightClass="h-44"
+                testIdPrefix="special-map"
+              />
             </div>
           </div>
 
@@ -407,7 +375,7 @@ export function SpecialOrderDialog() {
 
           <button
             type="submit"
-            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-leaf)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-leaf-hover)]"
+            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
           >
             <PackageSearch className="h-4 w-4" aria-hidden="true" />
             <span>
