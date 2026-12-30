@@ -1,3 +1,4 @@
+import { enrichEnglishGenericName } from './med-localization.ts';
 import type { MedicineProduct, ProductCategory } from './seed-inventory.ts';
 
 export interface NormalizedRow {
@@ -14,6 +15,8 @@ export interface NormalizedRow {
   priceBox: number;
   confidence: number;
   notes: string;
+  notesEs?: string;
+  notesEn?: string;
 }
 
 export interface SpreadsheetSample {
@@ -103,6 +106,8 @@ function parseStockText(stockText: string, explicitPack?: string): {
   looseBlisters: number;
   pillsPerBox: number;
   notes: string;
+  notesEs: string;
+  notesEn: string;
 } {
   const lower = stockText.toLowerCase();
   const explicitPackNum = explicitPack ? Number.parseInt(explicitPack.replace(/\D/g, ''), 10) : NaN;
@@ -134,11 +139,15 @@ function parseStockText(stockText: string, explicitPack?: string): {
     boxes = 2;
   }
 
-  const notes = boxWithPack
+  const notesEs = boxWithPack
     ? `Normalizado "${stockText}" → ${boxes} cajas × ${pillsPerBox} uds${looseBlisters ? ` + ${looseBlisters} blísters` : ''}`
-    : `Stock inferido: ${boxes} cajas/unidades (${pillsPerBox} uds/empaque)`;
+    : `Existencia inferida: ${boxes} cajas/unidades (${pillsPerBox} uds/empaque)`;
 
-  return { boxes, looseBlisters, pillsPerBox, notes };
+  const notesEn = boxWithPack
+    ? `Normalized "${stockText}" → ${boxes} boxes × ${pillsPerBox} units${looseBlisters ? ` + ${looseBlisters} blisters` : ''}`
+    : `Inferred stock: ${boxes} boxes/units (${pillsPerBox} units/pack)`;
+
+  return { boxes, looseBlisters, pillsPerBox, notes: notesEs, notesEs, notesEn };
 }
 
 function splitRow(line: string, delimiter: string): string[] {
@@ -270,6 +279,8 @@ export function normalizeSpreadsheetText(rawText: string): {
       priceBox: priceBox!,
       confidence: parsedUnit || parsedBox ? 0.94 : 0.84,
       notes: stockInfo.notes,
+      notesEs: stockInfo.notesEs,
+      notesEn: stockInfo.notesEn,
     });
   }
 
@@ -290,17 +301,18 @@ export function normalizedRowsToProducts(
     const id = `${sourceMethod === 'shelf-photo-ai' ? 'scan' : 'csv'}-${slug}-${idx + 1}`;
     const isSingleContainer = row.pillsPerBox <= 1;
 
+    const enrichedEn = enrichEnglishGenericName(row.name);
     return {
       id,
       sku: `FLF-NEW-${String(idx + 101)}`,
       nameEs: row.name,
-      nameEn: row.name,
+      nameEn: enrichedEn,
       activeIngredient: row.name.split(' ')[0],
       dosage: row.dosage,
       category: row.category,
       scarceLocally: row.category === 'scarce-supplements' || row.category === 'anxiety-sleep',
-      descriptionEs: `${row.notes}. Cargado automáticamente y visible en toda la red Ruta de las Flores.`,
-      descriptionEn: `${row.notes}. Automatically normalized and published to the regional Ruta de las Flores network.`,
+      descriptionEs: `${row.notesEs || row.notes}. Cargado automáticamente y visible en toda la red Ruta de las Flores.`,
+      descriptionEn: `${row.notesEn || row.notes}. Automatically normalized and published to the regional Ruta de las Flores network.`,
       unitLabelEs: isSingleContainer ? '1 Unidad' : '1 Pastilla',
       unitLabelEn: isSingleContainer ? '1 Unit' : '1 Pill',
       blisterLabelEs: isSingleContainer ? '1 Frasco/Tubo' : `1 Blíster (${row.pillsPerBlister})`,
@@ -312,7 +324,11 @@ export function normalizedRowsToProducts(
       priceUnit: row.priceUnit,
       priceBlister: row.priceBlister,
       priceBox: row.priceBox,
-      symptoms: row.name.toLowerCase().split(/\s+/).filter((w) => w.length > 3),
+      symptoms: `${row.name} ${enrichedEn}`
+        .toLowerCase()
+        .replace(/[\[\]()/]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length > 3),
       imageUrl:
         sourceMethod === 'shelf-photo-ai'
           ? '/images/shelf-supplements.jpg'
@@ -322,7 +338,7 @@ export function normalizedRowsToProducts(
           pharmacyId,
           boxesInStock: row.boxes,
           looseBlisters: row.looseBlisters,
-          updatedAtLabel: 'Recién escaneado',
+          updatedAtLabel: 'Live',
         },
       ],
       sourceMethod,

@@ -119,6 +119,7 @@ export function CheckoutDialog() {
       id,
       createdAt: new Date().toLocaleTimeString(),
       destinationName: customGpsPin ? customGpsPin.label : getDestName(destination, lang),
+      destId: customGpsPin ? undefined : destination.id,
       distanceKm: quote.distanceKm,
       deliveryFeeUsd: quote.feeUsd,
       subtotalUsd: cartSubtotalUsd,
@@ -127,14 +128,15 @@ export function CheckoutDialog() {
       routedPharmacyId: quote.originPharmacy.id,
       routedPharmacyName: getPharmacyShortName(quote.originPharmacy, lang),
       itemSummary: buildItemLines(lang).replace(/\n/g, ' · '),
+      lines: cart.map((c) => ({ productId: c.productId, unit: c.unit, quantity: c.quantity })),
       status: 'pending',
     });
     setSubmittedOrderId(id);
     clearCart();
     showToast(
       isEs
-        ? `Pedido ${id} enrutado a ${quote.originPharmacy.shortName}.`
-        : `Order ${id} optimistically routed to ${quote.originPharmacy.shortNameEn}.`
+        ? `Pedido ${id} asignado a ${quote.originPharmacy.shortName}.`
+        : `Order ${id} routed to ${quote.originPharmacy.shortNameEn}.`
     );
   };
 
@@ -165,8 +167,8 @@ export function CheckoutDialog() {
             </p>
             <p className="mt-2 text-sm text-[var(--a-ink)]">
               {isEs
-                ? `El orquestador de Diego notificó a ${quote.originPharmacy.name}. Entrega optimista: ${quote.estimatedDispatchWindowEs}.`
-                : `Diego’s orchestrator notified ${quote.originPharmacy.nameEn}. Optimistic schedule: ${quote.estimatedDispatchWindowEn}.`}
+                ? `Notificamos a ${quote.originPharmacy.name}. Salida estimada: ${quote.estimatedDispatchWindowEs}.`
+                : `Notified ${quote.originPharmacy.nameEn}. Estimated dispatch: ${quote.estimatedDispatchWindowEn}.`}
             </p>
           </div>
 

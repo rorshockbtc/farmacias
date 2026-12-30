@@ -16,12 +16,13 @@ import {
   unprojectWesternSv,
   type Coordinates,
 } from '@/lib/geo-delivery';
+import { enrichEnglishGenericName } from '@/lib/med-localization';
 import { NativeDialog } from './NativeDialog';
 
 const QUICK_EXAMPLES = [
   {
-    medEs: 'Escitalopram (Lexapro) 10 mg — Antidepresivo',
-    medEn: 'Escitalopram (Lexapro) 10 mg — Antidepressant',
+    medEs: 'Escitalopram 10 mg — Antidepresivo',
+    medEn: 'Escitalopram 10 mg [Lexapro] — Antidepressant',
     price: 44,
     destId: 'ataco-pueblo',
     indEs: 'Continuidad de tratamiento diario durante viaje; farmacia del pueblo no mantiene stock de $44.',
@@ -29,7 +30,7 @@ const QUICK_EXAMPLES = [
   },
   {
     medEs: 'Sertralina 50 mg (Caja ×30)',
-    medEn: 'Sertraline 50 mg (Box ×30)',
+    medEn: 'Sertraline 50 mg [Zoloft] (Box ×30)',
     price: 38,
     destId: 'juayua-centro',
     indEs: 'Ansiedad y depresión; ¿es posible conseguirlo y enviarlo a domicilio?',
@@ -37,7 +38,7 @@ const QUICK_EXAMPLES = [
   },
   {
     medEs: 'Inhalador Budesonida / Formoterol 160 mcg',
-    medEn: 'Budesonide / Formoterol 160 mcg Inhaler',
+    medEn: 'Budesonide / Formoterol 160 mcg Inhaler [Symbicort]',
     price: 48,
     destId: 'apaneca-pueblo',
     indEs: 'Asma bronquial en zona fría de montaña; necesito saber cuánto tarda.',
@@ -128,20 +129,31 @@ export function SpecialOrderDialog() {
       ? `${activeDest.nameEn} — ${locationNote.trim()}`
       : activeDest.nameEn;
 
+    const trimmedMed = medicine.trim();
+    const matchedQuick = QUICK_EXAMPLES.find(
+      (ex) => ex.medEs === trimmedMed || ex.medEn === trimmedMed
+    );
+    const medicineEs = matchedQuick ? matchedQuick.medEs : trimmedMed;
+    const medicineEn = matchedQuick ? matchedQuick.medEn : enrichEnglishGenericName(trimmedMed);
+
     const newReq: SpecialOrderRequest = {
       id,
       createdAtEs: 'Ahora mismo',
       createdAtEn: 'Just now',
-      medicineEs: medicine.trim(),
-      medicineEn: medicine.trim(),
+      medicineEs,
+      medicineEn,
       estimatedPriceUsd: estPrice,
       locationEs: locLabelEs,
       locationEn: locLabelEn,
       coords: pinCoords,
       symptomsEs:
-        symptoms.trim() || 'Consulta de disponibilidad y entrega bajo pedido sin viaje en bus.',
+        matchedQuick && (symptoms.trim() === matchedQuick.indEn || symptoms.trim() === matchedQuick.indEs)
+          ? matchedQuick.indEs
+          : symptoms.trim() || 'Consulta de disponibilidad y entrega bajo pedido sin viaje en bus.',
       symptomsEn:
-        symptoms.trim() || 'On-demand availability & delivery inquiry without taking a bus trip.',
+        matchedQuick && (symptoms.trim() === matchedQuick.indEn || symptoms.trim() === matchedQuick.indEs)
+          ? matchedQuick.indEn
+          : symptoms.trim() || 'On-demand availability & delivery inquiry without taking a bus trip.',
       hasPrescription,
       sourcedFromEs: pinCoords.lat > 13.84 ? 'Distribuidora Santa Ana' : 'Mayorista Sonsonate',
       sourcedFromEn: pinCoords.lat > 13.84 ? 'Santa Ana Specialty Hub' : 'Sonsonate Wholesale Hub',
@@ -191,7 +203,7 @@ export function SpecialOrderDialog() {
               </span>
             </p>
             <p className="mt-2 text-sm text-[var(--a-ink)]">
-              <strong>{submitted.medicineEn}</strong> ·{' '}
+              <strong>{isEs ? submitted.medicineEs : submitted.medicineEn}</strong> ·{' '}
               <span className="font-num font-semibold text-[var(--a-leaf-text)]">
                 ~${submitted.estimatedPriceUsd} USD
               </span>

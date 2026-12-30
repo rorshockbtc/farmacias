@@ -87,7 +87,8 @@ export const UI_COPY: Record<
     triageSend: 'Consultar',
     triagePatientMode: 'Paciente',
     triageDoctorMode: 'Médico',
-    triageDisclaimer: 'Es una orientación, no un diagnóstico. Emergencias: llama al 911.',
+    triageDisclaimer:
+      'Es una orientación, no un diagnóstico. Emergencias médicas: llama al 132 (SEM) o 911.',
     possibleCausesLabel: 'Podría ser',
     redFlagLabel: 'Ve al médico si…',
     matchedStockLabel: 'Disponible cerca de ti',
@@ -143,7 +144,8 @@ export const UI_COPY: Record<
     triageSend: 'Ask',
     triagePatientMode: 'Patient',
     triageDoctorMode: 'Clinician',
-    triageDisclaimer: 'Guidance, not a diagnosis. In an emergency, call 911.',
+    triageDisclaimer:
+      'Guidance, not a diagnosis. Medical emergencies: call 132 (SEM) or 911.',
     possibleCausesLabel: 'It could be',
     redFlagLabel: 'See a doctor if…',
     matchedStockLabel: 'Available near you',

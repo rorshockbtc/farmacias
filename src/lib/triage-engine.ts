@@ -65,7 +65,7 @@ export function evaluateSymptomTriage(
       reply:
         lang === 'es'
           ? 'Entiendo lo incómodo que es tener fiebre, dolor de estómago o diarrea. Como orientación preliminar automatizada, la prioridad inmediata es evitar la deshidratación mientras evalúas si necesitas ver a un médico. En la red de Salcoatitán y Santa Catarina tenemos Suero Oral, Subsalicilato de Bismuto y Acetaminofén listos para entrega hoy mismo ($1 dentro de 5 km, $2 zona extendida).'
-          : 'I hear how rough fever, stomach pain, and diarrhea feel. As an automated preliminary guide, your top immediate priority is preventing dehydration while deciding if you need a doctor. Across Salcoatitán and Santa Catarina we have Oral Rehydration Salts, Bismuth relief, and Acetaminophen in stock for moto delivery today ($1 within 5 km / $2 extended zone).',
+          : 'I hear how rough fever, stomach pain, and diarrhea feel. As an automated preliminary guide, your top immediate priority is preventing dehydration while deciding if you need a doctor. Across Salcoatitán and Santa Catarina we have Oral Rehydration Salts [Pedialyte / WHO ORS], Bismuth Subsalicylate [Pepto-Bismol], and Acetaminophen [Tylenol] in stock for moto delivery today ($1 within 5 km / $2 extended zone).',
       possibleCauses:
         lang === 'es'
           ? [
@@ -98,7 +98,7 @@ export function evaluateSymptomTriage(
       reply:
         lang === 'es'
           ? 'Respira despacio (inhala 4 segundos, sostén 4, exhala 6). No tienes que subirte a un bus lleno por 2 horas buscando ayuda. Confirmamos existencias locales de Atarax (Hidroxizina 25 mg) y Magnesio Glicinato en Salcoatitán y Juayúa. Podemos coordinar entrega discreta en moto por $1 (≤5 km) o $2 (>5 km), o conectarte directo por WhatsApp con Diego.'
-          : 'Take a slow breath (inhale 4 seconds, hold 4, exhale 6). You should not have to ride a crowded bus for two hours hoping a pharmacy has what you need. We show local stock of Atarax (Hydroxyzine 25 mg) and Magnesium Glycinate in Salcoatitán and Juayúa — ready for discreet moto delivery ($1 within 5 km / $2 beyond 5 km) or direct WhatsApp coordination with Diego.',
+          : 'Take a slow breath (inhale 4 seconds, hold 4, exhale 6). You should not have to ride a crowded bus for two hours hoping a pharmacy has what you need. We show local stock of Hydroxyzine 25 mg [Atarax / Vistaril] and Magnesium Bisglycinate [Magnesium Glycinate] in Salcoatitán and Juayúa — ready for discreet moto delivery ($1 within 5 km / $2 beyond 5 km) or direct WhatsApp coordination with Diego.',
       possibleCauses:
         lang === 'es'
           ? [
@@ -127,7 +127,7 @@ export function evaluateSymptomTriage(
       reply:
         lang === 'es'
           ? 'No hace falta llamar a diez farmacias ni viajar una hora en bus para conseguir algo básico. Tenemos Crema Antihemorroidal (Lidocaína + Hidrocortisona) verificada hoy en Salcoatitán, Santa Catarina y Nahuizalco, lista para envío en empaque completamente discreto ($1 dentro de 5 km).'
-          : 'You do not need to call ten pharmacies or take an hour-long bus ride for a basic comfort item. Hemorrhoid Relief Cream (Lidocaine + Hydrocortisone) is verified in stock today across Salcoatitán, Santa Catarina, and Nahuizalco — available in plain discreet delivery packaging ($1 within 5 km).',
+          : 'You do not need to call ten pharmacies or take an hour-long bus ride for a basic comfort item. Lidocaine + Hydrocortisone Cream [Preparation H] is verified in stock today across Salcoatitán, Santa Catarina, and Nahuizalco — available in plain discreet delivery packaging ($1 within 5 km).',
       possibleCauses:
         lang === 'es'
           ? [
@@ -181,12 +181,12 @@ export function evaluateSymptomTriage(
   }
 
   // 5. Cold / Flu / Fever / Allergies
-  if (/gripe|fiebre|tos|catarro|alerg|cabeza|cold|flu|fever|cough/.test(q)) {
+  if (/gripe|fiebre|tos|catarro|alerg|cabeza|cold|flu|fever|cough|claritin|loratadin|tylenol|allergy/.test(q)) {
     return {
       reply:
         lang === 'es'
           ? 'Con el clima fresco de Salcoatitán y Ruta de las Flores, los cuadros gripales y alergias al polen son muy frecuentes. Como guía automatizada, revisa si tus síntomas son resfriado común, alergia o fiebre viral. Tenemos Antigripal Día/Noche, Acetaminofén 500 mg y Loratadina 10 mg listos para despacho hoy.'
-          : 'In the cool highland air around Salcoatitán, seasonal colds and coffee-pollen allergies are very common. As an automated preliminary guide, these symptoms often point to a common viral cold, seasonal allergy, or mild flu. Day/Night Cold Relief, Acetaminophen 500 mg, and Loratadine 10 mg are stocked locally for today’s dispatch.',
+          : 'In the cool highland air around Salcoatitán, seasonal colds and coffee-pollen allergies are very common. As an automated preliminary guide, these symptoms often point to a common viral cold, seasonal allergy, or mild flu. Day & Night Cold/Flu [DayQuil / NyQuil], Acetaminophen 500 mg [Tylenol], and Loratadine 10 mg [Claritin] are stocked locally for today’s dispatch.',
       possibleCauses:
         lang === 'es'
           ? [

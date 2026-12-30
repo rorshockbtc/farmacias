@@ -73,11 +73,12 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           {dbConnected ? (
             <span
-              title="Supabase Postgres + Storage connected"
+              data-testid="live-db-badge"
+              title={isEs ? 'Inventario conectado en vivo' : 'Live inventory connected'}
               className="hidden items-center gap-1.5 rounded-full bg-[var(--a-leaf-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-leaf-text)] md:inline-flex"
             >
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--a-leaf)]" />
-              <span>{isEs ? 'BD en vivo' : 'Live DB'}</span>
+              <span>{isEs ? 'En línea' : 'Live stock'}</span>
             </span>
           ) : null}
 

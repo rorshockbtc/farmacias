@@ -45,6 +45,7 @@ export interface PlacedOrder {
   id: string;
   createdAt: string;
   destinationName: string;
+  destId?: string;
   distanceKm: number;
   deliveryFeeUsd: number;
   subtotalUsd: number;
@@ -53,6 +54,7 @@ export interface PlacedOrder {
   routedPharmacyId?: string;
   routedPharmacyName: string;
   itemSummary: string;
+  lines?: { productId: string; unit: UnitOption; quantity: number }[];
   status: OrderStatus;
 }
 
@@ -113,8 +115,8 @@ const SEED_SPECIAL_ORDERS: SpecialOrderRequest[] = [
     id: 'ESP-402',
     createdAtEs: 'Hoy 09:12',
     createdAtEn: 'Today 09:12',
-    medicineEs: 'Escitalopram (Lexapro) 10 mg — Caja ×30',
-    medicineEn: 'Escitalopram (Lexapro) 10 mg — Box ×30',
+    medicineEs: 'Escitalopram 10 mg — Caja ×30',
+    medicineEn: 'Escitalopram 10 mg [Lexapro] — Box ×30',
     estimatedPriceUsd: 44,
     locationEs: 'Concepción de Ataco (Hostal / Turista)',
     locationEn: 'Concepción de Ataco (Hostel / Traveler)',
@@ -135,7 +137,7 @@ const SEED_SPECIAL_ORDERS: SpecialOrderRequest[] = [
     createdAtEs: 'Hoy 10:28',
     createdAtEn: 'Today 10:28',
     medicineEs: 'Inhalador Budesonida / Formoterol 160 mcg',
-    medicineEn: 'Budesonide / Formoterol Inhaler 160 mcg',
+    medicineEn: 'Budesonide / Formoterol 160 mcg Inhaler [Symbicort]',
     estimatedPriceUsd: 48,
     locationEs: 'Apaneca · Clínica Comunitaria',
     locationEn: 'Apaneca · Community Clinic',
@@ -156,7 +158,7 @@ const SEED_SPECIAL_ORDERS: SpecialOrderRequest[] = [
     createdAtEs: 'Hoy 11:05',
     createdAtEn: 'Today 11:05',
     medicineEs: 'Levotiroxina Sódica 75 mcg + Yodo',
-    medicineEn: 'Levothyroxine Sodium 75 mcg + Iodine',
+    medicineEn: 'Levothyroxine Sodium 75 mcg [Synthroid] + Iodine',
     estimatedPriceUsd: 24,
     locationEs: 'Acajutla (Costa Occidental)',
     locationEn: 'Acajutla (Western Coast)',
@@ -185,8 +187,8 @@ const SEED_SIGNALS: LiveSymptomSignal[] = [
     town: 'Salcoatitán',
     signalType: 'less-common',
     item: {
-      es: 'Atarax 25 mg / ansiedad aguda — Salcoatitán',
-      en: 'Atarax 25 mg / acute anxiety — Salcoatitán',
+      es: 'Hidroxizina 25 mg (Atarax) / ansiedad aguda — Salcoatitán',
+      en: 'Hydroxyzine 25 mg [Atarax] / acute anxiety — Salcoatitán',
     },
   },
   {
@@ -194,7 +196,7 @@ const SEED_SIGNALS: LiveSymptomSignal[] = [
     signalType: 'unmet-carry',
     item: {
       es: 'Encargo especial Escitalopram ($44) — Turista en Ataco',
-      en: 'Special order Escitalopram ($44) — Traveler in Ataco',
+      en: 'Special order Escitalopram [Lexapro] ($44) — Traveler in Ataco',
     },
   },
   {
@@ -380,6 +382,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title =
+      lang === 'es'
+        ? 'Farmacias Las Flores — Red de Farmacias en Occidente de El Salvador'
+        : 'Farmacias Las Flores — Western El Salvador Regional Pharmacy Network';
     try {
       localStorage.setItem(STORAGE_KEY_LANG, lang);
     } catch {
@@ -479,11 +485,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     showToast(
       saved
         ? lang === 'es'
-          ? 'Existencia guardada en Supabase.'
-          : 'Stock saved live to Supabase.'
+          ? 'Inventario guardado.'
+          : 'Inventory saved.'
         : lang === 'es'
-          ? 'Existencia actualizada localmente.'
-          : 'Stock updated locally.'
+          ? 'Inventario actualizado.'
+          : 'Inventory updated.'
     );
   };
 
@@ -509,8 +515,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     showToast(
       saved
         ? lang === 'es'
-          ? 'Precios actualizados en Supabase.'
-          : 'Prices saved live to Supabase.'
+          ? 'Precios actualizados.'
+          : 'Prices updated.'
         : lang === 'es'
           ? 'Precios actualizados localmente.'
           : 'Prices updated locally.'
@@ -577,8 +583,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     showToast(
       ok
         ? lang === 'es'
-          ? `Encargo ${id} actualizado (${nextStatus}) en Supabase.`
-          : `Special order ${id} saved as ${nextStatus} in Supabase.`
+          ? `Encargo ${id} actualizado.`
+          : `Special order ${id} updated.`
         : lang === 'es'
           ? `Estado ${id} actualizado.`
           : `Status updated for ${id}.`
@@ -598,8 +604,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     showToast(
       ok
         ? lang === 'es'
-          ? `Pedido ${orderId} actualizado (${nextStatus}) en Supabase.`
-          : `Order ${orderId} saved as ${nextStatus} in Supabase.`
+          ? `Pedido ${orderId} actualizado.`
+          : `Order ${orderId} updated.`
         : lang === 'es'
           ? `Pedido ${orderId} actualizado.`
           : `Order ${orderId} updated.`
@@ -611,8 +617,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     refreshFromSupabase();
     showToast(
       lang === 'es'
-        ? 'Sincronizado nuevamente con la base de datos Supabase.'
-        : 'Re-synced fresh state from live Supabase database.'
+        ? 'Inventario actualizado.'
+        : 'Inventory refreshed.'
     );
   };
 

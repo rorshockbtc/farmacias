@@ -3,6 +3,8 @@
 import React from 'react';
 import { MessageCircle, Printer } from 'lucide-react';
 import { useAppState } from '@/context/AppStateContext';
+import { localizeDosage } from '@/lib/med-localization';
+import { FlowerMark } from './BloomField';
 import { NativeDialog } from './NativeDialog';
 
 export function WhatsAppPdfDialog() {
@@ -68,18 +70,20 @@ export function WhatsAppPdfDialog() {
         <div className="print-only-catalog rounded-2xl border border-[var(--a-rule)] bg-white p-5 text-[#111827]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#0F766E] pb-3">
             <div>
-              <p className="font-display text-2xl font-bold text-[#0D6B64]">
-                <span className="text-[#3F7A2E]">❀</span>{' '}
-                {isEs ? 'Farmacias Las Flores — Catálogo Hoy' : 'Farmacias Las Flores — Today’s Catalog'}
-              </p>
-              <p className="text-xs text-[#6B6058]">
+              <div className="flex items-center gap-2">
+                <FlowerMark size={28} />
+                <p className="font-display text-2xl font-bold text-[#0D6B64]">
+                  {isEs ? 'Farmacias Las Flores — Catálogo Hoy' : 'Farmacias Las Flores — Today’s Catalog'}
+                </p>
+              </div>
+              <p className="mt-1 text-xs text-[#6B6058]">
                 {isEs
                   ? 'Salcoatitán · Sonsonate Norte · Ataco · Acajutla · Ahuachapán · Santa Ana · Envío $1 (≤5 km) / $2 (>5 km)'
                   : 'Salcoatitán · Sonsonate Norte · Ataco · Acajutla · Ahuachapán · Santa Ana · Delivery $1 (≤5 km) / $2 (>5 km)'}
               </p>
             </div>
             <div className="font-num rounded-full bg-[#FDF1D6] px-3 py-1 text-xs font-bold text-[#7A5200] ring-1 ring-[#E7A93A]">
-              {isEs ? 'WhatsApp Bot · Vista PoC' : 'WhatsApp Bot · PoC Preview'}
+              {isEs ? 'Catálogo WhatsApp · Actualizado hoy' : 'WhatsApp Catalog · Updated today'}
             </div>
           </div>
 
@@ -98,7 +102,7 @@ export function WhatsAppPdfDialog() {
                   <p className="text-sm font-bold leading-snug text-[#111827]">
                     {isEs ? prod.nameEs : prod.nameEn}
                   </p>
-                  <p className="text-xs text-[#4B5563]">{prod.dosage}</p>
+                  <p className="text-xs text-[#4B5563]">{localizeDosage(prod.dosage, lang)}</p>
                   <div className="font-num mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs font-bold text-[#0D6B64]">
                     <span>{isEs ? 'U:' : '1x:'} ${prod.priceUnit.toFixed(2)}</span>
                     <span>{isEs ? 'Bl:' : 'Blister:'} ${prod.priceBlister.toFixed(2)}</span>

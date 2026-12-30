@@ -92,20 +92,31 @@ export async function fetchLiveBootstrap(): Promise<LiveBootstrapPayload | null>
     };
   });
 
-  const orders: PlacedOrder[] = (ordRes.data || []).map((o) => ({
-    id: o.id,
-    createdAt: formatShortTime(o.created_at),
-    destinationName: o.destination_name,
-    distanceKm: Number(o.distance_km),
-    deliveryFeeUsd: Number(o.delivery_fee_usd),
-    subtotalUsd: Number(o.subtotal_usd),
-    totalUsd: Number(o.total_usd),
-    paymentMethod: o.payment_method,
-    routedPharmacyId: o.routed_pharmacy_id || 'salcoatitan-main',
-    routedPharmacyName: o.routed_pharmacy_name,
-    itemSummary: o.item_summary,
-    status: (o.status || 'pending') as OrderStatus,
-  }));
+  const orders: PlacedOrder[] = (ordRes.data || []).map((o) => {
+    const rawMeta =
+      o.items_json && typeof o.items_json === 'object' && !Array.isArray(o.items_json)
+        ? (o.items_json as {
+            destId?: string;
+            lines?: { productId: string; unit: 'unit' | 'blister' | 'box'; quantity: number }[];
+          })
+        : null;
+    return {
+      id: o.id,
+      createdAt: formatShortTime(o.created_at),
+      destinationName: o.destination_name,
+      destId: rawMeta?.destId,
+      distanceKm: Number(o.distance_km),
+      deliveryFeeUsd: Number(o.delivery_fee_usd),
+      subtotalUsd: Number(o.subtotal_usd),
+      totalUsd: Number(o.total_usd),
+      paymentMethod: o.payment_method,
+      routedPharmacyId: o.routed_pharmacy_id || 'salcoatitan-main',
+      routedPharmacyName: o.routed_pharmacy_name,
+      itemSummary: o.item_summary,
+      lines: Array.isArray(rawMeta?.lines) ? rawMeta.lines : undefined,
+      status: (o.status || 'pending') as OrderStatus,
+    };
+  });
 
   const specialOrders: SpecialOrderRequest[] = (specRes.data || []).map((so) => ({
     id: so.id,
@@ -318,6 +329,10 @@ export async function dbInsertOrder(order: PlacedOrder): Promise<boolean> {
     routed_pharmacy_id: order.routedPharmacyId || 'salcoatitan-main',
     routed_pharmacy_name: order.routedPharmacyName,
     item_summary: order.itemSummary,
+    items_json: {
+      destId: order.destId || null,
+      lines: order.lines || [],
+    },
     status: order.status,
   });
   return !error;

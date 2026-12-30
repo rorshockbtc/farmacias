@@ -15,6 +15,7 @@ import {
 import { useAppState } from '@/context/AppStateContext';
 import { getPharmacyShortName, PHARMACY_NETWORK } from '@/lib/geo-delivery';
 import { UI_COPY } from '@/lib/i18n';
+import { buildBilingualSignalText, getShortUnitLabels } from '@/lib/med-localization';
 import { FlowerMark } from './BloomField';
 import type { TriageResult } from '@/lib/triage-engine';
 
@@ -25,21 +26,38 @@ interface Turn {
   triage?: TriageResult;
 }
 
-// Short, calm chip labels; the full sentence is what gets sent.
-const SCENARIO_CHIPS: Record<'es' | 'en', { label: string; query: string }[]> = {
-  es: [
-    { label: 'Fiebre y diarrea', query: 'Tengo fiebre, dolor de estómago y mucha diarrea' },
-    { label: 'Ansiedad o pánico', query: 'Ansiedad fuerte / ataque de pánico — ¿tienen Atarax?' },
-    { label: 'Vitaminas y suplementos', query: 'Busco Melatonina, Vitamina D3, Magnesio o Yodo' },
-    { label: 'Crema antihemorroidal', query: 'Necesito crema antihemorroidal con envío discreto' },
-  ],
-  en: [
-    { label: 'Fever & diarrhea', query: 'I have a fever, stomach pain, and lots of diarrhea' },
-    { label: 'Anxiety or panic', query: 'Having a panic attack — do you have Atarax locally?' },
-    { label: 'Vitamins & supplements', query: 'Looking for Melatonin, Vitamin D3, Magnesium, or Iodine' },
-    { label: 'Hemorrhoid cream', query: 'Need hemorrhoid cream delivered discreetly today' },
-  ],
-};
+// Short, calm chip labels; paired Spanish + English queries ensure community signals stay bilingual.
+const SCENARIO_CHIPS: {
+  labelEs: string;
+  labelEn: string;
+  queryEs: string;
+  queryEn: string;
+}[] = [
+  {
+    labelEs: 'Fiebre y diarrea',
+    labelEn: 'Fever & diarrhea',
+    queryEs: 'Tengo fiebre, dolor de estómago y mucha diarrea',
+    queryEn: 'I have a fever, stomach pain, and lots of diarrhea',
+  },
+  {
+    labelEs: 'Ansiedad o pánico',
+    labelEn: 'Anxiety or panic',
+    queryEs: 'Ansiedad fuerte / ataque de pánico — ¿tienen Hidroxizina (Atarax)?',
+    queryEn: 'Having a panic attack — do you have Hydroxyzine [Atarax] locally?',
+  },
+  {
+    labelEs: 'Vitaminas y suplementos',
+    labelEn: 'Vitamins & supplements',
+    queryEs: 'Busco Melatonina, Vitamina D3, Magnesio o Yodo',
+    queryEn: 'Looking for Melatonin, Vitamin D3, Magnesium, or Iodine',
+  },
+  {
+    labelEs: 'Crema antihemorroidal',
+    labelEn: 'Hemorrhoid cream [Prep H]',
+    queryEs: 'Necesito crema antihemorroidal con envío discreto',
+    queryEn: 'Need hemorrhoid cream [Preparation H] delivered discreetly today',
+  },
+];
 
 function inferSignalMeta(query: string): {
   town: string;
@@ -89,12 +107,16 @@ export function DiagnosticsTriagePanel() {
   const [loading, setLoading] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
 
-  const submitQuery = async (rawQuery: string) => {
+  const submitQuery = async (
+    rawQuery: string,
+    bilingualSignal?: { es: string; en: string }
+  ) => {
     const query = rawQuery.trim();
     if (!query || loading) return;
 
     const meta = inferSignalMeta(query);
-    logSymptomQuery(query, query, meta.town, meta.signalType);
+    const sig = bilingualSignal || buildBilingualSignalText(query, meta.town);
+    logSymptomQuery(sig.es, sig.en, meta.town, meta.signalType);
 
     const userTurn: Turn = { id: `u-${Date.now()}`, role: 'user', text: query };
     setTurns((prev) => [...prev, userTurn]);
@@ -204,15 +226,20 @@ export function DiagnosticsTriagePanel() {
                 {isEs ? 'O elige una opción:' : 'Or tap one:'}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {SCENARIO_CHIPS[lang].map((chip) => (
+                {SCENARIO_CHIPS.map((chip) => (
                   <button
-                    key={chip.label}
+                    key={chip.labelEn}
                     type="button"
-                    onClick={() => submitQuery(chip.query)}
+                    onClick={() =>
+                      submitQuery(isEs ? chip.queryEs : chip.queryEn, {
+                        es: chip.queryEs,
+                        en: chip.queryEn,
+                      })
+                    }
                     disabled={loading}
                     className="min-h-[44px] cursor-pointer rounded-full border border-[var(--a-rule)] bg-[var(--a-bg)] px-4 text-sm font-medium text-[var(--a-ink)] transition-colors hover:border-[var(--a-accent)] hover:bg-[var(--a-blue-soft)] disabled:opacity-50"
                   >
-                    {chip.label}
+                    {isEs ? chip.labelEs : chip.labelEn}
                   </button>
                 ))}
               </div>
@@ -408,7 +435,7 @@ export function DiagnosticsTriagePanel() {
                                 >
                                   <Plus className="h-4 w-4" aria-hidden="true" />
                                   <span className="font-num">
-                                    {isEs ? 'Agregar' : 'Add'} · $
+                                    {isEs ? 'Agregar' : 'Add'} {getShortUnitLabels(prod, lang).blister} · $
                                     {prod.priceBlister.toFixed(2)}
                                   </span>
                                 </button>

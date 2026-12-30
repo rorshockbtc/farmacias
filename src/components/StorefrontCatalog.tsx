@@ -22,6 +22,7 @@ import {
   routeOrderToNearestHub,
 } from '@/lib/geo-delivery';
 import { UI_COPY } from '@/lib/i18n';
+import { getShortUnitLabels, localizeActiveIngredient } from '@/lib/med-localization';
 import {
   getTotalBoxes,
   getUnitPrice,
@@ -98,6 +99,7 @@ export function StorefrontCatalog() {
         p.nameEs.toLowerCase().includes(q) ||
         p.nameEn.toLowerCase().includes(q) ||
         p.activeIngredient.toLowerCase().includes(q) ||
+        localizeActiveIngredient(p.activeIngredient, 'en').toLowerCase().includes(q) ||
         p.symptoms.some((s) => s.toLowerCase().includes(q))
       );
     });
@@ -302,22 +304,23 @@ function ProductLedgerRow({
       ? `${storeNames.slice(0, 2).join(', ')} +${storeNames.length - 2}`
       : storeNames.join(', ');
 
+  const shortUnits = getShortUnitLabels(product, lang);
   const unitButtons: { id: UnitOption; label: string; title: string; price: number }[] = [
     {
       id: 'unit',
-      label: isEs ? 'Pastilla' : 'Pill',
+      label: shortUnits.unit,
       title: isEs ? product.unitLabelEs : product.unitLabelEn,
       price: product.priceUnit,
     },
     {
       id: 'blister',
-      label: isEs ? 'Blíster' : 'Blister',
+      label: shortUnits.blister,
       title: isEs ? product.blisterLabelEs : product.blisterLabelEn,
       price: product.priceBlister,
     },
     {
       id: 'box',
-      label: isEs ? 'Caja' : 'Box',
+      label: shortUnits.box,
       title: isEs ? product.boxLabelEs : product.boxLabelEn,
       price: product.priceBox,
     },

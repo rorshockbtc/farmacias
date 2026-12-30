@@ -18,6 +18,12 @@ import {
   runMonteCarloSimulation,
   simulateLiveGpsOrders,
 } from '../src/lib/monte-carlo.ts';
+import {
+  enrichEnglishGenericName,
+  getShortUnitLabels,
+  localizeActiveIngredient,
+  localizeDosage,
+} from '../src/lib/med-localization.ts';
 import { SEED_INVENTORY } from '../src/lib/seed-inventory.ts';
 import { evaluateSymptomTriage } from '../src/lib/triage-engine.ts';
 
@@ -99,4 +105,29 @@ test('Symptom triage recommends correct regional medicines and includes medical 
     SEED_INVENTORY
   );
   assert.ok(panic.recommendedProductIds.includes('atarax-25'));
+});
+
+test('English generic medicines include familiar [Brand] equivalents and accurate presentation labels', () => {
+  const byId = new Map(SEED_INVENTORY.map((p) => [p.id, p]));
+
+  assert.ok(byId.get('loratadina-10')!.nameEn.includes('[Claritin]'));
+  assert.ok(byId.get('acetaminofen-500')!.nameEn.includes('[Tylenol]'));
+  assert.ok(byId.get('omeprazol-20')!.nameEn.includes('[Prilosec]'));
+  assert.ok(byId.get('bismuto-loperamida')!.nameEn.includes('[Pepto-Bismol]'));
+  assert.ok(byId.get('atarax-25')!.nameEn.includes('[Atarax'));
+  assert.ok(byId.get('crema-antihemorroidal')!.nameEn.includes('[Preparation H]'));
+  assert.ok(byId.get('suero-oral-electrolitos')!.nameEn.includes('[Pedialyte'));
+
+  assert.equal(enrichEnglishGenericName('Loratadina 10mg'), 'Loratadine 10 mg [Claritin]');
+  assert.ok(enrichEnglishGenericName('Ibuprofeno 400mg tabs').includes('[Advil / Motrin]'));
+  assert.equal(localizeActiveIngredient('Hidroxizina clorhidrato', 'en'), 'Hydroxyzine hydrochloride');
+  assert.equal(localizeDosage('Tubo 30 g', 'en'), '30 g Tube');
+
+  const creamUnitsEn = getShortUnitLabels(byId.get('crema-antihemorroidal')!, 'en');
+  assert.equal(creamUnitsEn.unit, '1 Sachet');
+  assert.equal(creamUnitsEn.blister, 'Tube 30g');
+
+  const orsUnitsEn = getShortUnitLabels(byId.get('suero-oral-electrolitos')!, 'en');
+  assert.equal(orsUnitsEn.unit, '1 Packet');
+  assert.equal(orsUnitsEn.blister, '10 Packets');
 });

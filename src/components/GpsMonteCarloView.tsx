@@ -17,22 +17,26 @@ import {
 import {
   useAppState,
   type OrderStatus,
+  type PlacedOrder,
   type SpecialOrderStatus,
 } from '@/context/AppStateContext';
 import {
   DELIVERY_DESTINATIONS,
   getDestName,
   getPharmacyName,
+  getPharmacyShortName,
   PHARMACY_NETWORK,
   projectWesternSv,
   routeOrderToNearestHub,
   unprojectWesternSv,
   type Coordinates,
 } from '@/lib/geo-delivery';
+import { getShortUnitLabels } from '@/lib/med-localization';
 import {
   runMonteCarloSimulation,
   simulateLiveGpsOrders,
 } from '@/lib/monte-carlo';
+import type { MedicineProduct } from '@/lib/seed-inventory';
 
 const ORDER_FLOW: { id: OrderStatus; labelEs: string; labelEn: string }[] = [
   { id: 'pending', labelEs: 'Pendiente', labelEn: 'Pending' },
@@ -48,9 +52,50 @@ const SPECIAL_FLOW: { id: SpecialOrderStatus; labelEs: string; labelEn: string }
   { id: 'delivered', labelEs: 'Entregado', labelEn: 'Delivered' },
 ];
 
+function formatOrderForLang(
+  ord: PlacedOrder,
+  lang: 'en' | 'es',
+  inventory: MedicineProduct[]
+): { destination: string; pharmacy: string; summary: string } {
+  const dest = ord.destId
+    ? DELIVERY_DESTINATIONS.find((d) => d.id === ord.destId)
+    : DELIVERY_DESTINATIONS.find(
+        (d) => d.name === ord.destinationName || d.nameEn === ord.destinationName
+      );
+  const destination = dest ? getDestName(dest, lang) : ord.destinationName;
+
+  const ph = ord.routedPharmacyId
+    ? PHARMACY_NETWORK.find((p) => p.id === ord.routedPharmacyId)
+    : undefined;
+  const pharmacy = ph ? getPharmacyShortName(ph, lang) : ord.routedPharmacyName;
+
+  if (ord.lines && ord.lines.length > 0) {
+    const parts = ord.lines
+      .map((line) => {
+        const prod = inventory.find((p) => p.id === line.productId);
+        if (!prod) return null;
+        const unitLabels = getShortUnitLabels(prod, lang);
+        const unitText =
+          line.unit === 'unit'
+            ? unitLabels.unit
+            : line.unit === 'blister'
+              ? unitLabels.blister
+              : unitLabels.box;
+        return `${line.quantity}× ${lang === 'es' ? prod.nameEs : prod.nameEn} (${unitText})`;
+      })
+      .filter(Boolean);
+    if (parts.length > 0) {
+      return { destination, pharmacy, summary: parts.join(' · ') };
+    }
+  }
+
+  return { destination, pharmacy, summary: ord.itemSummary };
+}
+
 export function GpsMonteCarloView() {
   const {
     lang,
+    inventory,
     customGpsPin,
     setCustomGpsPin,
     recentOrders,
@@ -172,25 +217,25 @@ export function GpsMonteCarloView() {
           </span>
           <h1 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--a-ink)] sm:text-4xl">
             {isEs
-              ? 'Orquestando farmacias desde Acajutla y Sonsonate hasta Ataco, Ahuachapán y Santa Ana'
-              : 'Orchestrating partner pharmacies from Acajutla & Sonsonate across Ataco, Ahuachapán & Santa Ana'}
+              ? 'Red occidental: de Acajutla y Sonsonate hasta Ataco, Ahuachapán y Santa Ana'
+              : 'Western network: Acajutla & Sonsonate across Ataco, Ahuachapán & Santa Ana'}
           </h1>
           <p className="mt-2 max-w-[68ch] text-base text-[var(--a-muted)]">
             {isEs
-              ? 'Administra pedidos en vivo desde Supabase, enruta encargos especiales de $40–$50 sin inventario muerto y simula la economía de red.'
-              : 'Manage live Supabase customer orders, coordinate $40–$50 specialty Special Orders without dead stock, and model Diego’s router economics.'}
+              ? 'Coordina pedidos de clientes, resuelve encargos especiales de $40–$50 sin inventario muerto y simula los ingresos de la red.'
+              : 'Manage live customer orders, coordinate $40–$50 specialty requests without dead stock, and model regional network economics.'}
           </p>
         </div>
 
-        {/* Live Persisted Storefront Orders Queue (Supabase public.orders) */}
+        {/* Live Storefront Orders Queue */}
         <div className="mt-8 border-b border-[var(--a-rule)] pb-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display flex items-center gap-2 text-xl font-semibold text-[var(--a-ink)] sm:text-2xl">
               <ShoppingBag className="h-5 w-5 text-[var(--a-accent)]" aria-hidden="true" />
               <span>
                 {isEs
-                  ? `Pedidos en Vivo de la Tienda (Supabase · ${recentOrders.length})`
-                  : `Live Storefront Orders Queue (Supabase · ${recentOrders.length})`}
+                  ? `Pedidos de Clientes (${recentOrders.length})`
+                  : `Customer Orders (${recentOrders.length})`}
               </span>
             </h2>
           </div>
@@ -203,7 +248,9 @@ export function GpsMonteCarloView() {
             </p>
           ) : (
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {recentOrders.slice(0, 6).map((ord) => (
+              {recentOrders.slice(0, 6).map((ord) => {
+                const localized = formatOrderForLang(ord, lang, inventory);
+                return (
                 <article
                   key={ord.id}
                   data-testid={`order-card-${ord.id}`}
@@ -216,17 +263,17 @@ export function GpsMonteCarloView() {
                     <span className="text-xs text-[var(--a-muted)]">{ord.createdAt}</span>
                   </div>
                   <p className="mt-2 text-sm font-semibold text-[var(--a-ink)]">
-                    {ord.destinationName}{' '}
+                    {localized.destination}{' '}
                     <span className="font-num font-normal text-[var(--a-muted)]">
                       ({ord.distanceKm} km → ${ord.deliveryFeeUsd.toFixed(2)})
                     </span>
                   </p>
                   <p className="mt-0.5 text-xs text-[var(--a-accent-text)]">
-                    {isEs ? 'Enrutado a:' : 'Routed to:'} {ord.routedPharmacyName}
+                    {isEs ? 'Enrutado a:' : 'Routed to:'} {localized.pharmacy}
                   </p>
-                  <p className="mt-1 text-xs text-[var(--a-muted)]">{ord.itemSummary}</p>
+                  <p className="mt-1 text-xs text-[var(--a-muted)]">{localized.summary}</p>
 
-                  {/* Live Status Stepper (persists to Supabase public.orders) */}
+                  {/* Live Status Stepper */}
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {ORDER_FLOW.map((step) => {
                       const active = ord.status === step.id;
@@ -248,19 +295,20 @@ export function GpsMonteCarloView() {
                     })}
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
 
-        {/* Live Special Orders Queue Managed by Diego (Supabase public.special_orders) */}
+        {/* Special Orders Queue Managed by Diego */}
         <div className="mt-8 border-b border-[var(--a-rule)] pb-8">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-leaf-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-leaf-text)]">
             <PackageSearch className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {isEs
-                ? `Cola en vivo de Encargos Especiales (${specialOrders.length})`
-                : `Live Special Orders Orchestration Queue (${specialOrders.length})`}
+                ? `Encargos Especiales (${specialOrders.length})`
+                : `Special Orders (${specialOrders.length})`}
             </span>
           </span>
           <h2 className="font-display mt-2 text-2xl font-semibold text-[var(--a-ink)]">
@@ -560,7 +608,9 @@ export function GpsMonteCarloView() {
                   </dt>
                   <dd className="font-semibold text-[var(--a-ink)]">
                     {playingDay
-                      ? activeOrder.patientZone
+                      ? isEs
+                        ? activeOrder.patientZoneEs
+                        : activeOrder.patientZoneEn
                       : isEs
                         ? selectedPin.labelEs
                         : selectedPin.labelEn}
@@ -762,7 +812,11 @@ export function GpsMonteCarloView() {
                 <div
                   className="mt-4 flex h-40 items-end gap-1.5"
                   role="img"
-                  aria-label="Monte Carlo earnings distribution histogram"
+                  aria-label={
+                    isEs
+                      ? 'Histograma de ingresos mensuales simulados'
+                      : 'Simulated monthly earnings histogram'
+                  }
                 >
                   {mcResult.histogram.map((bucket) => {
                     const heightPct = Math.max(10, Math.round((bucket.count / maxHistCount) * 100));
@@ -797,7 +851,7 @@ export function GpsMonteCarloView() {
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="border-l-4 border-[var(--a-accent)] pl-3">
                   <dt className="text-xs text-[var(--a-muted)]">
-                    {isEs ? 'SaaS ($10/farm.)' : 'SaaS ($10/store)'}
+                    {isEs ? 'Suscripciones ($10)' : 'Subscriptions ($10)'}
                   </dt>
                   <dd className="font-num font-bold text-[var(--a-ink)]">
                     ${mcResult.expectedSaasRevenueUsd}/{isEs ? 'mes' : 'mo'}

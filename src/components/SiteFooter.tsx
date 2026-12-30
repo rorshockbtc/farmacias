@@ -86,16 +86,6 @@ export function SiteFooter() {
               Accént Design System
             </a>
           </span>
-
-          <a
-            href="https://github.com/rorshockbtc/farmacias"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[#FCFAF6]/85 underline underline-offset-4 hover:text-white"
-          >
-            <span>GitHub · rorshockbtc/farmacias</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
         </div>
       </div>
     </footer>

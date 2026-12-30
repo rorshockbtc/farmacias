@@ -38,7 +38,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
       },
       {
         rawRow: isEs ? 'Detección #2 · Estante Superior' : 'Detection #2 · Top Shelf',
-        name: isEs ? 'Vitamina D3 5,000 UI (Caja ×100)' : 'Vitamin D3 5,000 IU (Box ×100)',
+        name: isEs ? 'Colecalciferol 5,000 UI (Vitamina D3)' : 'Cholecalciferol 5,000 IU [Vitamin D3]',
         dosage: isEs ? '5,000 UI' : '5,000 IU',
         category: 'scarce-supplements',
         boxes: 5,
@@ -56,7 +56,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
       },
       {
         rawRow: isEs ? 'Detección #3 · Estante Medio' : 'Detection #3 · Middle Shelf',
-        name: isEs ? 'Magnesio Glicinato 400 mg' : 'Magnesium Glycinate 400 mg',
+        name: isEs ? 'Bisglicinato de Magnesio 400 mg' : 'Magnesium Bisglycinate 400 mg [Magnesium Glycinate]',
         dosage: '400 mg',
         category: 'scarce-supplements',
         boxes: 4,
@@ -74,7 +74,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
       },
       {
         rawRow: isEs ? 'Detección #4 · Estante Medio' : 'Detection #4 · Middle Shelf',
-        name: isEs ? 'Yodo / Kelp Iodine 150 mcg' : 'Iodine / Kelp Supplement 150 mcg',
+        name: isEs ? 'Yoduro de Potasio / Kelp 150 mcg (Yodo)' : 'Potassium Iodide / Kelp 150 mcg [Iodine]',
         dosage: '150 mcg',
         category: 'scarce-supplements',
         boxes: 3,
@@ -92,7 +92,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
       },
       {
         rawRow: isEs ? 'Detección #5 · Extremo Derecho' : 'Detection #5 · Far Right',
-        name: isEs ? 'Atarax (Hidroxizina 25 mg)' : 'Atarax (Hydroxyzine 25 mg)',
+        name: isEs ? 'Hidroxizina 25 mg (Atarax)' : 'Hydroxyzine 25 mg [Atarax / Vistaril]',
         dosage: '25 mg',
         category: 'anxiety-sleep',
         boxes: 4,
@@ -112,7 +112,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
     'otc-gastro': [
       {
         rawRow: isEs ? 'Detección #1 · Fila Superior' : 'Detection #1 · Upper Row',
-        name: isEs ? 'Antigripal Día/Noche Multisíntomas' : 'Day & Night Multi-Symptom Cold & Flu',
+        name: isEs ? 'Antigripal Día/Noche Multisíntomas' : 'Multi-Symptom Day & Night Cold/Flu [DayQuil / NyQuil]',
         dosage: '500 mg',
         category: 'cold-fever',
         boxes: 10,
@@ -130,7 +130,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
       },
       {
         rawRow: isEs ? 'Detección #2 · Fila Superior' : 'Detection #2 · Upper Row',
-        name: isEs ? 'Suero Oral Electrolitos Pediátricos' : 'Pediatric Oral Rehydration Salts (WHO)',
+        name: isEs ? 'Sales de Rehidratación Oral (Suero OMS)' : 'Oral Rehydration Salts [Pedialyte / WHO ORS]',
         dosage: '27.9 g',
         category: 'gastro-rehydration',
         boxes: 8,
@@ -148,7 +148,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
       },
       {
         rawRow: isEs ? 'Detección #3 · Fila Inferior' : 'Detection #3 · Lower Row',
-        name: isEs ? 'Subsalicilato de Bismuto / Loperamida' : 'Bismuth Subsalicylate / Diarrhea Relief',
+        name: isEs ? 'Subsalicilato de Bismuto 262 mg' : 'Bismuth Subsalicylate 262 mg [Pepto-Bismol]',
         dosage: '262 mg',
         category: 'gastro-rehydration',
         boxes: 6,
@@ -166,7 +166,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
       },
       {
         rawRow: isEs ? 'Detección #4 · Fila Inferior' : 'Detection #4 · Lower Row',
-        name: isEs ? 'Crema Antihemorroidal 30g' : 'Hemorrhoid Relief Cream (30g Tube)',
+        name: isEs ? 'Lidocaína + Hidrocortisona Crema 30 g' : 'Lidocaine + Hydrocortisone Cream 30g [Preparation H]',
         dosage: isEs ? 'Tubo 30g' : '30g Tube',
         category: 'discreet-care',
         boxes: 5,
@@ -186,7 +186,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
     'blisters-notebook': [
       {
         rawRow: isEs ? 'Lectura Cuaderno + Blísters #1' : 'Notebook + Blisters Read #1',
-        name: isEs ? 'Acetaminofén 500 mg (Blísters + Caja ×100)' : 'Acetaminophen 500 mg (Blisters + Box ×100)',
+        name: isEs ? 'Acetaminofén 500 mg (Blísters + Caja ×100)' : 'Acetaminophen 500 mg [Tylenol] (Blisters + Box ×100)',
         dosage: '500 mg',
         category: 'cold-fever',
         boxes: 9,
@@ -204,7 +204,7 @@ function getPrebakedScans(lang: 'en' | 'es'): Record<string, ShelfBoundingDetect
       },
       {
         rawRow: isEs ? 'Lectura Cuaderno + Blísters #2' : 'Notebook + Blisters Read #2',
-        name: isEs ? 'Ibuprofeno 400 mg (Blíster ×10)' : 'Ibuprofen 400 mg (10-Blister)',
+        name: isEs ? 'Ibuprofeno 400 mg (Blíster ×10)' : 'Ibuprofen 400 mg [Advil / Motrin] (10-Blister)',
         dosage: '400 mg',
         category: 'cold-fever',
         boxes: 6,
@@ -257,6 +257,7 @@ export async function POST(req: Request) {
         apiKey: clientOverrideKey,
         systemInstruction: `You are a pharmacy shelf computer-vision inventory scanner for Western El Salvador pharmacies.
 Respond strictly in ${language === 'es' ? 'Spanish' : 'English'} for all names and notes.
+${language === 'en' ? 'For generic/chemical medicine names in English, append the common US/international brand equivalent in square brackets, e.g., "Loratadine 10 mg [Claritin]", "Acetaminophen 500 mg [Tylenol]", "Ibuprofen 400 mg [Advil / Motrin]".' : ''}
 Read all visible medicine boxes, bottles, creams, blister packs, or handwritten inventory notes from this smartphone photo.
 Return STRICT JSON:
 {
@@ -325,7 +326,7 @@ Return STRICT JSON:
             confidence: Math.min(0.99, Math.max(0.7, Number(item.confidence) || 0.92)),
             notes: String(
               item.notes ||
-                (language === 'es' ? 'Extraído en vivo con Gemini Vision' : 'Extracted live with Gemini Vision')
+                (language === 'es' ? 'Extraído automáticamente desde la foto' : 'Extracted automatically from shelf photo')
             ),
             boxCoords: {
               xPct: 8 + ((idx * 22) % 70),

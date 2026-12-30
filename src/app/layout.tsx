@@ -20,13 +20,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || 'https://farmacias-kohl.vercel.app'
   ),
-  title: 'Farmacias Las Flores (❀) — Occidente de El Salvador · Red Regional',
+  title: 'Farmacias Las Flores — Western El Salvador Regional Pharmacy Network',
   description:
-    'Red regional de farmacias, clínicas y encargos especiales para Salcoatitán, Ruta de las Flores, Sonsonate Norte, Acajutla, Ahuachapán y Santa Ana.',
+    'Regional pharmacy network, mobile photo inventory, 24/7 symptom guidance, and specialty order relay for Salcoatitán, Ruta de las Flores, Sonsonate, Acajutla, Ahuachapán, and Santa Ana.',
   openGraph: {
-    title: 'Farmacias Las Flores — Red de Farmacias y Salud en Occidente de El Salvador',
+    title: 'Farmacias Las Flores — Western El Salvador Regional Pharmacy Network',
     description:
-      'Inventario por foto en celular, guía de síntomas 24/7, encargos especiales sin riesgo de capital y mapa de salud pública para médicos y clínicas.',
+      'Live regional medicine stock, mobile shelf photo inventory, 24/7 symptom guidance, and same-day local delivery across Western El Salvador.',
     type: 'website',
     images: [{ url: '/images/shelf-supplements.jpg', width: 1152, height: 864 }],
   },

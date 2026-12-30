@@ -43,6 +43,8 @@ export interface SimulatedGpsOrder {
   id: string;
   timeLabel: string;
   patientZone: string;
+  patientZoneEs: string;
+  patientZoneEn: string;
   patientCoords: Coordinates;
   itemNameEs: string;
   itemNameEn: string;
@@ -166,32 +168,32 @@ export function runMonteCarloSimulation(inputs: MonteCarloInputs): MonteCarloRes
 
 const SAMPLE_LIVE_SCENARIOS = [
   {
-    itemNameEs: 'Atarax 25mg (Blíster ×10) — Ansiedad aguda',
-    itemNameEn: 'Atarax 25mg (10-Blister) — Acute anxiety',
+    itemNameEs: 'Hidroxizina 25 mg (Atarax · Blíster ×10) — Ansiedad aguda',
+    itemNameEn: 'Hydroxyzine 25 mg [Atarax / Vistaril] (10-Blister) — Acute anxiety',
     basketUsd: 3.0,
     eligiblePharmacies: ['salcoatitan-main', 'juayua-aliada'],
     destId: 'santa-catarina-masahuat',
     isSpecialOrder: false,
   },
   {
-    itemNameEs: 'Encargo Especial: Escitalopram 10mg ($44) — Turista en Ataco',
-    itemNameEn: 'Special Order: Escitalopram 10mg ($44) — Traveler in Ataco',
+    itemNameEs: 'Encargo Especial: Escitalopram 10 mg ($44) — Turista en Ataco',
+    itemNameEn: 'Special Order: Escitalopram 10 mg [Lexapro] ($44) — Traveler in Ataco',
     basketUsd: 44.0,
     eligiblePharmacies: ['santa-ana-norte', 'sonsonate-centro'],
     destId: 'ataco-pueblo',
     isSpecialOrder: true,
   },
   {
-    itemNameEs: 'Suero Oral + Bismuto — Fiebre y diarrea',
-    itemNameEn: 'Oral Rehydration + Bismuth — Fever & diarrhea',
+    itemNameEs: 'Suero Oral OMS + Subsalicilato de Bismuto — Fiebre y diarrea',
+    itemNameEn: 'Oral Rehydration [Pedialyte] + Bismuth [Pepto-Bismol] — Fever & diarrhea',
     basketUsd: 6.75,
     eligiblePharmacies: ['salcoatitan-main', 'santa-catarina-botiquin'],
     destId: 'canton-el-puente',
     isSpecialOrder: false,
   },
   {
-    itemNameEs: 'Vitamina D3 5000 UI + Magnesio 400mg',
-    itemNameEn: 'Vitamin D3 5000 IU + Magnesium 400mg',
+    itemNameEs: 'Colecalciferol 5,000 UI (Vitamina D3) + Bisglicinato de Magnesio',
+    itemNameEn: 'Cholecalciferol 5,000 IU [Vitamin D3] + Magnesium Glycinate 400 mg',
     basketUsd: 16.5,
     eligiblePharmacies: ['salcoatitan-main', 'sonsonate-centro'],
     destId: 'acajutla-playa',
@@ -199,15 +201,15 @@ const SAMPLE_LIVE_SCENARIOS = [
   },
   {
     itemNameEs: 'Encargo Especial: Inhalador Budesonida ($46) — Sin riesgo local',
-    itemNameEn: 'Special Order: Budesonide Inhaler ($46) — Zero carry risk',
+    itemNameEn: 'Special Order: Budesonide Inhaler [Symbicort] ($46) — Zero carry risk',
     basketUsd: 46.0,
     eligiblePharmacies: ['santa-ana-norte'],
     destId: 'ahuachapan-ciudad',
     isSpecialOrder: true,
   },
   {
-    itemNameEs: 'Melatonina 5mg (Frasco ×60) + Crema Antihemorroidal',
-    itemNameEn: 'Melatonin 5mg (Bottle ×60) + Hemorrhoid Cream',
+    itemNameEs: 'Melatonina 5 mg (Frasco ×60) + Crema Antihemorroidal',
+    itemNameEn: 'Melatonin 5 mg (Bottle ×60) + Lidocaine/Hydrocortisone Cream [Preparation H]',
     basketUsd: 16.5,
     eligiblePharmacies: ['apaneca-altura', 'juayua-aliada'],
     destId: 'chalchuapa-corredor',
@@ -227,6 +229,8 @@ export function simulateLiveGpsOrders(count = 6): SimulatedGpsOrder[] {
       id: `sim-ord-${i + 1}`,
       timeLabel: times[i] || '16:00',
       patientZone: dest.name,
+      patientZoneEs: dest.name,
+      patientZoneEn: dest.nameEn,
       patientCoords: dest.coords,
       itemNameEs: sc.itemNameEs,
       itemNameEn: sc.itemNameEn,

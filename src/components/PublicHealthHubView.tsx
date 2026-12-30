@@ -15,6 +15,7 @@ import {
   projectWesternSv,
   type Coordinates,
 } from '@/lib/geo-delivery';
+import { localizeActiveIngredient, localizeTownName } from '@/lib/med-localization';
 
 type AilmentFilter = 'all' | 'common' | 'less-common' | 'unmet-carry';
 
@@ -42,9 +43,9 @@ const WESTERN_HEAT_HOTSPOTS: HeatHotspot[] = [
     lessCommonCases: 14,
     unmetSpecialCases: 6,
     commonSummaryEs: 'Gripe estacional y gastroenteritis leve (Suero Oral + Antigripal)',
-    commonSummaryEn: 'Seasonal cold & mild gastroenteritis (Oral Electrolytes + Cold Relief)',
-    lessCommonSummaryEs: 'Ansiedad aguda (Atarax), insomnio (Melatonina) y déficit de Vit D3/Magnesio',
-    lessCommonSummaryEn: 'Acute anxiety (Atarax), insomnia (Melatonin) & Vit D3/Magnesium gap',
+    commonSummaryEn: 'Seasonal cold & mild gastroenteritis (Oral Electrolytes [Pedialyte] + Cold Relief)',
+    lessCommonSummaryEs: 'Ansiedad aguda (Hidroxizina / Atarax), insomnio (Melatonina) y déficit de Vit D3/Magnesio',
+    lessCommonSummaryEn: 'Acute anxiety (Hydroxyzine [Atarax]), insomnia (Melatonin) & Vit D3/Magnesium gap',
     unmetSummaryEs: 'Encargos de tiroides y antidepresivos canalizados vía Diego',
     unmetSummaryEn: 'Thyroid & antidepressant refills routed on demand via Diego',
   },
@@ -71,10 +72,10 @@ const WESTERN_HEAT_HOTSPOTS: HeatHotspot[] = [
     unmetSpecialCases: 11,
     commonSummaryEs: 'Alergia al polen de café, tos y resfriados de fin de semana',
     commonSummaryEn: 'Coffee-pollen allergies, cough & highland weekend colds',
-    lessCommonSummaryEs: 'Ansiedad/pánico (Atarax) y tratamientos crónicos de sueño',
-    lessCommonSummaryEn: 'Anxiety/panic (Atarax) & ongoing sleep support',
+    lessCommonSummaryEs: 'Ansiedad/pánico (Hidroxizina / Atarax) y tratamientos crónicos de sueño',
+    lessCommonSummaryEn: 'Anxiety/panic (Hydroxyzine [Atarax]) & ongoing sleep support',
     unmetSummaryEs: 'Sertralina 50 mg y dermatología especializada para locales y visitantes',
-    unmetSummaryEn: 'Sertraline 50 mg & specialty dermatology for locals and travelers',
+    unmetSummaryEn: 'Sertraline 50 mg [Zoloft] & specialty dermatology for locals and travelers',
   },
   {
     id: 'hs-apaneca',
@@ -88,7 +89,7 @@ const WESTERN_HEAT_HOTSPOTS: HeatHotspot[] = [
     lessCommonSummaryEs: 'Asma bronquial (inhaladores) y migrañas',
     lessCommonSummaryEn: 'Bronchial asthma (inhalers) & migraines',
     unmetSummaryEs: 'Inhaladores Budesonida ($48) solicitados bajo pedido',
-    unmetSummaryEn: 'Budesonide inhalers ($48) sourced via Special Order relay',
+    unmetSummaryEn: 'Budesonide inhalers [Symbicort] ($48) sourced via Special Order relay',
   },
   {
     id: 'hs-ataco',
@@ -128,7 +129,7 @@ const WESTERN_HEAT_HOTSPOTS: HeatHotspot[] = [
     commonSummaryEs: 'Deshidratación, gastroenteritis costera y alergias cutáneas',
     commonSummaryEn: 'Heat dehydration, coastal GI bugs & skin allergies',
     lessCommonSummaryEs: 'Hipotiroidismo (Levotiroxina) y control cardiovascular',
-    lessCommonSummaryEn: 'Hypothyroidism (Levothyroxine) & cardiovascular refills',
+    lessCommonSummaryEn: 'Hypothyroidism (Levothyroxine [Synthroid]) & cardiovascular refills',
     unmetSummaryEs: 'Alta demanda de envío costero sin viaje de 3 horas a ciudad',
     unmetSummaryEn: 'High demand for coastal delivery without a 3-hour city trip',
   },
@@ -226,13 +227,13 @@ export function PublicHealthHubView() {
           </span>
           <h1 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--a-ink)] sm:text-4xl">
             {isEs
-              ? 'Mapa de calor regional y disponibilidad de recetas en un vistazo'
-              : 'Western El Salvador public health heat map & instant prescription stock'}
+              ? 'Salud regional y disponibilidad de recetas'
+              : 'Regional health map & prescription stock'}
           </h1>
           <p className="mt-2 max-w-[68ch] text-base text-[var(--a-muted)]">
             {isEs
-              ? 'Diseñado para médicos de familia, clínicas locales y autoridades sanitarias: filtra padecimientos por municipio alimentado con señales en vivo desde Supabase y confirma existencias antes de recetar.'
-              : 'Built for local doctors, regional clinics, schools, and public-health officials: filter live ailment clusters fed directly from Supabase signals and verify pharmacy stock before prescribing.'}
+              ? 'Para médicos de familia, clínicas locales y escuelas: filtra padecimientos por municipio y verifica qué farmacia tiene stock antes de recetar.'
+              : 'For local doctors, regional clinics, and schools: monitor local ailment clusters and confirm branch stock before writing a prescription.'}
           </p>
         </div>
 
@@ -349,7 +350,7 @@ export function PublicHealthHubView() {
                         fontSize="12"
                         fontWeight="700"
                       >
-                        {spot.town} ({val})
+                        {localizeTownName(spot.town, lang)} ({val})
                       </text>
                     </g>
                   );
@@ -383,7 +384,7 @@ export function PublicHealthHubView() {
                       {isEs ? 'Detalle Clínico Municipal' : 'Selected Municipality Breakdown'}
                     </p>
                     <h3 className="font-display text-2xl font-semibold text-[var(--a-ink)]">
-                      {selectedSpot.town}
+                      {localizeTownName(selectedSpot.town, lang)}
                     </h3>
                   </div>
                   <span className="font-num rounded-full bg-[var(--a-leaf)] px-3 py-1 text-sm font-bold text-white">
@@ -457,8 +458,8 @@ export function PublicHealthHubView() {
             <Building2 className="h-4 w-4 text-[var(--a-accent)]" aria-hidden="true" />
             <span>
               {isEs
-                ? `Señales anónimas en vivo desde Supabase (${recentSymptomQueries.length} consultas · ${specialOrders.length} encargos)`
-                : `Live anonymized signals from Supabase (${recentSymptomQueries.length} queries · ${specialOrders.length} special orders)`}
+                ? `Consultas comunitarias anónimas (${recentSymptomQueries.length} consultas · ${specialOrders.length} encargos)`
+                : `Recent anonymized community inquiries (${recentSymptomQueries.length} queries · ${specialOrders.length} special orders)`}
             </span>
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -485,8 +486,8 @@ export function PublicHealthHubView() {
           </div>
           <p className="mt-1 text-sm text-[var(--a-muted)]">
             {isEs
-              ? 'Una sola farmacia no necesita financiar todo el stock: el médico ve qué sucursal tiene cajas o blísters hoy.'
-              : 'No single store needs to finance every SKU: physicians see immediately which counter holds boxes or blisters today.'}
+              ? 'Una sola farmacia no necesita financiar todo el inventario: el médico ve qué sucursal tiene cajas o blísters hoy.'
+              : 'No single pharmacy needs to carry every medicine: doctors see immediately which counter holds boxes or blisters today.'}
           </p>
 
           <div
@@ -517,7 +518,7 @@ export function PublicHealthHubView() {
                     <th scope="row" className="px-4 py-3 font-semibold text-[var(--a-ink)]">
                       {isEs ? prod.nameEs : prod.nameEn}
                       <span className="block text-xs font-normal text-[var(--a-muted)]">
-                        {prod.activeIngredient}
+                        {localizeActiveIngredient(prod.activeIngredient, lang)}
                       </span>
                     </th>
                     {matrixBranches.map((br) => {
