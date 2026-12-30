@@ -14,6 +14,7 @@
     "test:unit": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
     "accent-ui": "file:vendor/accent-ui-1.1.0.tgz",
     "diff": "^9.0.0",
     "framer-motion": "^12.43.0",

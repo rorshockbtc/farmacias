@@ -1,6 +1,18 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  dbInsertOrder,
+  dbInsertSpecialOrder,
+  dbInsertSymptomSignal,
+  dbPersistIngestedProducts,
+  dbUpdateOrderStatus,
+  dbUpdateProductPrices,
+  dbUpdateSpecialOrderStatus,
+  dbUploadShelfScan,
+  dbUpsertPharmacyStock,
+  fetchLiveBootstrap,
+} from '@/lib/db-service';
 import { DELIVERY_DESTINATIONS, type Coordinates } from '@/lib/geo-delivery';
 import {
   getUnitPrice,
@@ -8,9 +20,12 @@ import {
   type MedicineProduct,
   type UnitOption,
 } from '@/lib/seed-inventory';
+import { getSupabaseClient } from '@/lib/supabase';
 import type { SupportedLang } from '@/lib/triage-engine';
 
 export type ActiveTab = 'store' | 'ims' | 'mapSim' | 'health';
+export type OrderStatus = 'pending' | 'routed' | 'out_for_delivery' | 'delivered';
+export type SpecialOrderStatus = 'quoted' | 'sourcing' | 'dispatched' | 'delivered';
 
 export interface CartItem {
   productId: string;
@@ -27,8 +42,10 @@ export interface PlacedOrder {
   subtotalUsd: number;
   totalUsd: number;
   paymentMethod: 'usd-cash' | 'usd-transfer' | 'btc-lightning';
+  routedPharmacyId?: string;
   routedPharmacyName: string;
   itemSummary: string;
+  status: OrderStatus;
 }
 
 export interface SpecialOrderRequest {
@@ -48,12 +65,27 @@ export interface SpecialOrderRequest {
   sourcedFromEn: string;
   etaLabelEs: string;
   etaLabelEn: string;
-  status: 'quoted' | 'sourcing' | 'dispatched';
+  status: SpecialOrderStatus;
 }
 
 export interface BilingualLogItem {
   es: string;
   en: string;
+}
+
+export interface LiveSymptomSignal {
+  town: string;
+  signalType: 'common' | 'less-common' | 'unmet-carry';
+  item: BilingualLogItem;
+}
+
+export interface ShelfScanRecord {
+  id: string;
+  pharmacyId: string;
+  photoUrl: string;
+  itemsDetected: number;
+  engineMode: string;
+  createdAtLabel: string;
 }
 
 export interface WhatsAppSimContext {
@@ -132,22 +164,38 @@ const SEED_SPECIAL_ORDERS: SpecialOrderRequest[] = [
   },
 ];
 
-const SEED_QUERIES: BilingualLogItem[] = [
+const SEED_SIGNALS: LiveSymptomSignal[] = [
   {
-    es: 'Fiebre, dolor de estómago y diarrea — Santa Catarina',
-    en: 'Fever, stomach pain & diarrhea — Santa Catarina',
+    town: 'Santa Catarina Masahuat',
+    signalType: 'common',
+    item: {
+      es: 'Fiebre, dolor de estómago y diarrea — Santa Catarina',
+      en: 'Fever, stomach pain & diarrhea — Santa Catarina',
+    },
   },
   {
-    es: 'Atarax 25 mg / ansiedad aguda — Salcoatitán',
-    en: 'Atarax 25 mg / acute anxiety — Salcoatitán',
+    town: 'Salcoatitán',
+    signalType: 'less-common',
+    item: {
+      es: 'Atarax 25 mg / ansiedad aguda — Salcoatitán',
+      en: 'Atarax 25 mg / acute anxiety — Salcoatitán',
+    },
   },
   {
-    es: 'Encargo especial Escitalopram ($44) — Turista en Ataco',
-    en: 'Special order Escitalopram ($44) — Traveler in Ataco',
+    town: 'Concepción de Ataco',
+    signalType: 'unmet-carry',
+    item: {
+      es: 'Encargo especial Escitalopram ($44) — Turista en Ataco',
+      en: 'Special order Escitalopram ($44) — Traveler in Ataco',
+    },
   },
   {
-    es: 'Vitamina D3 5,000 UI y Magnesio — Sonsonate Norte',
-    en: 'Vitamin D3 5,000 IU & Magnesium — Sonsonate Norte',
+    town: 'Sonsonate',
+    signalType: 'less-common',
+    item: {
+      es: 'Vitamina D3 5,000 UI y Magnesio — Sonsonate Norte',
+      en: 'Vitamin D3 5,000 IU & Magnesium — Sonsonate Norte',
+    },
   },
 ];
 
@@ -156,8 +204,32 @@ interface AppStateContextValue {
   setLang: (lang: SupportedLang) => void;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
+  dbConnected: boolean;
+  dbSyncing: boolean;
+  refreshFromSupabase: () => Promise<void>;
   inventory: MedicineProduct[];
   addIngestedProducts: (products: MedicineProduct[]) => void;
+  adjustStock: (
+    productId: string,
+    pharmacyId: string,
+    boxesDelta: number,
+    blistersDelta: number
+  ) => Promise<void>;
+  saveProductPrices: (
+    productId: string,
+    priceUnit: number,
+    priceBlister: number,
+    priceBox: number
+  ) => Promise<void>;
+  shelfScans: ShelfScanRecord[];
+  recordShelfScan: (params: {
+    file?: File;
+    fallbackPhotoUrl: string;
+    pharmacyId: string;
+    itemsDetected: number;
+    engineMode: string;
+    extractedItems: unknown[];
+  }) => Promise<void>;
   resetDemoData: () => void;
   cart: CartItem[];
   addToCart: (productId: string, unit: UnitOption, quantity?: number) => void;
@@ -179,29 +251,46 @@ interface AppStateContextValue {
   closeSpecialOrder: () => void;
   specialOrders: SpecialOrderRequest[];
   addSpecialOrder: (req: SpecialOrderRequest) => void;
+  advanceSpecialOrderStatus: (id: string, nextStatus: SpecialOrderStatus) => Promise<void>;
   whatsAppSim: WhatsAppSimContext | null;
   openWhatsAppSim: (ctx: WhatsAppSimContext) => void;
   closeWhatsAppSim: () => void;
   recentOrders: PlacedOrder[];
   recordOrder: (order: PlacedOrder) => void;
+  advanceOrderStatus: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  liveSignals: LiveSymptomSignal[];
   recentSymptomQueries: BilingualLogItem[];
-  logSymptomQuery: (esText: string, enText?: string) => void;
+  logSymptomQuery: (
+    esText: string,
+    enText?: string,
+    town?: string,
+    signalType?: 'common' | 'less-common' | 'unmet-carry'
+  ) => void;
 }
 
-const STORAGE_KEY_LANG = 'flf_lang_v3';
-const STORAGE_KEY_INVENTORY = 'flf_inventory_v3';
-const STORAGE_KEY_ORDERS = 'flf_orders_v3';
-const STORAGE_KEY_SPECIAL = 'flf_special_orders_v3';
+const STORAGE_KEY_LANG = 'flf_lang_v4';
 
 const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
-  // English by default, synced across all views and modals
   const [lang, setLangState] = useState<SupportedLang>('en');
   const [activeTab, setActiveTab] = useState<ActiveTab>('store');
+  const [dbConnected, setDbConnected] = useState(false);
+  const [dbSyncing, setDbSyncing] = useState(false);
+
   const [inventory, setInventory] = useState<MedicineProduct[]>(SEED_INVENTORY);
+  const [shelfScans, setShelfScans] = useState<ShelfScanRecord[]>([
+    {
+      id: 'seed-scan-1',
+      pharmacyId: 'salcoatitan-main',
+      photoUrl: '/images/shelf-supplements.jpg',
+      itemsDetected: 5,
+      engineMode: 'gemini-vision',
+      createdAtLabel: 'Initial',
+    },
+  ]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedDestId, setSelectedDestId] = useState<string>(DELIVERY_DESTINATIONS[0].id);
   const [customGpsPin, setCustomGpsPin] = useState<{ label: string; coords: Coordinates } | null>(null);
@@ -213,7 +302,31 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [whatsAppSim, setWhatsAppSim] = useState<WhatsAppSimContext | null>(null);
   const [recentOrders, setRecentOrders] = useState<PlacedOrder[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [recentSymptomQueries, setRecentSymptomQueries] = useState<BilingualLogItem[]>(SEED_QUERIES);
+  const [liveSignals, setLiveSignals] = useState<LiveSymptomSignal[]>(SEED_SIGNALS);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((cur) => (cur === msg ? null : cur));
+    }, 3400);
+  }, []);
+
+  const refreshFromSupabase = useCallback(async () => {
+    setDbSyncing(true);
+    try {
+      const data = await fetchLiveBootstrap();
+      if (data) {
+        setDbConnected(true);
+        if (data.inventory.length > 0) setInventory(data.inventory);
+        setRecentOrders(data.orders);
+        if (data.specialOrders.length > 0) setSpecialOrders(data.specialOrders);
+        if (data.symptomSignals.length > 0) setLiveSignals(data.symptomSignals);
+        if (data.shelfScans.length > 0) setShelfScans(data.shelfScans);
+      }
+    } finally {
+      setDbSyncing(false);
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -221,25 +334,39 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       if (savedLang === 'es' || savedLang === 'en') {
         setLangState(savedLang);
       }
-      const savedInv = localStorage.getItem(STORAGE_KEY_INVENTORY);
-      if (savedInv) {
-        const parsed = JSON.parse(savedInv) as MedicineProduct[];
-        if (Array.isArray(parsed) && parsed.length > 0) setInventory(parsed);
-      }
-      const savedOrders = localStorage.getItem(STORAGE_KEY_ORDERS);
-      if (savedOrders) {
-        const parsed = JSON.parse(savedOrders) as PlacedOrder[];
-        if (Array.isArray(parsed)) setRecentOrders(parsed);
-      }
-      const savedSpecial = localStorage.getItem(STORAGE_KEY_SPECIAL);
-      if (savedSpecial) {
-        const parsed = JSON.parse(savedSpecial) as SpecialOrderRequest[];
-        if (Array.isArray(parsed) && parsed.length > 0) setSpecialOrders(parsed);
-      }
     } catch {
-      // ignore storage errors
+      // ignore
     }
-  }, []);
+
+    refreshFromSupabase();
+
+    // Live multi-device Realtime subscription via Supabase
+    const sb = getSupabaseClient();
+    if (!sb) return;
+
+    const channel = sb
+      .channel('flf-live-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pharmacy_stock' }, () => {
+        refreshFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
+        refreshFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'special_orders' }, () => {
+        refreshFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'shelf_scans' }, () => {
+        refreshFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'symptom_signals' }, () => {
+        refreshFromSupabase();
+      })
+      .subscribe();
+
+    return () => {
+      sb.removeChannel(channel);
+    };
+  }, [refreshFromSupabase]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -250,16 +377,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     }
   }, [lang]);
 
-  const setLang = (next: SupportedLang) => {
-    setLangState(next);
-  };
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    window.setTimeout(() => {
-      setToastMessage((cur) => (cur === msg ? null : cur));
-    }, 3400);
-  };
+  const setLang = (next: SupportedLang) => setLangState(next);
 
   const addIngestedProducts = (incoming: MedicineProduct[]) => {
     setInventory((prev) => {
@@ -278,7 +396,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
                 ...mergedStock[idx],
                 boxesInStock: mergedStock[idx].boxesInStock + entry.boxesInStock,
                 looseBlisters: mergedStock[idx].looseBlisters + entry.looseBlisters,
-                updatedAtLabel: 'Just scanned',
+                updatedAtLabel: 'Live DB',
               };
             } else {
               mergedStock.push(entry);
@@ -293,7 +411,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           map.set(inc.id, inc);
         }
       }
-      const next = [
+      return [
         ...incoming.filter(
           (inc) =>
             !prev.some(
@@ -302,52 +420,190 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         ),
         ...Array.from(map.values()).filter((p) => prev.some((e) => e.id === p.id)),
       ];
-      try {
-        localStorage.setItem(STORAGE_KEY_INVENTORY, JSON.stringify(next));
-      } catch {
-        // ignore quota errors
-      }
-      return next;
+    });
+
+    // Persist asynchronously to Supabase Postgres
+    dbPersistIngestedProducts(incoming).then((ok) => {
+      if (ok) refreshFromSupabase();
     });
   };
 
-  const logSymptomQuery = (esText: string, enText?: string) => {
-    if (!esText.trim()) return;
-    setRecentSymptomQueries((prev) =>
-      [{ es: esText.trim().slice(0, 95), en: (enText || esText).trim().slice(0, 95) }, ...prev].slice(0, 10)
+  const adjustStock = async (
+    productId: string,
+    pharmacyId: string,
+    boxesDelta: number,
+    blistersDelta: number
+  ) => {
+    let nextBoxes = 0;
+    let nextBlisters = 0;
+
+    setInventory((prev) =>
+      prev.map((prod) => {
+        if (prod.id !== productId) return prod;
+        const idx = prod.stockByPharmacy.findIndex((s) => s.pharmacyId === pharmacyId);
+        const updated = [...prod.stockByPharmacy];
+        if (idx >= 0) {
+          nextBoxes = Math.max(0, updated[idx].boxesInStock + boxesDelta);
+          nextBlisters = Math.max(0, updated[idx].looseBlisters + blistersDelta);
+          updated[idx] = {
+            ...updated[idx],
+            boxesInStock: nextBoxes,
+            looseBlisters: nextBlisters,
+            updatedAtLabel: 'Live DB',
+          };
+        } else {
+          nextBoxes = Math.max(0, boxesDelta);
+          nextBlisters = Math.max(0, blistersDelta);
+          updated.push({
+            pharmacyId,
+            boxesInStock: nextBoxes,
+            looseBlisters: nextBlisters,
+            updatedAtLabel: 'Live DB',
+          });
+        }
+        return { ...prod, stockByPharmacy: updated };
+      })
+    );
+
+    const saved = await dbUpsertPharmacyStock(productId, pharmacyId, nextBoxes, nextBlisters);
+    showToast(
+      saved
+        ? lang === 'es'
+          ? 'Existencia guardada en Supabase.'
+          : 'Stock saved live to Supabase.'
+        : lang === 'es'
+          ? 'Existencia actualizada localmente.'
+          : 'Stock updated locally.'
     );
   };
 
+  const saveProductPrices = async (
+    productId: string,
+    priceUnit: number,
+    priceBlister: number,
+    priceBox: number
+  ) => {
+    const cleanUnit = Math.max(0.05, Math.round(priceUnit * 100) / 100);
+    const cleanBlister = Math.max(0.1, Math.round(priceBlister * 100) / 100);
+    const cleanBox = Math.max(0.5, Math.round(priceBox * 100) / 100);
+
+    setInventory((prev) =>
+      prev.map((p) =>
+        p.id === productId
+          ? { ...p, priceUnit: cleanUnit, priceBlister: cleanBlister, priceBox: cleanBox }
+          : p
+      )
+    );
+
+    const saved = await dbUpdateProductPrices(productId, cleanUnit, cleanBlister, cleanBox);
+    showToast(
+      saved
+        ? lang === 'es'
+          ? 'Precios actualizados en Supabase.'
+          : 'Prices saved live to Supabase.'
+        : lang === 'es'
+          ? 'Precios actualizados localmente.'
+          : 'Prices updated locally.'
+    );
+  };
+
+  const recordShelfScan = async (params: {
+    file?: File;
+    fallbackPhotoUrl: string;
+    pharmacyId: string;
+    itemsDetected: number;
+    engineMode: string;
+    extractedItems: unknown[];
+  }) => {
+    const saved = await dbUploadShelfScan(params);
+    if (saved) {
+      setShelfScans((prev) => [saved, ...prev].slice(0, 12));
+    } else {
+      setShelfScans((prev) =>
+        [
+          {
+            id: `local-scan-${Date.now()}`,
+            pharmacyId: params.pharmacyId,
+            photoUrl: params.fallbackPhotoUrl,
+            itemsDetected: params.itemsDetected,
+            engineMode: params.engineMode,
+            createdAtLabel: 'Now',
+          },
+          ...prev,
+        ].slice(0, 12)
+      );
+    }
+  };
+
+  const logSymptomQuery = (
+    esText: string,
+    enText?: string,
+    town = 'Salcoatitán',
+    signalType: 'common' | 'less-common' | 'unmet-carry' = 'common'
+  ) => {
+    if (!esText.trim()) return;
+    const cleanEs = esText.trim().slice(0, 120);
+    const cleanEn = (enText || esText).trim().slice(0, 120);
+    setLiveSignals((prev) => [{ town, signalType, item: { es: cleanEs, en: cleanEn } }, ...prev].slice(0, 40));
+    dbInsertSymptomSignal(town, signalType, cleanEs, cleanEn);
+  };
+
   const addSpecialOrder = (req: SpecialOrderRequest) => {
-    setSpecialOrders((prev) => {
-      const next = [req, ...prev].slice(0, 20);
-      try {
-        localStorage.setItem(STORAGE_KEY_SPECIAL, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    setSpecialOrders((prev) => [req, ...prev].slice(0, 25));
+    dbInsertSpecialOrder(req);
     logSymptomQuery(
       `Encargo especial: ${req.medicineEs} — ${req.locationEs}`,
-      `Special order: ${req.medicineEn} — ${req.locationEn}`
+      `Special order: ${req.medicineEn} — ${req.locationEn}`,
+      req.locationEn.split(' (')[0].split(' ·')[0] || 'Concepción de Ataco',
+      'unmet-carry'
+    );
+  };
+
+  const advanceSpecialOrderStatus = async (id: string, nextStatus: SpecialOrderStatus) => {
+    setSpecialOrders((prev) =>
+      prev.map((so) => (so.id === id ? { ...so, status: nextStatus } : so))
+    );
+    const ok = await dbUpdateSpecialOrderStatus(id, nextStatus);
+    showToast(
+      ok
+        ? lang === 'es'
+          ? `Encargo ${id} actualizado (${nextStatus}) en Supabase.`
+          : `Special order ${id} saved as ${nextStatus} in Supabase.`
+        : lang === 'es'
+          ? `Estado ${id} actualizado.`
+          : `Status updated for ${id}.`
+    );
+  };
+
+  const recordOrder = (order: PlacedOrder) => {
+    setRecentOrders((prev) => [order, ...prev].slice(0, 25));
+    dbInsertOrder(order);
+  };
+
+  const advanceOrderStatus = async (orderId: string, nextStatus: OrderStatus) => {
+    setRecentOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o))
+    );
+    const ok = await dbUpdateOrderStatus(orderId, nextStatus);
+    showToast(
+      ok
+        ? lang === 'es'
+          ? `Pedido ${orderId} actualizado (${nextStatus}) en Supabase.`
+          : `Order ${orderId} saved as ${nextStatus} in Supabase.`
+        : lang === 'es'
+          ? `Pedido ${orderId} actualizado.`
+          : `Order ${orderId} updated.`
     );
   };
 
   const resetDemoData = () => {
-    setInventory(SEED_INVENTORY);
     setCart([]);
-    setRecentOrders([]);
-    setSpecialOrders(SEED_SPECIAL_ORDERS);
-    setRecentSymptomQueries(SEED_QUERIES);
-    try {
-      localStorage.removeItem(STORAGE_KEY_INVENTORY);
-      localStorage.removeItem(STORAGE_KEY_ORDERS);
-      localStorage.removeItem(STORAGE_KEY_SPECIAL);
-    } catch {
-      // ignore
-    }
-    showToast(lang === 'es' ? 'Datos demo restaurados.' : 'Demo data restored.');
+    refreshFromSupabase();
+    showToast(
+      lang === 'es'
+        ? 'Sincronizado nuevamente con la base de datos Supabase.'
+        : 'Re-synced fresh state from live Supabase database.'
+    );
   };
 
   const addToCart = (productId: string, unit: UnitOption, quantity = 1) => {
@@ -380,18 +636,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => setCart([]);
 
-  const recordOrder = (order: PlacedOrder) => {
-    setRecentOrders((prev) => {
-      const next = [order, ...prev].slice(0, 12);
-      try {
-        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  };
-
   const openSpecialOrder = (prefillMedicine = '') => {
     setSpecialOrderPrefill(prefillMedicine);
     setSpecialOrderOpen(true);
@@ -416,6 +660,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     return Math.round(sum * 100) / 100;
   }, [cart, inventory]);
 
+  const recentSymptomQueries = useMemo(() => liveSignals.map((s) => s.item).slice(0, 10), [liveSignals]);
+
   return (
     <AppStateContext.Provider
       value={{
@@ -423,8 +669,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setLang,
         activeTab,
         setActiveTab,
+        dbConnected,
+        dbSyncing,
+        refreshFromSupabase,
         inventory,
         addIngestedProducts,
+        adjustStock,
+        saveProductPrices,
+        shelfScans,
+        recordShelfScan,
         resetDemoData,
         cart,
         addToCart,
@@ -446,13 +699,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         closeSpecialOrder,
         specialOrders,
         addSpecialOrder,
+        advanceSpecialOrderStatus,
         whatsAppSim,
         openWhatsAppSim,
         closeWhatsAppSim,
         recentOrders,
         recordOrder,
+        advanceOrderStatus,
         toastMessage,
         showToast,
+        liveSignals,
         recentSymptomQueries,
         logSymptomQuery,
       }}

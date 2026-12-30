@@ -4,10 +4,14 @@ import React, { useState } from 'react';
 import {
   Camera,
   CheckCircle2,
+  Database,
   FileSpreadsheet,
   Lock,
   MapPin,
+  Minus,
   PackageSearch,
+  Pencil,
+  Plus,
   RotateCcw,
   TrendingUp,
   Upload,
@@ -101,6 +105,12 @@ const REGIONAL_BEST_SELLERS = [
 export function MobileShelfImsView() {
   const {
     lang,
+    dbConnected,
+    inventory,
+    adjustStock,
+    saveProductPrices,
+    shelfScans,
+    recordShelfScan,
     addIngestedProducts,
     resetDemoData,
     showToast,
@@ -117,6 +127,13 @@ export function MobileShelfImsView() {
   const [scanMode, setScanMode] = useState<string | null>(null);
   const [detectedItems, setDetectedItems] = useState<ShelfBoundingDetection[]>([]);
 
+  // Inline price editing state
+  const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
+  const [draftUnit, setDraftUnit] = useState('');
+  const [draftBlister, setDraftBlister] = useState('');
+  const [draftBox, setDraftBox] = useState('');
+
+  // Messy spreadsheet state
   const [sheetRaw, setSheetRaw] = useState(MESSY_SPREADSHEET_SAMPLES[0].rawCsv);
   const [sheetParsing, setSheetParsing] = useState(false);
   const [sheetRows, setSheetRows] = useState<NormalizedRow[]>([]);
@@ -140,8 +157,16 @@ export function MobileShelfImsView() {
         body: JSON.stringify({ sampleId, pharmacyId: selectedPharmacyId, language: lang }),
       });
       const data = await res.json();
-      setDetectedItems(data.items || []);
+      const items = data.items || [];
+      setDetectedItems(items);
       setScanMode(data.mode || 'local-first');
+      await recordShelfScan({
+        fallbackPhotoUrl: imgUrl,
+        pharmacyId: selectedPharmacyId,
+        itemsDetected: items.length,
+        engineMode: data.mode || 'local-first',
+        extractedItems: items,
+      });
     } finally {
       setScanning(false);
     }
@@ -166,10 +191,21 @@ export function MobileShelfImsView() {
           }),
         });
         const data = await res.json();
-        setDetectedItems(data.items || []);
-        setScanMode(
-          data.mode === 'gemini' ? `Gemini Vision (${data.model || 'flash'})` : 'local-first'
-        );
+        const items = data.items || [];
+        const engineLabel =
+          data.mode === 'gemini' ? `Gemini Vision (${data.model || 'flash'})` : 'local-first';
+        setDetectedItems(items);
+        setScanMode(engineLabel);
+
+        // Upload real smartphone photo to Supabase Storage bucket 'shelf-photos'
+        await recordShelfScan({
+          file,
+          fallbackPhotoUrl: dataUrl,
+          pharmacyId: selectedPharmacyId,
+          itemsDetected: items.length,
+          engineMode: engineLabel,
+          extractedItems: items,
+        });
       } finally {
         setScanning(false);
       }
@@ -187,8 +223,8 @@ export function MobileShelfImsView() {
     const shortName = getPharmacyShortName(selectedPharmacy, lang);
     showToast(
       isEs
-        ? `${products.length} medicamentos publicados en ${shortName} y visibles en la Tienda y PDF.`
-        : `${products.length} items published to ${shortName} — now live in Storefront & PDF.`
+        ? `${products.length} medicamentos guardados en Supabase (${shortName}).`
+        : `${products.length} items persisted to Supabase (${shortName}).`
     );
   };
 
@@ -232,40 +268,44 @@ export function MobileShelfImsView() {
             </span>
             <h1 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--a-ink)] sm:text-4xl">
               {isEs
-                ? 'Toma una foto a tu estante desde tu celular y listo'
-                : 'Snap one phone photo of your shelf — instant live inventory'}
+                ? 'Toma una foto a tu estante y administra tu inventario en vivo'
+                : 'Snap a shelf photo & manage live branch inventory on mobile'}
             </h1>
             <p className="mt-2 max-w-[65ch] text-base text-[var(--a-muted)]">
               {isEs
-                ? 'Manda este enlace a tu celular, fotografía tus estantes organizados y revisa los precios en segundos. Además consulta qué se vende bien en Occidente sin arriesgar capital en medicinas caras.'
-                : 'Open this link on your phone, photograph your organized shelves, and review extracted stock in seconds. Also see what sells fast across Western El Salvador without risking capital on $40–$50 slow movers.'}
+                ? 'Cada cambio de existencia, precio o foto escaneada se guarda en tiempo real en Supabase Postgres y se sincroniza en toda la red occidental.'
+                : 'Every stock count adjustment, price update, and uploaded shelf photo saves live to Supabase Postgres and syncs across the regional network.'}
             </p>
           </div>
 
           <div className="flex flex-col items-start gap-2 rounded-2xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-3.5 md:items-end">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B81468]">
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {isEs
-                  ? 'Selector EN/ES en IMS incluido en Plan $10/mes (abierto en demo)'
-                  : 'Bilingual EN/ES IMS included on $10/mo plan (unlocked in demo)'}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 text-[var(--a-pink-text)]">
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                {isEs ? 'IMS bilingüe ($10/mes · abierto)' : 'Bilingual IMS ($10/mo · open)'}
               </span>
+              {dbConnected ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--a-sage-soft)] px-2.5 py-0.5 text-[var(--a-sage)]">
+                  <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                  Supabase Live
+                </span>
+              ) : null}
             </div>
             <button
               type="button"
               onClick={resetDemoData}
-              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-4 text-xs font-semibold text-[var(--a-ink)] hover:border-[#0057B8]"
+              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-4 text-xs font-semibold text-[var(--a-ink)] hover:border-[var(--a-accent)]"
             >
-              <RotateCcw className="h-4 w-4 text-[#0057B8]" aria-hidden="true" />
-              <span>{isEs ? 'Restaurar Datos Demo' : 'Reset Demo Data'}</span>
+              <RotateCcw className="h-4 w-4 text-[var(--a-accent)]" aria-hidden="true" />
+              <span>{isEs ? 'Sincronizar desde Supabase' : 'Sync Fresh from Supabase'}</span>
             </button>
           </div>
         </div>
 
-        {/* Prominent Mobile Camera Callout for Diego Tonight */}
-        <div className="mt-6 flex flex-col gap-4 rounded-2xl border-2 border-[#0057B8]/30 bg-[var(--a-blue-soft)]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        {/* Mobile Smartphone Camera Upload Card */}
+        <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[var(--a-accent)]/25 bg-[var(--a-blue-soft)]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FA299E] text-white">
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--a-pink)] text-white">
               <Camera className="h-6 w-6" aria-hidden="true" />
             </span>
             <div>
@@ -276,13 +316,13 @@ export function MobileShelfImsView() {
               </p>
               <p className="text-sm text-[var(--a-ink)]/80">
                 {isEs
-                  ? 'Toma una foto real de cualquier medicina o estante en tu casa/farmacia — Gemini Vision la leerá en vivo.'
-                  : 'Snap a real photo of any medicine shelf or box near you — live Gemini Vision will extract it immediately.'}
+                  ? 'La foto se guarda en Supabase Storage y Gemini Vision extrae cajas, dosis y precios en segundos.'
+                  : 'Your photo uploads directly to Supabase Storage while Gemini Vision extracts boxes, dosages, and unit prices.'}
               </p>
             </div>
           </div>
 
-          <label className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FA299E] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#D41C82]">
+          <label className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]">
             <Camera className="h-4 w-4" aria-hidden="true" />
             <span>{isEs ? 'Tomar / Subir Foto Real' : 'Take / Upload Real Photo'}</span>
             <input
@@ -298,13 +338,13 @@ export function MobileShelfImsView() {
           </label>
         </div>
 
-        {/* Store Location Pin Selector */}
+        {/* Branch Selector */}
         <div className="mt-6 flex flex-col gap-3 border-b border-[var(--a-rule)] pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
-            <MapPin className="h-5 w-5 shrink-0 text-[#0057B8]" aria-hidden="true" />
+            <MapPin className="h-5 w-5 shrink-0 text-[var(--a-accent)]" aria-hidden="true" />
             <div>
               <label htmlFor="ims-pharmacy-pin" className="block text-sm font-semibold text-[var(--a-ink)]">
-                {isEs ? 'Farmacia o clínica que está escaneando' : 'Pharmacy or clinic currently scanning'}
+                {isEs ? 'Sucursal o farmacia activa' : 'Active pharmacy or clinic branch'}
               </label>
               <p className="font-num text-xs text-[var(--a-muted)]">
                 {selectedPharmacy.coords.lat.toFixed(4)}° N, {Math.abs(selectedPharmacy.coords.lng).toFixed(4)}° W ·{' '}
@@ -333,19 +373,188 @@ export function MobileShelfImsView() {
           </select>
         </div>
 
-        {/* PART A: Phone Camera Shelf Vision Scanner */}
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* PART A: Live Branch Stock & Price Editor (Real Mobile CRUD persisted to Supabase!) */}
+        <div className="mt-8 border-b border-[var(--a-rule)] pb-10">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-[var(--a-ink)] sm:text-2xl">
+                {isEs
+                  ? `A. Control de Existencias y Precios en Vivo — ${getPharmacyShortName(selectedPharmacy, lang)}`
+                  : `A. Live Branch Stock & Price Editor — ${getPharmacyShortName(selectedPharmacy, lang)}`}
+              </h2>
+              <p className="mt-1 text-sm text-[var(--a-muted)]">
+                {isEs
+                  ? 'Toca − o + para ajustar cajas o blísters sueltos, o edita precios al instante. Cada cambio se guarda en Supabase Postgres.'
+                  : 'Tap − or + to adjust boxes or loose blisters, or edit prices inline. Every change persists immediately to Supabase Postgres.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 divide-y divide-[var(--a-rule)] rounded-2xl border border-[var(--a-rule)] bg-[var(--a-well)] px-4">
+            {inventory.map((prod) => {
+              const entry = prod.stockByPharmacy.find((s) => s.pharmacyId === selectedPharmacyId);
+              const boxes = entry?.boxesInStock ?? 0;
+              const blisters = entry?.looseBlisters ?? 0;
+              const isEditing = editingPriceId === prod.id;
+
+              return (
+                <div
+                  key={prod.id}
+                  data-testid={`stock-row-${prod.id}`}
+                  className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-[var(--a-ink)]">
+                      {isEs ? prod.nameEs : prod.nameEn}
+                    </p>
+                    <p className="font-num mt-0.5 text-xs text-[var(--a-muted)]">
+                      {isEs ? 'Pastilla' : 'Pill'} ${prod.priceUnit.toFixed(2)} ·{' '}
+                      {isEs ? 'Blíster' : 'Blister'} ${prod.priceBlister.toFixed(2)} ·{' '}
+                      {isEs ? 'Caja' : 'Box'} ${prod.priceBox.toFixed(2)}
+                    </p>
+
+                    {isEditing ? (
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          await saveProductPrices(
+                            prod.id,
+                            Number(draftUnit) || prod.priceUnit,
+                            Number(draftBlister) || prod.priceBlister,
+                            Number(draftBox) || prod.priceBox
+                          );
+                          setEditingPriceId(null);
+                        }}
+                        className="mt-2.5 flex flex-wrap items-center gap-2"
+                      >
+                        <input
+                          type="number"
+                          step="0.05"
+                          value={draftUnit}
+                          onChange={(e) => setDraftUnit(e.target.value)}
+                          aria-label={isEs ? 'Precio unidad' : 'Unit price'}
+                          className="font-num h-11 w-24 rounded-lg border border-[var(--a-rule)] bg-[var(--a-surface)] px-2.5 text-xs"
+                        />
+                        <input
+                          type="number"
+                          step="0.05"
+                          value={draftBlister}
+                          onChange={(e) => setDraftBlister(e.target.value)}
+                          aria-label={isEs ? 'Precio blíster' : 'Blister price'}
+                          className="font-num h-11 w-24 rounded-lg border border-[var(--a-rule)] bg-[var(--a-surface)] px-2.5 text-xs"
+                        />
+                        <input
+                          type="number"
+                          step="0.25"
+                          value={draftBox}
+                          onChange={(e) => setDraftBox(e.target.value)}
+                          aria-label={isEs ? 'Precio caja' : 'Box price'}
+                          className="font-num h-11 w-24 rounded-lg border border-[var(--a-rule)] bg-[var(--a-surface)] px-2.5 text-xs"
+                        />
+                        <button
+                          type="submit"
+                          className="h-11 cursor-pointer rounded-full bg-[var(--a-accent-fill)] px-4 text-xs font-semibold text-white"
+                        >
+                          {isEs ? 'Guardar' : 'Save'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingPriceId(null)}
+                          className="h-11 cursor-pointer rounded-full border border-[var(--a-rule)] px-3 text-xs text-[var(--a-muted)]"
+                        >
+                          {isEs ? 'Cancelar' : 'Cancel'}
+                        </button>
+                      </form>
+                    ) : null}
+                  </div>
+
+                  {/* Mobile-Friendly Box & Blister Steppers */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)] p-1">
+                      <span className="pl-2.5 text-xs font-semibold text-[var(--a-muted)]">
+                        {isEs ? 'Cajas' : 'Boxes'}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Decrease boxes for ${prod.nameEn}`}
+                        onClick={() => adjustStock(prod.id, selectedPharmacyId, -1, 0)}
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--a-well)] text-[var(--a-ink)] hover:bg-[var(--a-blue-soft)]"
+                      >
+                        <Minus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <span
+                        data-testid={`boxes-count-${prod.id}`}
+                        className="font-num min-w-[28px] text-center text-sm font-bold text-[var(--a-accent-text)]"
+                      >
+                        {boxes}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Increase boxes for ${prod.nameEn}`}
+                        onClick={() => adjustStock(prod.id, selectedPharmacyId, 1, 0)}
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--a-accent-fill)] text-white hover:bg-[var(--a-accent-fill-hover)]"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)] p-1">
+                      <span className="pl-2.5 text-xs font-semibold text-[var(--a-muted)]">
+                        {isEs ? 'Blíst.' : 'Blist.'}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Decrease blisters for ${prod.nameEn}`}
+                        onClick={() => adjustStock(prod.id, selectedPharmacyId, 0, -1)}
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--a-well)] text-[var(--a-ink)] hover:bg-[var(--a-blue-soft)]"
+                      >
+                        <Minus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <span className="font-num min-w-[28px] text-center text-sm font-bold text-[var(--a-ink)]">
+                        {blisters}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Increase blisters for ${prod.nameEn}`}
+                        onClick={() => adjustStock(prod.id, selectedPharmacyId, 0, 1)}
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--a-well)] text-[var(--a-ink)] ring-1 ring-[var(--a-accent)]/40 hover:bg-[var(--a-blue-soft)]"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingPriceId(prod.id);
+                        setDraftUnit(prod.priceUnit.toFixed(2));
+                        setDraftBlister(prod.priceBlister.toFixed(2));
+                        setDraftBox(prod.priceBox.toFixed(2));
+                      }}
+                      className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)] px-3.5 text-xs font-semibold text-[var(--a-ink)] hover:border-[var(--a-accent)]"
+                    >
+                      <Pencil className="h-3.5 w-3.5 text-[var(--a-accent)]" aria-hidden="true" />
+                      <span>{isEs ? 'Precios' : 'Prices'}</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* PART B: Phone Camera Shelf Vision Scanner + Uploaded Scan History */}
+        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h2 className="font-display text-xl font-semibold text-[var(--a-ink)] sm:text-2xl">
-              {isEs ? 'A. Escáner de Estantes con IA Vision' : 'A. AI Vision Shelf Scanner'}
+              {isEs ? 'B. Escáner de Estantes con IA Vision' : 'B. AI Vision Shelf Scanner'}
             </h2>
             <p className="mt-1 text-sm text-[var(--a-muted)]">
               {isEs
-                ? 'Toca cualquiera de las 3 fotos de ejemplo o sube una desde tu celular para ver la detección automática.'
-                : 'Tap any of the 3 sample shelf photos below or upload from your phone camera to see automatic extraction.'}
+                ? 'Toca cualquiera de las 3 fotos de ejemplo o sube una desde tu celular para guardarla en Supabase Storage.'
+                : 'Tap any of the 3 sample shelf photos below or upload from your phone to save directly to Supabase Storage.'}
             </p>
 
-            {/* 3 Sample Shelf Thumbnails */}
             <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
               {SHELF_SAMPLES.map((sample) => {
                 const active = activePhotoUrl === sample.image;
@@ -356,7 +565,7 @@ export function MobileShelfImsView() {
                     onClick={() => runSampleVisionScan(sample.id, sample.image)}
                     className={`flex cursor-pointer flex-col overflow-hidden rounded-xl border text-left transition-colors ${
                       active
-                        ? 'border-[#0057B8] bg-[var(--a-well)] ring-2 ring-[#0057B8]'
+                        ? 'border-[var(--a-accent)] bg-[var(--a-well)] ring-2 ring-[var(--a-accent)]'
                         : 'border-[var(--a-rule)] bg-[var(--a-surface)] hover:bg-[var(--a-well)]'
                     }`}
                   >
@@ -378,8 +587,7 @@ export function MobileShelfImsView() {
               })}
             </div>
 
-            {/* Live Image Frame with Bounding Box Overlays */}
-            <div className="relative mt-4 overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#0F172A]">
+            <div className="relative mt-4 overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#1E242B]">
               <img
                 src={activePhotoUrl}
                 alt={isEs ? 'Vista previa del estante escaneado' : 'Scanned pharmacy shelf preview'}
@@ -394,16 +602,16 @@ export function MobileShelfImsView() {
                     width: `${det.boxCoords.wPct}%`,
                     height: `${det.boxCoords.hPct}%`,
                   }}
-                  className="pointer-events-none absolute rounded-md border-2 border-[#FACC15] bg-[#0057B8]/20"
+                  className="pointer-events-none absolute rounded-md border-2 border-[#E6C77E] bg-[#1F4E78]/25"
                 >
-                  <span className="font-num inline-block max-w-full truncate rounded-br bg-[#0057B8] px-1.5 py-0.5 text-xs font-bold text-white">
+                  <span className="font-num inline-block max-w-full truncate rounded-br bg-[#1F4E78] px-1.5 py-0.5 text-xs font-bold text-white">
                     #{idx + 1} · {Math.round(det.confidence * 100)}%
                   </span>
                 </div>
               ))}
               {scanning ? (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-white">
-                  <div className="flex items-center gap-2 rounded-full bg-[#0057B8] px-5 py-3 text-sm font-semibold">
+                  <div className="flex items-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 py-3 text-sm font-semibold">
                     <span>
                       {isEs ? 'Leyendo etiquetas con IA Vision...' : 'Reading labels with AI Vision...'}
                     </span>
@@ -411,6 +619,37 @@ export function MobileShelfImsView() {
                 </div>
               ) : null}
             </div>
+
+            {/* Supabase Storage Recent Shelf Scans Strip */}
+            {shelfScans.length > 0 ? (
+              <div className="mt-4 rounded-xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-3.5">
+                <p className="text-xs font-semibold text-[var(--a-ink)]">
+                  {isEs
+                    ? `Historial de fotos escaneadas (Supabase Storage · ${shelfScans.length})`
+                    : `Recent uploaded shelf scans (Supabase Storage · ${shelfScans.length})`}
+                </p>
+                <div className="mt-2.5 flex gap-2.5 overflow-x-auto pb-1">
+                  {shelfScans.slice(0, 6).map((sc) => (
+                    <div
+                      key={sc.id}
+                      className="flex w-36 shrink-0 flex-col overflow-hidden rounded-lg border border-[var(--a-rule)] bg-[var(--a-well)]"
+                    >
+                      <img
+                        src={sc.photoUrl}
+                        alt="Stored pharmacy shelf scan"
+                        className="h-16 w-full object-cover"
+                      />
+                      <div className="p-2 text-xs">
+                        <p className="font-num font-semibold text-[var(--a-ink)]">
+                          {sc.itemsDetected} {isEs ? 'ítems' : 'items'}
+                        </p>
+                        <p className="truncate text-[var(--a-muted)]">{sc.createdAtLabel}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
 
           {/* Mobile-Friendly Review & One-Tap Publish Output */}
@@ -432,10 +671,10 @@ export function MobileShelfImsView() {
                 <button
                   type="button"
                   onClick={() => publishDetectedItems(detectedItems, 'shelf-photo-ai')}
-                  className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#0057B8] px-4 text-xs font-semibold text-white hover:bg-[#003F87]"
+                  className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-accent-fill)] px-4 text-xs font-semibold text-white hover:bg-[var(--a-accent-fill-hover)]"
                 >
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  <span>{isEs ? 'Publicar a la Red' : 'Publish to Network'}</span>
+                  <span>{isEs ? 'Guardar en Supabase' : 'Save to Supabase'}</span>
                 </button>
               ) : null}
             </div>
@@ -450,7 +689,7 @@ export function MobileShelfImsView() {
                 <button
                   type="button"
                   onClick={() => runSampleVisionScan('supplements', SHELF_SAMPLES[0].image)}
-                  className="mt-4 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#0057B8] px-5 text-xs font-semibold text-white"
+                  className="mt-4 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-xs font-semibold text-white"
                 >
                   <Camera className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -472,7 +711,7 @@ export function MobileShelfImsView() {
                         </p>
                         <p className="mt-0.5 text-xs text-[var(--a-muted)]">{item.notes}</p>
                       </div>
-                      <span className="font-num shrink-0 rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 text-xs font-semibold text-[#004A9F]">
+                      <span className="font-num shrink-0 rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--a-accent-text)]">
                         {Math.round(item.confidence * 100)}%
                       </span>
                     </div>
@@ -481,7 +720,7 @@ export function MobileShelfImsView() {
                         {item.boxes} {isEs ? 'cajas' : 'boxes'} (×{item.pillsPerBox}) + {item.looseBlisters}{' '}
                         {isEs ? 'blísters' : 'blisters'}
                       </span>
-                      <span className="font-semibold text-[#004A9F]">
+                      <span className="font-semibold text-[var(--a-accent-text)]">
                         {isEs ? 'U:' : '1x:'} ${item.priceUnit.toFixed(2)} · {isEs ? 'B:' : 'Bl:'} $
                         {item.priceBlister.toFixed(2)} · {isEs ? 'C:' : 'Box:'} ${item.priceBox.toFixed(2)}
                       </span>
@@ -495,12 +734,12 @@ export function MobileShelfImsView() {
                       publishDetectedItems(detectedItems, 'shelf-photo-ai');
                       setActiveTab('store');
                     }}
-                    className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FA299E] px-5 text-sm font-semibold text-white hover:bg-[#D41C82]"
+                    className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-pink)] px-5 text-sm font-semibold text-white hover:bg-[var(--a-pink-hover)]"
                   >
                     <span>
                       {isEs
-                        ? 'Guardar y ver inmediatamente en Vista Cliente y PDF →'
-                        : 'Save & view live in Customer Storefront and PDF →'}
+                        ? 'Guardar en Supabase y ver en Vista Cliente →'
+                        : 'Save to Supabase & view in Customer Storefront →'}
                     </span>
                   </button>
                 </div>
@@ -509,30 +748,21 @@ export function MobileShelfImsView() {
           </div>
         </div>
 
-        {/* PART B: Regional Best-Sellers & Zero Inventory Carry Risk ($40-$50 vs $1,000/mo math) */}
+        {/* PART C: Regional Best-Sellers & Zero Inventory Carry Risk */}
         <div className="mt-12 border-t border-[var(--a-rule)] pt-8">
-          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-pink-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-pink-text)]">
-                <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {isEs
-                    ? 'Inteligencia de Demanda · Cero Riesgo de Inventario Muerto'
-                    : 'Regional Demand Intelligence · Zero Dead-Stock Risk'}
-                </span>
-              </span>
-              <h2 className="font-display mt-2 text-2xl font-semibold text-[var(--a-ink)]">
-                {isEs
-                  ? 'B. Qué se vende bien en Occidente y cómo evitar capital inmovilizado'
-                  : 'B. What sells fast across Western El Salvador — without tying up $40–$50 per box'}
-              </h2>
-              <p className="mt-1 max-w-[68ch] text-sm text-[var(--a-muted)]">
-                {isEs
-                  ? 'Para una farmacia rural que vende $1,000/mes, tener una caja de antidepresivo o inhalador de $50 representa 5% de su venta mensual parada en estante. Aquí ves qué rota rápido para sí surtirlo, mientras Diego cubre los encargos caros bajo pedido desde Santa Ana o Sonsonate.'
-                  : 'For a local pharmacy doing $1,000/month, stocking a single $50 specialty box ties up 5% of monthly revenue. Track proven regional fast-movers to stock confidently while letting Diego fulfill $40–$50 tourist/specialty Special Orders on demand.'}
-              </p>
-            </div>
-          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-pink-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-pink-text)]">
+            <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {isEs
+                ? 'Inteligencia de Demanda · Cero Riesgo de Inventario Muerto'
+                : 'Regional Demand Intelligence · Zero Dead-Stock Risk'}
+            </span>
+          </span>
+          <h2 className="font-display mt-2 text-2xl font-semibold text-[var(--a-ink)]">
+            {isEs
+              ? 'C. Qué se vende bien en Occidente sin inmovilizar $40–$50 por caja'
+              : 'C. What sells fast across Western El Salvador without tying up $40–$50/box'}
+          </h2>
 
           <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="divide-y divide-[var(--a-rule)] rounded-2xl border border-[var(--a-rule)] bg-[var(--a-well)] px-4 lg:col-span-7">
@@ -546,7 +776,7 @@ export function MobileShelfImsView() {
                       {isEs ? row.velocityEs : row.velocityEn}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs font-medium text-[#004A9F]">
+                  <p className="mt-1 text-xs font-medium text-[var(--a-accent-text)]">
                     {isEs ? row.zoneEs : row.zoneEn}
                   </p>
                   <p className="mt-0.5 text-xs text-[var(--a-muted)]">
@@ -556,7 +786,7 @@ export function MobileShelfImsView() {
               ))}
             </div>
 
-            <div className="rounded-2xl border border-[#FA299E]/25 bg-[var(--a-pink-soft)]/60 p-4 lg:col-span-5">
+            <div className="rounded-2xl border border-[var(--a-pink)]/20 bg-[var(--a-pink-soft)]/55 p-4 lg:col-span-5">
               <p className="flex items-center gap-2 text-sm font-bold text-[var(--a-pink-text)]">
                 <PackageSearch className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -575,7 +805,7 @@ export function MobileShelfImsView() {
                       <p className="text-sm font-semibold text-[var(--a-ink)]">
                         {isEs ? so.medicineEs : so.medicineEn}
                       </p>
-                      <span className="font-num shrink-0 rounded-full bg-[#FA299E] px-2 py-0.5 text-xs font-bold text-white">
+                      <span className="font-num shrink-0 rounded-full bg-[var(--a-pink)] px-2 py-0.5 text-xs font-bold text-white">
                         ~${so.estimatedPriceUsd}
                       </span>
                     </div>
@@ -590,16 +820,16 @@ export function MobileShelfImsView() {
           </div>
         </div>
 
-        {/* PART C: Wildly Messy Spreadsheet Connector */}
+        {/* PART D: Wildly Messy Spreadsheet Connector */}
         <div className="mt-12 border-t border-[var(--a-rule)] pt-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="font-display flex items-center gap-2 text-xl font-semibold text-[var(--a-ink)] sm:text-2xl">
-                <FileSpreadsheet className="h-5 w-5 text-[#0057B8]" aria-hidden="true" />
+                <FileSpreadsheet className="h-5 w-5 text-[var(--a-accent)]" aria-hidden="true" />
                 <span>
                   {isEs
-                    ? 'C. Conector Inteligente de Hojas de Cálculo Desordenadas'
-                    : 'C. Intelligent Messy Spreadsheet Normalizer'}
+                    ? 'D. Conector Inteligente de Hojas de Cálculo Desordenadas'
+                    : 'D. Intelligent Messy Spreadsheet Normalizer'}
                 </span>
               </h2>
               <p className="mt-1 max-w-[65ch] text-sm text-[var(--a-muted)]">
@@ -609,8 +839,8 @@ export function MobileShelfImsView() {
               </p>
             </div>
 
-            <label className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-4 text-xs font-semibold text-[var(--a-ink)] hover:border-[#0057B8]">
-              <Upload className="h-4 w-4 text-[#0057B8]" aria-hidden="true" />
+            <label className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-4 text-xs font-semibold text-[var(--a-ink)] hover:border-[var(--a-accent)]">
+              <Upload className="h-4 w-4 text-[var(--a-accent)]" aria-hidden="true" />
               <span>{isEs ? 'Subir .CSV / .TXT' : 'Upload .CSV / .TXT'}</span>
               <input
                 type="file"
@@ -630,7 +860,7 @@ export function MobileShelfImsView() {
                 key={sample.id}
                 type="button"
                 onClick={() => runSpreadsheetParse(sample.rawCsv)}
-                className="cursor-pointer rounded-xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-3.5 text-left transition-colors hover:border-[#0057B8] hover:bg-[var(--a-well)]"
+                className="cursor-pointer rounded-xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-3.5 text-left transition-colors hover:border-[var(--a-accent)] hover:bg-[var(--a-well)]"
               >
                 <p className="text-sm font-semibold text-[var(--a-ink)]">
                   {isEs ? sample.labelEs : sample.labelEn}
@@ -658,7 +888,7 @@ export function MobileShelfImsView() {
                 type="button"
                 onClick={() => runSpreadsheetParse(sheetRaw)}
                 disabled={sheetParsing}
-                className="mt-2.5 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#0057B8] px-5 text-xs font-semibold text-white hover:bg-[#003F87]"
+                className="mt-2.5 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-xs font-semibold text-white hover:bg-[var(--a-accent-fill-hover)]"
               >
                 <span>{isEs ? 'Normalizar Columnas y Unidades' : 'Normalize Columns & Units'}</span>
               </button>
@@ -666,18 +896,18 @@ export function MobileShelfImsView() {
 
             <div>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-[#004A9F]">
-                  {isEs ? 'Salida Lista para la Tienda' : 'Storefront-Ready Output'}
+                <p className="text-sm font-semibold text-[var(--a-accent-text)]">
+                  {isEs ? 'Salida Lista para Supabase' : 'Supabase-Ready Output'}
                   {sheetMode ? ` · ${sheetMode}` : ''}
                 </p>
                 {sheetRows.length > 0 ? (
                   <button
                     type="button"
                     onClick={() => publishDetectedItems(sheetRows, 'spreadsheet-import')}
-                    className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[#FA299E] px-4 text-xs font-semibold text-white"
+                    className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-pink)] px-4 text-xs font-semibold text-white"
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>{isEs ? 'Importar a Red' : 'Import to Network'}</span>
+                    <span>{isEs ? 'Importar a Supabase' : 'Import to Supabase'}</span>
                   </button>
                 ) : null}
               </div>
@@ -692,7 +922,10 @@ export function MobileShelfImsView() {
                 <div className="mt-2 space-y-2.5">
                   <div className="flex flex-wrap gap-2 text-xs text-[var(--a-muted)]">
                     {Object.entries(sheetCols).map(([k, v]) => (
-                      <span key={k} className="rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 text-[#004A9F]">
+                      <span
+                        key={k}
+                        className="rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 text-[var(--a-accent-text)]"
+                      >
                         {k} ← {v}
                       </span>
                     ))}
@@ -701,7 +934,7 @@ export function MobileShelfImsView() {
                     {sheetRows.map((row, idx) => (
                       <div key={`${row.name}-${idx}`} className="py-2.5">
                         <p className="text-sm font-semibold text-[var(--a-ink)]">{row.name}</p>
-                        <p className="font-num mt-1 text-xs font-semibold text-[#004A9F]">
+                        <p className="font-num mt-1 text-xs font-semibold text-[var(--a-accent-text)]">
                           {row.boxes} {isEs ? 'cjs' : 'bx'} (×{row.pillsPerBox}) + {row.looseBlisters}{' '}
                           bl · {isEs ? 'U' : '1x'} ${row.priceUnit.toFixed(2)} | Bl $
                           {row.priceBlister.toFixed(2)} | {isEs ? 'C' : 'Box'} ${row.priceBox.toFixed(2)}

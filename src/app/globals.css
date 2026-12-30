@@ -2,43 +2,45 @@
 @import "accent-ui/styles.css";
 
 :root {
-  /* Accént 3.0 — Sunlit El Salvador Cobalt Blue, Bright Yellow & CHB #FA299E Pink */
-  --a-bg: #FAF6EE;
-  --a-surface: #F2ECDF;
-  --a-card: #F2ECDF;
-  --a-well: #FFFFFF;
-  --a-ink: #111827;
-  --a-muted: #4B5563;
-  --a-rule: rgba(17, 24, 39, 0.12);
+  /* Accént 3.0 — Pressed-Flower Botanical Apothecary & Salvadoran Añil Indigo */
+  --a-bg: #F7F3EB;
+  --a-surface: #EFE9DD;
+  --a-card: #EFE9DD;
+  --a-well: #FCFBF8;
+  --a-ink: #1E242B;
+  --a-muted: #525B66;
+  --a-rule: rgba(30, 36, 43, 0.12);
 
-  /* Salvadoran Cobalt Blue Primary (WCAG AA/AAA >= 6.9:1 with #FFFFFF) */
-  --a-accent: #0057B8;
-  --a-accent-fill: #0057B8;
-  --a-accent-fill-hover: #003F87;
+  /* Historic Salvadoran Añil Indigo — Single Primary Focus (WCAG AAA 8.4:1 with #FFFFFF) */
+  --a-accent: #1F4E78;
+  --a-accent-fill: #1F4E78;
+  --a-accent-fill-hover: #163A59;
   --a-accent-fg: #FFFFFF;
-  --a-accent-text: #004A9F;
-  --a-blue-soft: #E0EEFF;
+  --a-accent-text: #1B446A;
+  --a-blue-soft: #E6EEF5;
 
-  /* Bright El Salvador Sunshine Yellow (high-contrast #111827 ink) */
-  --a-yellow: #FACC15;
-  --a-yellow-soft: #FEF3C7;
-  --a-yellow-border: #F59E0B;
-  --a-yellow-ink: #78350F;
+  /* Pressed Marigold / Flor de Izote Ochre — Warm Floral Highlight (never harsh yellow) */
+  --a-yellow: #E6C77E;
+  --a-yellow-soft: #F4EBD4;
+  --a-yellow-border: #D2B36B;
+  --a-yellow-ink: #5C4312;
 
-  /* Signature CHB Vibrant Pink (#FA299E) */
-  --a-pink: #FA299E;
-  --a-pink-hover: #D41C82;
-  --a-pink-text: #B81468;
-  --a-pink-soft: #FCE7F3;
+  /* Dusty Bougainvillea / Hibiscus Rose — Quiet Floral Accent (WCAG AA 5.8:1 with #FFFFFF) */
+  --a-pink: #A63A62;
+  --a-pink-hover: #8A2E50;
+  --a-pink-text: #84294B;
+  --a-pink-soft: #F4E6EC;
 
-  /* Clinical Sky & Urgent Medical Tones */
-  --a-sky: #0284C7;
+  /* Calm Sage Live-DB Indicator & Clinical Sky */
+  --a-sage: #2F6F55;
+  --a-sage-soft: #E4F0EA;
+  --a-sky: #2D6B8E;
   --a-sky-fg: #FFFFFF;
-  --a-sky-surface: #E0F2FE;
-  --a-sky-ink: #0C4A6E;
+  --a-sky-surface: #E3EFF5;
+  --a-sky-ink: #173B4F;
 
-  --a-danger: #B91C1C;
-  --a-danger-surface: #FEE2E2;
+  --a-danger: #9B2C2C;
+  --a-danger-surface: #FBEAEA;
 
   --a-radius-cta: 9999px;
   --target-size: 44px;
@@ -116,7 +118,7 @@
   }
 
   :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-    outline: 2.5px solid var(--a-pink);
+    outline: 2.5px solid var(--a-accent);
     outline-offset: 2px;
   }
 }
@@ -133,18 +135,15 @@
   font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Human-friendly tabular numerals without robotic monospace */
 .font-num {
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
-/* Folk sunlit watercolor glazing */
 .wc-glaze {
   mix-blend-mode: multiply;
 }
 
-/* Native top-layer <dialog> rules (modern-web-guidance: dialog) */
 dialog.flf-dialog {
   padding: 0;
   border: 1px solid var(--a-rule);
@@ -155,7 +154,7 @@ dialog.flf-dialog {
   width: min(94vw, 780px);
   max-height: min(90dvh, 880px);
   margin: auto;
-  box-shadow: 0 24px 64px rgba(17, 24, 39, 0.24);
+  box-shadow: 0 24px 64px rgba(30, 36, 43, 0.22);
   overflow: hidden;
 }
 
@@ -169,17 +168,16 @@ dialog.flf-dialog:modal {
 }
 
 dialog.flf-dialog::backdrop {
-  background: rgba(17, 24, 39, 0.56);
+  background: rgba(30, 36, 43, 0.54);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* WhatsApp Visual PDF Print Stylesheet */
 @media print {
   body {
     background: #FFFFFF !important;
-    color: #111827 !important;
+    color: #1E242B !important;
   }
 
   .no-print {

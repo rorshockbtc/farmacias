@@ -338,22 +338,22 @@ export function SpecialOrderDialog() {
                   aria-label={isEs ? 'Toca para colocar tu pin en Occidente' : 'Tap to drop your pin in Western El Salvador'}
                   className="h-36 w-full cursor-crosshair"
                 >
-                  <rect width="320" height="180" fill="#EFF6FF" />
-                  <path d="M 0 138 Q 140 165, 320 148 L 320 180 L 0 180 Z" fill="#BFDBFE" />
-                  <text x="16" y="168" fontSize="11" fill="#004A9F" fontWeight="600">
+                  <rect width="320" height="180" fill="#F5F0E6" />
+                  <path d="M 0 138 Q 140 165, 320 148 L 320 180 L 0 180 Z" fill="#CEDEEB" />
+                  <text x="16" y="168" fontSize="11" fill="#1B446A" fontWeight="600">
                     {isEs ? 'Costa Occidental · Acajutla' : 'Pacific Coast · Acajutla'}
                   </text>
-                  <text x="225" y="28" fontSize="11" fill="#111827" fontWeight="600">
+                  <text x="225" y="28" fontSize="11" fill="#1E242B" fontWeight="600">
                     Santa Ana
                   </text>
-                  <text x="140" y="88" fontSize="11" fill="#0057B8" fontWeight="700">
+                  <text x="140" y="88" fontSize="11" fill="#1F4E78" fontWeight="700">
                     Salcoatitán
                   </text>
-                  <text x="40" y="64" fontSize="11" fill="#111827" fontWeight="600">
+                  <text x="40" y="64" fontSize="11" fill="#1E242B" fontWeight="600">
                     Ataco / Ahuachapán
                   </text>
-                  <circle cx={pinPt.x} cy={pinPt.y} r="10" fill="#FA299E" fillOpacity="0.25" />
-                  <circle cx={pinPt.x} cy={pinPt.y} r="5.5" fill="#FA299E" stroke="#FFFFFF" strokeWidth="2" />
+                  <circle cx={pinPt.x} cy={pinPt.y} r="10" fill="#A63A62" fillOpacity="0.24" />
+                  <circle cx={pinPt.x} cy={pinPt.y} r="5.5" fill="#A63A62" stroke="#FFFFFF" strokeWidth="2" />
                 </svg>
               </div>
             </div>

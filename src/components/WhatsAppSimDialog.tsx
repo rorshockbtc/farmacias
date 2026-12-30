@@ -82,9 +82,9 @@ export function WhatsAppSimDialog() {
     >
       <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#EFEAE2]">
         {/* Realistic WhatsApp-style header bar */}
-        <div className="flex items-center justify-between gap-3 bg-[#0057B8] px-4 py-3 text-white">
+        <div className="flex items-center justify-between gap-3 bg-[var(--a-accent-fill)] px-4 py-3 text-white">
           <div className="flex items-center gap-2.5">
-            <span className="font-mark inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FA299E] text-lg font-extrabold text-white">
+            <span className="font-mark inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--a-pink)] text-lg font-extrabold text-white">
               ❀
             </span>
             <div>
@@ -96,7 +96,7 @@ export function WhatsAppSimDialog() {
               </p>
             </div>
           </div>
-          <span className="rounded-full bg-[#FACC15] px-2.5 py-0.5 text-xs font-bold text-[#111827]">
+          <span className="rounded-full bg-[var(--a-yellow-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--a-yellow-ink)]">
             {isEs ? 'Simulador' : 'Sandbox'}
           </span>
         </div>
@@ -113,14 +113,14 @@ export function WhatsAppSimDialog() {
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm shadow-xs ${
                     isCust
-                      ? 'rounded-tr-sm bg-[#DBEAFE] text-[#111827]'
-                      : 'rounded-tl-sm bg-white text-[#111827]'
+                      ? 'rounded-tr-sm bg-[var(--a-blue-soft)] text-[var(--a-ink)]'
+                      : 'rounded-tl-sm bg-white text-[var(--a-ink)]'
                   }`}
                 >
                   {!isCust ? (
                     <p
                       className={`mb-1 text-xs font-bold ${
-                        msg.sender === 'bot' ? 'text-[#0057B8]' : 'text-[#B81468]'
+                        msg.sender === 'bot' ? 'text-[var(--a-accent-text)]' : 'text-[var(--a-pink-text)]'
                       }`}
                     >
                       {msg.sender === 'bot'
@@ -135,7 +135,7 @@ export function WhatsAppSimDialog() {
                   <p className="whitespace-pre-line leading-relaxed">{msg.text}</p>
                   <p className="font-num mt-1 flex items-center justify-end gap-1 text-xs text-[var(--a-muted)]">
                     <span>{msg.time}</span>
-                    {isCust ? <CheckCheck className="h-3.5 w-3.5 text-[#0057B8]" aria-hidden="true" /> : null}
+                    {isCust ? <CheckCheck className="h-3.5 w-3.5 text-[var(--a-accent)]" aria-hidden="true" /> : null}
                   </p>
                 </div>
               </div>
@@ -150,9 +150,9 @@ export function WhatsAppSimDialog() {
                   closeWhatsAppSim();
                   setPdfCatalogOpen(true);
                 }}
-                className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#0057B8]/30 bg-white px-4 py-3 text-left shadow-xs hover:bg-[#E0EEFF]"
+                className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--a-accent)]/30 bg-white px-4 py-3 text-left shadow-xs hover:bg-[var(--a-blue-soft)]"
               >
-                <FileText className="h-7 w-7 shrink-0 text-[#FA299E]" aria-hidden="true" />
+                <FileText className="h-7 w-7 shrink-0 text-[var(--a-pink)]" aria-hidden="true" />
                 <div>
                   <p className="text-sm font-bold text-[#111827]">
                     Catalogo_Farmacias_Las_Flores_Hoy.pdf
@@ -174,7 +174,7 @@ export function WhatsAppSimDialog() {
                 key={qr}
                 type="button"
                 onClick={() => sendSimulatedReply(qr)}
-                className="min-h-[44px] cursor-pointer rounded-full border border-[var(--a-rule)] bg-white px-3 text-xs font-semibold text-[var(--a-ink)] hover:border-[#0057B8] hover:text-[#004A9F]"
+                className="min-h-[44px] cursor-pointer rounded-full border border-[var(--a-rule)] bg-white px-3 text-xs font-semibold text-[var(--a-ink)] hover:border-[var(--a-accent)] hover:text-[var(--a-accent-text)]"
               >
                 {qr}
               </button>
@@ -197,7 +197,7 @@ export function WhatsAppSimDialog() {
             <button
               type="submit"
               aria-label={isEs ? 'Enviar' : 'Send'}
-              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0057B8] text-white hover:bg-[#003F87]"
+              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--a-accent-fill)] text-white hover:bg-[var(--a-accent-fill-hover)]"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </button>

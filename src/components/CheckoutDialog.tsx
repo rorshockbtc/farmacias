@@ -124,8 +124,10 @@ export function CheckoutDialog() {
       subtotalUsd: cartSubtotalUsd,
       totalUsd,
       paymentMethod,
+      routedPharmacyId: quote.originPharmacy.id,
       routedPharmacyName: getPharmacyShortName(quote.originPharmacy, lang),
       itemSummary: buildItemLines(lang).replace(/\n/g, ' · '),
+      status: 'pending',
     });
     setSubmittedOrderId(id);
     clearCart();
@@ -152,9 +154,9 @@ export function CheckoutDialog() {
     >
       {submittedOrderId ? (
         <div className="space-y-4 py-2">
-          <div className="rounded-2xl border border-[#0057B8]/30 bg-[var(--a-blue-soft)] p-5">
-            <p className="flex items-center gap-2 font-semibold text-[#004A9F]">
-              <CheckCircle2 className="h-5 w-5 text-[#FA299E]" aria-hidden="true" />
+          <div className="rounded-2xl border border-[var(--a-accent)]/30 bg-[var(--a-blue-soft)] p-5">
+            <p className="flex items-center gap-2 font-semibold text-[var(--a-accent-text)]">
+              <CheckCircle2 className="h-5 w-5 text-[var(--a-pink)]" aria-hidden="true" />
               <span>
                 {isEs
                   ? `¡Pedido ${submittedOrderId} confirmado en la ruta de hoy!`
@@ -171,7 +173,7 @@ export function CheckoutDialog() {
           <button
             type="button"
             onClick={launchWhatsAppDemo}
-            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FA299E] px-5 text-sm font-semibold text-white hover:bg-[#D41C82]"
+            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-pink)] px-5 text-sm font-semibold text-white hover:bg-[var(--a-pink-hover)]"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -252,8 +254,8 @@ export function CheckoutDialog() {
 
           {/* Destination & 5 km Radius Delivery Selector */}
           <div className="space-y-2.5 rounded-xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-4">
-            <label htmlFor="checkout-dest" className="flex items-center gap-1.5 text-sm font-semibold text-[#004A9F]">
-              <Bike className="h-4 w-4 text-[#FA299E]" aria-hidden="true" />
+            <label htmlFor="checkout-dest" className="flex items-center gap-1.5 text-sm font-semibold text-[var(--a-accent-text)]">
+              <Bike className="h-4 w-4 text-[var(--a-pink)]" aria-hidden="true" />
               <span>{isEs ? 'Destino de entrega (Radio local 5 km)' : 'Delivery Destination (5 km Local Radius)'}</span>
             </label>
             <select
@@ -274,7 +276,7 @@ export function CheckoutDialog() {
                 {getPharmacyShortName(quote.originPharmacy, lang)}
               </strong>{' '}
               ·{' '}
-              <span className="font-num font-bold text-[#004A9F]">
+              <span className="font-num font-bold text-[var(--a-accent-text)]">
                 {quote.distanceKm.toFixed(1)} km → ${quote.feeUsd.toFixed(2)}
               </span>
             </p>
@@ -310,8 +312,8 @@ export function CheckoutDialog() {
                   className={`inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors ${
                     paymentMethod === m.id
                       ? m.id === 'btc-lightning'
-                        ? 'border-[#D97706] bg-[#FACC15] text-[#111827]'
-                        : 'border-[#0057B8] bg-[#0057B8] text-white'
+                        ? 'border-[var(--a-yellow-border)] bg-[var(--a-yellow-soft)] text-[var(--a-yellow-ink)]'
+                        : 'border-[var(--a-accent)] bg-[var(--a-accent-fill)] text-white'
                       : 'border-[var(--a-rule)] bg-[var(--a-surface)] text-[var(--a-ink)]'
                   }`}
                 >
@@ -386,7 +388,7 @@ export function CheckoutDialog() {
               <button
                 type="button"
                 onClick={handleConfirmOptimistic}
-                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0057B8] px-5 text-sm font-semibold text-white hover:bg-[#003F87]"
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-white hover:bg-[var(--a-accent-fill-hover)]"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 <span>{isEs ? 'Confirmar Despacho Hoy' : 'Confirm Today’s Dispatch'}</span>
@@ -395,7 +397,7 @@ export function CheckoutDialog() {
               <button
                 type="button"
                 onClick={launchWhatsAppDemo}
-                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FA299E] px-5 text-sm font-semibold text-white hover:bg-[#D41C82]"
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--a-pink)]/40 bg-[var(--a-pink-soft)] px-5 text-sm font-semibold text-[var(--a-pink-text)] hover:bg-[var(--a-pink)] hover:text-white"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>{isEs ? 'Simular Pedido en WhatsApp' : 'Simulate Order in WhatsApp'}</span>

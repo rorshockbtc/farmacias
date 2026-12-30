@@ -35,7 +35,7 @@ export function WhatsAppPdfDialog() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[#0057B8] px-4 text-xs font-semibold text-white hover:bg-[#003F87]"
+              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-accent-fill)] px-4 text-xs font-semibold text-white hover:bg-[var(--a-accent-fill-hover)]"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               <span>{isEs ? 'Imprimir / Guardar PDF' : 'Print / Save PDF'}</span>
@@ -56,7 +56,7 @@ export function WhatsAppPdfDialog() {
                   includePdfCard: true,
                 });
               }}
-              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[#FA299E] px-4 text-xs font-semibold text-white hover:bg-[#D41C82]"
+              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-pink)] px-4 text-xs font-semibold text-white hover:bg-[var(--a-pink-hover)]"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>{isEs ? 'Simular Envío en WhatsApp' : 'Preview in WhatsApp Demo'}</span>
@@ -66,19 +66,19 @@ export function WhatsAppPdfDialog() {
 
         {/* Printable Visual Picture Sheet */}
         <div className="print-only-catalog rounded-2xl border border-[var(--a-rule)] bg-white p-5 text-[#111827]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#0057B8] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#1F4E78] pb-3">
             <div>
-              <p className="font-display text-2xl font-bold text-[#004A9F]">
-                <span className="text-[#FA299E]">❀</span>{' '}
+              <p className="font-display text-2xl font-bold text-[#1B446A]">
+                <span className="text-[#A63A62]">❀</span>{' '}
                 {isEs ? 'Farmacias Las Flores — Catálogo Hoy' : 'Farmacias Las Flores — Today’s Catalog'}
               </p>
-              <p className="text-xs text-[#4B5563]">
+              <p className="text-xs text-[#525B66]">
                 {isEs
                   ? 'Salcoatitán · Sonsonate Norte · Ataco · Acajutla · Ahuachapán · Santa Ana · Envío $1 (≤5 km) / $2 (>5 km)'
                   : 'Salcoatitán · Sonsonate Norte · Ataco · Acajutla · Ahuachapán · Santa Ana · Delivery $1 (≤5 km) / $2 (>5 km)'}
               </p>
             </div>
-            <div className="font-num rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-bold text-[#78350F] ring-1 ring-[#F59E0B]">
+            <div className="font-num rounded-full bg-[#F4EBD4] px-3 py-1 text-xs font-bold text-[#5C4312] ring-1 ring-[#D2B36B]">
               {isEs ? 'WhatsApp Bot · Vista PoC' : 'WhatsApp Bot · PoC Preview'}
             </div>
           </div>
@@ -99,10 +99,10 @@ export function WhatsAppPdfDialog() {
                     {isEs ? prod.nameEs : prod.nameEn}
                   </p>
                   <p className="text-xs text-[#4B5563]">{prod.dosage}</p>
-                  <div className="font-num mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs font-bold text-[#004A9F]">
+                  <div className="font-num mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs font-bold text-[#1B446A]">
                     <span>{isEs ? 'U:' : '1x:'} ${prod.priceUnit.toFixed(2)}</span>
                     <span>{isEs ? 'Bl:' : 'Blister:'} ${prod.priceBlister.toFixed(2)}</span>
-                    <span className="text-[#B81468]">
+                    <span className="text-[#84294B]">
                       {isEs ? 'Caja:' : 'Box:'} ${prod.priceBox.toFixed(2)}
                     </span>
                   </div>

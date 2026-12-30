@@ -1,30 +1,29 @@
-# STYLES.md — Accént 3.0 Brand Adapter Contract (`farmacias-las-flores` · El Salvador Sunlit Cobalt, Marigold Yellow & `#FA299E` Floral Pink)
+# STYLES.md — Accént 3.0 Brand Adapter Contract (`farmacias-las-flores` · Pressed-Flower Botanical Apothecary & Salvadoran Añil)
 
 > **Style Control Plane (`STYLES.md` vs. `AGENTS.md`)**: Operational agent rules live in `AGENTS.md`. All visual, typographic, chromatic, structural, and motion rules for **Farmacias Las Flores (`❀`)** live here, in [`ART_DIRECTION.md`](./ART_DIRECTION.md), and in [`src/app/globals.css`](./src/app/globals.css).
 > Canonical Spec: https://design.pipes.pink · Studio: https://colonhyphenbracket.pink
 
 ---
 
-## 1. Visual & Chromatic Invariants (`Sunlit El Salvador Folk Modernism`)
+## 1. Visual & Chromatic Invariants (`Botanical Herbarium & Añil Indigo`)
 
-1. **Warm Sunlit Cream Paper Canvas (Never Cold Sterile White)**:
-   - **Layer 0 · Page Canvas (`--a-bg`)**: `#FAF6EE` (Sunlit Cream).
-   - **Layer 1 · Architectural Strip (`--a-surface`)**: `#F2ECDF` (Warm Sand).
-   - **Layer 2 · Inner Reading & Action Well (`--a-well`)**: `#FFFFFF` (Crisp Card Sheet).
-   - **Primary Ink (`--a-ink`)**: `#111827` · **Muted (`--a-muted`)**: `#4B5563` · **Hairline (`--a-rule`)**: `rgba(17, 24, 39, 0.12)`.
+1. **Warm Linen Paper Canvas (85% Quiet Negative Space)**:
+   - **Layer 0 · Page Canvas (`--a-bg`)**: `#F7F3EB` (Warm Linen Paper).
+   - **Layer 1 · Architectural Strip (`--a-surface`)**: `#EFE9DD` (Pressed Parchment).
+   - **Layer 2 · Inner Reading & Action Well (`--a-well`)**: `#FCFBF8` (Soft Apothecary Sheet).
+   - **Primary Ink (`--a-ink`)**: `#1E242B` · **Muted (`--a-muted`)**: `#525B66` · **Hairline (`--a-rule`)**: `rgba(30, 36, 43, 0.12)`.
 
-2. **Vibrant Salvadoran Blue + Bright Yellow + CHB Pink (`#FA299E`)**:
-   - **Salvadoran Cobalt Blue (`--a-accent` / `--a-accent-fill`)**: `#0057B8` (`#FFFFFF` foreground, `6.9:1` WCAG AA/AAA; hover `#003F87`; inline text `#004A9F`; soft wash `#E0EEFF`).
-   - **Bright Tropical Sunshine Yellow (`--a-yellow`)**: `#FACC15` (always paired with `#111827` dark ink, `14:1` contrast; soft tint `#FEF3C7`; warm amber border `#F59E0B`; warm text `#78350F`).
-   - **Signature CHB Vibrant Pink (`--a-pink`)**: `#FA299E` (used on the `❀` mark, Special Order CTAs, active accents, and `<Smile color="#FA299E" />`; accessible inline pink text `#B81468`; soft wash `#FCE7F3`).
-   - **Clinical Sky (`--a-sky` / `--a-sky-surface` / `--a-sky-ink`)**: `#0284C7` / `#E0F2FE` / `#0C4A6E`.
+2. **Single Primary Action Fill (`color.one-focus`) + Muted Floral Petal Washes**:
+   - **Historic Salvadoran Añil Indigo (`--a-accent` / `--a-accent-fill`)**: `#1F4E78` (`#FFFFFF` foreground, `8.4:1` WCAG AAA; hover `#163A59`; inline text `#1B446A`; soft wash `#E6EEF5`).
+   - **Dusty Bougainvillea / Hibiscus Rose (`--a-pink`)**: `#A63A62` (`5.8:1` WCAG AA with white; hover `#8A2E50`; inline text `#84294B`; soft petal wash `#F4E6EC`).
+   - **Pressed Marigold / Flor de Izote Ochre (`--a-yellow`)**: `#E6C77E` (soft wash `#F4EBD4`, border `#D2B36B`, dark ink `#5C4312`).
+   - **Studio Signature**: Pure `#FA299E` is reserved exclusively for the Colon Hyphen Bracket `<Smile color="#FA299E" />` mark in `SiteFooter.tsx`.
 
 3. **Human Editorial Typography (Zero Monospace / Zero All-Caps AI Eyebrows)**:
-   - **Display (`--font-display`)**: `Fraunces` (`600`, `700`).
+   - **Display (`--font-display`)**: `Fraunces` (`500`, `600`, `700`).
    - **Italic Editorial Voice (`--font-serif`)**: `Newsreader` (`400`, `500`, italic accents).
-   - **Clinical UI, Copy & Tabular Numerals (`--font-sans`)**: `Plus Jakarta Sans` (`16px` base, `font-variant-numeric: tabular-nums` for prices, distances, and metrics).
+   - **Clinical UI & Tabular Numerals (`--font-sans`)**: `Plus Jakarta Sans` (`16px` base, `font-variant-numeric: tabular-nums`).
    - **Identity Mark (`--font-mark`)**: `Bricolage Grotesque` (`700`, `800`).
-   - **Strict Ban on `JetBrains Mono` and All-Caps Monospace Eyebrows**: Eyebrows use warm, natural sentence-case pills in `Plus Jakarta Sans`.
 
 ---
 

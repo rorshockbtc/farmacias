@@ -23,7 +23,7 @@ export function FarmaciasShell() {
     <div className="flex min-h-screen w-full max-w-[100vw] flex-col overflow-x-clip bg-[var(--a-bg)] text-[var(--a-ink)]">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#0057B8] focus:px-5 focus:py-3 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--a-accent-fill)] focus:px-5 focus:py-3 focus:text-white"
       >
         {isEs ? 'Saltar al contenido' : 'Skip to content'}
       </a>
@@ -55,7 +55,7 @@ export function FarmaciasShell() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print fixed bottom-4 left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 rounded-full border border-[#FACC15] bg-[#0F172A] px-5 py-3 text-center text-xs font-semibold text-white shadow-lg"
+          className="no-print fixed bottom-4 left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 rounded-full border border-[var(--a-yellow-border)] bg-[#1A2029] px-5 py-3 text-center text-xs font-semibold text-white shadow-lg"
         >
           {toastMessage}
         </div>

@@ -163,11 +163,30 @@ const WESTERN_HEAT_HOTSPOTS: HeatHotspot[] = [
 ];
 
 export function PublicHealthHubView() {
-  const { lang, inventory, recentSymptomQueries, specialOrders, openWhatsAppSim } = useAppState();
+  const { lang, inventory, liveSignals, recentSymptomQueries, specialOrders, openWhatsAppSim } =
+    useAppState();
   const isEs = lang === 'es';
 
   const [filter, setFilter] = useState<AilmentFilter>('all');
   const [selectedSpotId, setSelectedSpotId] = useState<string>(WESTERN_HEAT_HOTSPOTS[1].id);
+
+  // Combine baseline telemetry with live Supabase symptom_signals rows
+  const enrichedSpots = useMemo(() => {
+    return WESTERN_HEAT_HOTSPOTS.map((spot) => {
+      const matching = liveSignals.filter((sig) =>
+        sig.town.toLowerCase().includes(spot.town.toLowerCase().split(' ')[0])
+      );
+      return {
+        ...spot,
+        commonCases:
+          spot.commonCases + matching.filter((m) => m.signalType === 'common').length,
+        lessCommonCases:
+          spot.lessCommonCases + matching.filter((m) => m.signalType === 'less-common').length,
+        unmetSpecialCases:
+          spot.unmetSpecialCases + matching.filter((m) => m.signalType === 'unmet-carry').length,
+      };
+    });
+  }, [liveSignals]);
 
   const getIntensity = (spot: HeatHotspot) => {
     if (filter === 'common') return spot.commonCases;
@@ -177,12 +196,12 @@ export function PublicHealthHubView() {
   };
 
   const maxIntensity = useMemo(
-    () => Math.max(1, ...WESTERN_HEAT_HOTSPOTS.map((s) => getIntensity(s))),
-    [filter]
+    () => Math.max(1, ...enrichedSpots.map((s) => getIntensity(s))),
+    [enrichedSpots, filter]
   );
 
   const selectedSpot =
-    WESTERN_HEAT_HOTSPOTS.find((s) => s.id === selectedSpotId) || WESTERN_HEAT_HOTSPOTS[0];
+    enrichedSpots.find((s) => s.id === selectedSpotId) || enrichedSpots[0];
 
   const matrixBranches = PHARMACY_NETWORK.slice(0, 5);
 
@@ -212,8 +231,8 @@ export function PublicHealthHubView() {
           </h1>
           <p className="mt-2 max-w-[68ch] text-base text-[var(--a-muted)]">
             {isEs
-              ? 'Diseñado para médicos de familia, clínicas locales y autoridades sanitarias: filtra qué padecimientos están ocurriendo por municipio (comunes, menos comunes o desabastecimiento) y confirma qué farmacia tiene en stock lo que vas a recetar.'
-              : 'Built for local doctors, regional clinics, schools, and public-health officials: filter live ailment clusters across Western El Salvador (common, less common, or unmet specialty gaps) and see exact pharmacy stock before prescribing.'}
+              ? 'Diseñado para médicos de familia, clínicas locales y autoridades sanitarias: filtra padecimientos por municipio alimentado con señales en vivo desde Supabase y confirma existencias antes de recetar.'
+              : 'Built for local doctors, regional clinics, schools, and public-health officials: filter live ailment clusters fed directly from Supabase signals and verify pharmacy stock before prescribing.'}
           </p>
         </div>
 
@@ -221,7 +240,7 @@ export function PublicHealthHubView() {
         <div className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display flex items-center gap-2 text-xl font-semibold text-[var(--a-ink)] sm:text-2xl">
-              <Flame className="h-5 w-5 text-[#FA299E]" aria-hidden="true" />
+              <Flame className="h-5 w-5 text-[var(--a-pink)]" aria-hidden="true" />
               <span>
                 {isEs
                   ? 'Mapa de Calor Epidemiológico (Occidente SV)'
@@ -229,7 +248,6 @@ export function PublicHealthHubView() {
               </span>
             </h2>
 
-            {/* Category Filter Pills */}
             <div className="flex flex-wrap gap-2">
               {filterButtons.map((btn) => {
                 const active = filter === btn.id;
@@ -241,11 +259,11 @@ export function PublicHealthHubView() {
                     className={`h-11 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors ${
                       active
                         ? btn.id === 'unmet-carry'
-                          ? 'bg-[#FA299E] text-white'
+                          ? 'bg-[var(--a-pink)] text-white'
                           : btn.id === 'common'
-                            ? 'bg-[#FACC15] text-[#111827]'
-                            : 'bg-[#0057B8] text-white'
-                        : 'border border-[var(--a-rule)] bg-[var(--a-well)] text-[var(--a-ink)] hover:border-[#0057B8]'
+                            ? 'bg-[var(--a-yellow-soft)] text-[var(--a-yellow-ink)] ring-2 ring-[var(--a-yellow-border)]'
+                            : 'bg-[var(--a-accent-fill)] text-white'
+                        : 'border border-[var(--a-rule)] bg-[var(--a-well)] text-[var(--a-ink)] hover:border-[var(--a-accent)]'
                     }`}
                   >
                     {isEs ? btn.labelEs : btn.labelEn}
@@ -256,8 +274,7 @@ export function PublicHealthHubView() {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* SVG Heat Map Canvas */}
-            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#FAF6EE] lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#F7F3EB] lg:col-span-7">
               <svg
                 viewBox="0 0 640 420"
                 role="img"
@@ -269,42 +286,40 @@ export function PublicHealthHubView() {
                 className="h-auto w-full select-none"
               >
                 <defs>
-                  <radialGradient id="heatPink">
-                    <stop offset="0%" stopColor="#FA299E" stopOpacity="0.62" />
-                    <stop offset="55%" stopColor="#FACC15" stopOpacity="0.32" />
-                    <stop offset="100%" stopColor="#FACC15" stopOpacity="0" />
+                  <radialGradient id="heatRose">
+                    <stop offset="0%" stopColor="#A63A62" stopOpacity="0.56" />
+                    <stop offset="55%" stopColor="#D2B36B" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#D2B36B" stopOpacity="0" />
                   </radialGradient>
-                  <radialGradient id="heatBlue">
-                    <stop offset="0%" stopColor="#0057B8" stopOpacity="0.52" />
-                    <stop offset="60%" stopColor="#38BDF8" stopOpacity="0.24" />
-                    <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+                  <radialGradient id="heatIndigo">
+                    <stop offset="0%" stopColor="#1F4E78" stopOpacity="0.48" />
+                    <stop offset="60%" stopColor="#6D9DC5" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#6D9DC5" stopOpacity="0" />
                   </radialGradient>
                 </defs>
 
-                <rect width="640" height="420" fill="#F7F3EA" />
+                <rect width="640" height="420" fill="#F5F0E6" />
                 <path
                   d="M 0 330 Q 170 375, 340 390 L 640 410 L 640 420 L 0 420 Z"
-                  fill="#DBEAFE"
+                  fill="#CEDEEB"
                 />
 
-                {/* Corridor spine */}
                 <path
                   d="M 135 375 L 295 275 L 325 182 L 245 162 L 104 148 L 108 104 L 366 47 L 558 41"
                   fill="none"
-                  stroke="#0057B8"
+                  stroke="#1F4E78"
                   strokeOpacity="0.22"
-                  strokeWidth="3"
+                  strokeWidth="2.5"
                   strokeDasharray="5 5"
                 />
 
-                {/* Heat Blooms per Municipality */}
-                {WESTERN_HEAT_HOTSPOTS.map((spot) => {
+                {enrichedSpots.map((spot) => {
                   const pt = projectWesternSv(spot.coords, 640, 420);
                   const val = getIntensity(spot);
                   const ratio = val / maxIntensity;
-                  const bloomRadius = Math.round(28 + ratio * 52);
+                  const bloomRadius = Math.round(28 + ratio * 50);
                   const isSelected = spot.id === selectedSpot.id;
-                  const usePinkHeat =
+                  const useRoseHeat =
                     filter === 'unmet-carry' || filter === 'all' || ratio >= 0.72;
 
                   return (
@@ -317,21 +332,21 @@ export function PublicHealthHubView() {
                         cx={pt.x}
                         cy={pt.y}
                         r={bloomRadius}
-                        fill={usePinkHeat ? 'url(#heatPink)' : 'url(#heatBlue)'}
+                        fill={useRoseHeat ? 'url(#heatRose)' : 'url(#heatIndigo)'}
                       />
                       <circle
                         cx={pt.x}
                         cy={pt.y}
                         r={isSelected ? 10 : 7}
-                        fill={isSelected ? '#FA299E' : '#0057B8'}
-                        stroke="#FFFFFF"
+                        fill={isSelected ? '#A63A62' : '#1F4E78'}
+                        stroke="#FCFBF8"
                         strokeWidth="2.5"
                       />
                       <text
                         x={pt.x}
                         y={pt.y - 13}
                         textAnchor="middle"
-                        fill="#111827"
+                        fill="#1E242B"
                         fontSize="12"
                         fontWeight="700"
                       >
@@ -350,30 +365,29 @@ export function PublicHealthHubView() {
                 </span>
                 <span className="inline-flex items-center gap-3">
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-3 w-3 rounded-full bg-[#FACC15]" />
+                    <span className="h-3 w-3 rounded-full bg-[#D2B36B]" />
                     {isEs ? 'Moderado' : 'Moderate'}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-3 w-3 rounded-full bg-[#FA299E]" />
+                    <span className="h-3 w-3 rounded-full bg-[#A63A62]" />
                     {isEs ? 'Alta concentración' : 'High cluster'}
                   </span>
                 </span>
               </div>
             </div>
 
-            {/* Selected Town Clinical Breakdown Card */}
             <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--a-rule)] bg-[var(--a-well)] p-5 lg:col-span-5">
               <div>
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--a-rule)] pb-3">
                   <div>
-                    <p className="text-xs font-semibold text-[#004A9F]">
+                    <p className="text-xs font-semibold text-[var(--a-accent-text)]">
                       {isEs ? 'Detalle Clínico Municipal' : 'Selected Municipality Breakdown'}
                     </p>
                     <h3 className="font-display text-2xl font-semibold text-[var(--a-ink)]">
                       {selectedSpot.town}
                     </h3>
                   </div>
-                  <span className="font-num rounded-full bg-[#FA299E] px-3 py-1 text-sm font-bold text-white">
+                  <span className="font-num rounded-full bg-[var(--a-pink)] px-3 py-1 text-sm font-bold text-white">
                     {getIntensity(selectedSpot)} {isEs ? 'señales' : 'signals'}
                   </span>
                 </div>
@@ -390,7 +404,7 @@ export function PublicHealthHubView() {
                   </div>
 
                   <div className="rounded-xl bg-[var(--a-blue-soft)]/80 p-3.5">
-                    <div className="flex justify-between text-xs font-bold text-[#004A9F]">
+                    <div className="flex justify-between text-xs font-bold text-[var(--a-accent-text)]">
                       <span>{isEs ? 'Menos Comunes y Especialidad' : 'Less Common & Chronic'}</span>
                       <span className="font-num">{selectedSpot.lessCommonCases}</span>
                     </div>
@@ -425,7 +439,7 @@ export function PublicHealthHubView() {
                     diegoNoteEn: `Hi Doctor — Diego here. Send over the medication name and we’ll hold it at the closest counter or dispatch $1/$2 delivery directly to your patient.`,
                   })
                 }
-                className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0057B8] px-4 text-sm font-semibold text-white hover:bg-[#003F87]"
+                className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-4 text-sm font-semibold text-white hover:bg-[var(--a-accent-fill-hover)]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -441,11 +455,11 @@ export function PublicHealthHubView() {
         {/* Live Anonymized Community Symptom & Special Order Feed */}
         <div className="mt-8 rounded-2xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--a-ink)]">
-            <Building2 className="h-4 w-4 text-[#0057B8]" aria-hidden="true" />
+            <Building2 className="h-4 w-4 text-[var(--a-accent)]" aria-hidden="true" />
             <span>
               {isEs
-                ? `Últimas señales anónimas en vivo (${recentSymptomQueries.length} consultas · ${specialOrders.length} encargos especiales)`
-                : `Latest live anonymized signals (${recentSymptomQueries.length} queries · ${specialOrders.length} special orders)`}
+                ? `Señales anónimas en vivo desde Supabase (${recentSymptomQueries.length} consultas · ${specialOrders.length} encargos)`
+                : `Live anonymized signals from Supabase (${recentSymptomQueries.length} queries · ${specialOrders.length} special orders)`}
             </span>
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -463,7 +477,7 @@ export function PublicHealthHubView() {
         {/* Cross-Pharmacy Multi-Store Stock Matrix for Doctors */}
         <div className="mt-10">
           <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-[#FA299E]" aria-hidden="true" />
+            <Activity className="h-5 w-5 text-[var(--a-pink)]" aria-hidden="true" />
             <h2 className="font-display text-2xl font-semibold text-[var(--a-ink)]">
               {isEs
                 ? 'Matriz de Existencias para Médicos y Clínicas (Cero Llamadas)'
@@ -476,7 +490,6 @@ export function PublicHealthHubView() {
               : 'No single store needs to finance every SKU: physicians see immediately which counter holds boxes or blisters today.'}
           </p>
 
-          {/* Desktop Semantic Table */}
           <div
             tabIndex={0}
             role="region"
@@ -513,7 +526,7 @@ export function PublicHealthHubView() {
                       return (
                         <td key={br.id} className="font-num px-3 py-3 text-xs">
                           {entry ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 font-semibold text-[#004A9F]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 font-semibold text-[var(--a-accent-text)]">
                               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                               {entry.boxesInStock}
                               {isEs ? 'c' : 'bx'} · {entry.looseBlisters}b
@@ -524,7 +537,7 @@ export function PublicHealthHubView() {
                         </td>
                       );
                     })}
-                    <td className="font-num px-4 py-3 text-xs font-bold text-[#B81468]">
+                    <td className="font-num px-4 py-3 text-xs font-bold text-[var(--a-pink-text)]">
                       ${prod.priceBlister.toFixed(2)} / ${prod.priceBox.toFixed(2)}
                     </td>
                   </tr>
@@ -533,7 +546,6 @@ export function PublicHealthHubView() {
             </table>
           </div>
 
-          {/* Mobile Stacked Reflow (< md) */}
           <div className="mt-4 divide-y divide-[var(--a-rule)] border-y border-[var(--a-rule)] md:hidden">
             {inventory.map((prod) => (
               <div key={prod.id} className="py-4">
@@ -541,7 +553,7 @@ export function PublicHealthHubView() {
                   <p className="font-semibold text-[var(--a-ink)]">
                     {isEs ? prod.nameEs : prod.nameEn}
                   </p>
-                  <span className="font-num shrink-0 text-xs font-bold text-[#B81468]">
+                  <span className="font-num shrink-0 text-xs font-bold text-[var(--a-pink-text)]">
                     ${prod.priceBlister.toFixed(2)} / ${prod.priceBox.toFixed(2)}
                   </span>
                 </div>
@@ -551,7 +563,7 @@ export function PublicHealthHubView() {
                     return (
                       <span
                         key={st.pharmacyId}
-                        className="font-num rounded-full bg-[var(--a-blue-soft)] px-2.5 py-1 text-xs font-semibold text-[#004A9F]"
+                        className="font-num rounded-full bg-[var(--a-blue-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--a-accent-text)]"
                       >
                         {br?.town || st.pharmacyId}: {st.boxesInStock}
                         {isEs ? 'c' : 'bx'} + {st.looseBlisters}b

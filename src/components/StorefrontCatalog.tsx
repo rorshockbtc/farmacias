@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Bike,
   Check,
+  FileText,
   MapPin,
   PackageSearch,
   Pill,
@@ -45,6 +46,7 @@ export function StorefrontCatalog() {
     setSelectedDestId,
     customGpsPin,
     openSpecialOrder,
+    setPdfCatalogOpen,
   } = useAppState();
   const copy = UI_COPY[lang];
   const isEs = lang === 'es';
@@ -82,10 +84,10 @@ export function StorefrontCatalog() {
     <section className="py-8 sm:py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Live Western El Salvador Delivery Strip */}
-        <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-[#0057B8]/20 bg-[var(--a-blue-soft)]/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-[var(--a-rule)] bg-[var(--a-blue-soft)]/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-sm font-semibold text-[#004A9F]">
-              <Bike className="h-4 w-4 shrink-0 text-[#FA299E]" aria-hidden="true" />
+            <p className="flex items-center gap-2 text-sm font-semibold text-[var(--a-accent-text)]">
+              <Bike className="h-4 w-4 shrink-0 text-[var(--a-pink)]" aria-hidden="true" />
               <span>
                 {isEs
                   ? 'Calculador de envío occidental (Radio local 5 km)'
@@ -117,8 +119,8 @@ export function StorefrontCatalog() {
             <div
               className={`font-num inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-xs font-bold ${
                 liveQuote.withinStandardRadius
-                  ? 'bg-[#0057B8] text-white'
-                  : 'bg-[#FACC15] text-[#111827]'
+                  ? 'bg-[var(--a-accent-fill)] text-white'
+                  : 'bg-[var(--a-yellow-soft)] text-[var(--a-yellow-ink)] ring-1 ring-[var(--a-yellow-border)]'
               }`}
             >
               <MapPin className="h-4 w-4" aria-hidden="true" />
@@ -129,7 +131,7 @@ export function StorefrontCatalog() {
           </div>
         </div>
 
-        {/* Heading + Search */}
+        {/* Heading + Search + Mobile PDF Button */}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="inline-flex rounded-full bg-[var(--a-pink-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-pink-text)]">
@@ -145,19 +147,30 @@ export function StorefrontCatalog() {
             </p>
           </div>
 
-          <div className="relative w-full md:w-80">
-            <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--a-muted)]"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={copy.searchPlaceholder}
-              aria-label={copy.searchPlaceholder}
-              className="h-11 w-full rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] pl-11 pr-4 text-sm text-[var(--a-ink)] placeholder:text-[var(--a-muted)]"
-            />
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">
+            <div className="relative flex-1 md:w-80">
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--a-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={copy.searchPlaceholder}
+                aria-label={copy.searchPlaceholder}
+                className="h-11 w-full rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] pl-11 pr-4 text-sm text-[var(--a-ink)] placeholder:text-[var(--a-muted)]"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPdfCatalogOpen(true)}
+              className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-4 text-xs font-semibold text-[var(--a-ink)] hover:border-[var(--a-accent)] sm:hidden"
+            >
+              <FileText className="h-4 w-4 text-[var(--a-pink)]" aria-hidden="true" />
+              <span>{copy.pdfCatalogBtn}</span>
+            </button>
           </div>
         </div>
 
@@ -172,8 +185,8 @@ export function StorefrontCatalog() {
                 onClick={() => setCategory(cat)}
                 className={`h-11 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#0057B8] text-white'
-                    : 'border border-[var(--a-rule)] bg-[var(--a-well)] text-[var(--a-ink)] hover:border-[#0057B8]'
+                    ? 'bg-[var(--a-accent-fill)] text-white'
+                    : 'border border-[var(--a-rule)] bg-[var(--a-well)] text-[var(--a-ink)] hover:border-[var(--a-accent)]'
                 }`}
               >
                 {copy.categories[cat]}
@@ -182,8 +195,8 @@ export function StorefrontCatalog() {
           })}
         </div>
 
-        {/* Special Order / Out-of-Stock Callout Banner (Solves $40-$50 small-pharmacy carry problem) */}
-        <div className="mt-6 flex flex-col gap-3 rounded-2xl border-2 border-[#FA299E]/30 bg-[var(--a-pink-soft)]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        {/* Calm Floral Special Order Banner */}
+        <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[var(--a-pink)]/25 bg-[var(--a-pink-soft)]/65 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="min-w-0">
             <p className="font-display text-base font-semibold text-[var(--a-ink)]">
               {isEs
@@ -199,16 +212,15 @@ export function StorefrontCatalog() {
           <button
             type="button"
             onClick={() => openSpecialOrder(search.trim())}
-            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FA299E] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#D41C82]"
+            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-pink)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-pink-hover)]"
           >
             <PackageSearch className="h-4 w-4" aria-hidden="true" />
             <span>{isEs ? 'Hacer Encargo Especial' : 'Request Special Order'}</span>
           </button>
         </div>
 
-        {/* Zero search results -> instant Special Order bridge */}
         {filteredProducts.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-[#FA299E] bg-[var(--a-well)] p-6 text-center">
+          <div className="mt-6 rounded-2xl border border-dashed border-[var(--a-pink)] bg-[var(--a-well)] p-6 text-center">
             <p className="font-display text-lg font-semibold text-[var(--a-ink)]">
               {isEs
                 ? `“${search}” no está en los estantes locales hoy`
@@ -222,7 +234,7 @@ export function StorefrontCatalog() {
             <button
               type="button"
               onClick={() => openSpecialOrder(search.trim())}
-              className="mt-4 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#FA299E] px-6 text-sm font-semibold text-white hover:bg-[#D41C82]"
+              className="mt-4 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--a-pink)] px-6 text-sm font-semibold text-white hover:bg-[var(--a-pink-hover)]"
             >
               <PackageSearch className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -315,7 +327,7 @@ function ProductLedgerRow({
               </span>
             ) : null}
             {product.sourceMethod !== 'seed' ? (
-              <span className="rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 text-xs font-semibold text-[#004A9F]">
+              <span className="rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--a-accent-text)]">
                 {product.sourceMethod === 'shelf-photo-ai'
                   ? isEs
                     ? 'Nuevo · Foto-IMS'
@@ -332,12 +344,12 @@ function ProductLedgerRow({
           </p>
 
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--a-muted)]">
-            <span className="font-num inline-flex items-center gap-1 font-semibold text-[#004A9F]">
+            <span className="font-num inline-flex items-center gap-1 font-semibold text-[var(--a-accent-text)]">
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
               {totalBoxes} {isEs ? 'cajas en red' : 'boxes across network'}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Pill className="h-3.5 w-3.5 text-[#FA299E]" aria-hidden="true" />
+              <Pill className="h-3.5 w-3.5 text-[var(--a-pink)]" aria-hidden="true" />
               {product.stockByPharmacy
                 .map((s) => {
                   const found = PHARMACY_NETWORK.find((ph) => ph.id === s.pharmacyId);
@@ -349,7 +361,6 @@ function ProductLedgerRow({
         </div>
       </div>
 
-      {/* Fractional Unit Selector (Pastilla / Blister / Caja) + Add CTA */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center lg:shrink-0">
         <div
           role="group"
@@ -365,12 +376,12 @@ function ProductLedgerRow({
                 onClick={() => onSelectUnit(btn.id)}
                 className={`flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-lg px-2.5 py-1 text-center transition-colors ${
                   active
-                    ? 'bg-[var(--a-well)] text-[var(--a-ink)] shadow-xs ring-2 ring-[#0057B8]'
+                    ? 'bg-[var(--a-well)] text-[var(--a-ink)] shadow-xs ring-2 ring-[var(--a-accent)]'
                     : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
                 }`}
               >
                 <span className="text-xs font-medium leading-tight">{btn.label}</span>
-                <span className="font-num text-xs font-bold text-[#004A9F]">
+                <span className="font-num text-xs font-bold text-[var(--a-accent-text)]">
                   ${btn.price.toFixed(2)}
                 </span>
               </button>
@@ -381,7 +392,7 @@ function ProductLedgerRow({
         <button
           type="button"
           onClick={() => onAdd(selectedUnit)}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0057B8] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#003F87]"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--a-accent-fill)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span className="font-num">
