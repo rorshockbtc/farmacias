@@ -408,7 +408,7 @@ export function DiagnosticsTriagePanel() {
                                 >
                                   <Plus className="h-4 w-4" aria-hidden="true" />
                                   <span className="font-num">
-                                    {isEs ? 'Blíster' : 'Blister'} · $
+                                    {isEs ? 'Agregar' : 'Add'} · $
                                     {prod.priceBlister.toFixed(2)}
                                   </span>
                                 </button>
