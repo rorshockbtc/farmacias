@@ -330,7 +330,7 @@ export function SpecialOrderDialog() {
               </div>
 
               {/* Tap-to-drop Western El Salvador Mini Pin Map */}
-              <div className="overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[#FBFBF8]">
+              <div className="overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[#FCFAF6]">
                 <svg
                   viewBox="0 0 320 180"
                   onClick={handleMiniMapClick}
@@ -338,22 +338,22 @@ export function SpecialOrderDialog() {
                   aria-label={isEs ? 'Toca para colocar tu pin en Occidente' : 'Tap to drop your pin in Western El Salvador'}
                   className="h-36 w-full cursor-crosshair"
                 >
-                  <rect width="320" height="180" fill="#EEF4FC" />
-                  <path d="M 0 138 Q 140 165, 320 148 L 320 180 L 0 180 Z" fill="#CFE2FB" />
-                  <text x="16" y="168" fontSize="11" fill="#1552C4" fontWeight="600">
+                  <rect width="320" height="180" fill="#F6F1E8" />
+                  <path d="M 0 138 Q 140 165, 320 148 L 320 180 L 0 180 Z" fill="#CDEBE4" />
+                  <text x="16" y="168" fontSize="11" fill="#0D6B64" fontWeight="600">
                     {isEs ? 'Costa Occidental · Acajutla' : 'Pacific Coast · Acajutla'}
                   </text>
-                  <text x="225" y="28" fontSize="11" fill="#16202C" fontWeight="600">
+                  <text x="225" y="28" fontSize="11" fill="#2A2420" fontWeight="600">
                     Santa Ana
                   </text>
-                  <text x="140" y="88" fontSize="11" fill="#1A5FD6" fontWeight="700">
+                  <text x="140" y="88" fontSize="11" fill="#0F766E" fontWeight="700">
                     Salcoatitán
                   </text>
-                  <text x="40" y="64" fontSize="11" fill="#16202C" fontWeight="600">
+                  <text x="40" y="64" fontSize="11" fill="#2A2420" fontWeight="600">
                     Ataco / Ahuachapán
                   </text>
-                  <circle cx={pinPt.x} cy={pinPt.y} r="10" fill="#147A55" fillOpacity="0.24" />
-                  <circle cx={pinPt.x} cy={pinPt.y} r="5.5" fill="#147A55" stroke="#FFFFFF" strokeWidth="2" />
+                  <circle cx={pinPt.x} cy={pinPt.y} r="10" fill="#3F7A2E" fillOpacity="0.24" />
+                  <circle cx={pinPt.x} cy={pinPt.y} r="5.5" fill="#3F7A2E" stroke="#FFFFFF" strokeWidth="2" />
                 </svg>
               </div>
             </div>

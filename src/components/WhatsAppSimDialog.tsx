@@ -168,7 +168,7 @@ export function WhatsAppSimDialog() {
         </div>
 
         {/* Quick-reply pills + input */}
-        <div className="border-t border-black/10 bg-[#F4F7FC] p-3">
+        <div className="border-t border-black/10 bg-[#FAF6EF] p-3">
           <div className="flex flex-wrap gap-1.5 pb-2.5">
             {quickReplies.map((qr) => (
               <button

@@ -19,7 +19,7 @@ export function HeroSection() {
       key: 'sick',
       href: '#diagnostico',
       icon: <HeartPulse className="h-5 w-5" aria-hidden="true" />,
-      tile: 'bg-[var(--a-blue-soft)] text-[var(--a-accent)]',
+      tile: 'bg-[var(--a-clay-soft)] text-[var(--a-clay)]',
       title: copy.taskSickTitle,
       hint: copy.taskSickHint,
     },
@@ -27,7 +27,7 @@ export function HeroSection() {
       key: 'find',
       href: '#catalogo',
       icon: <Search className="h-5 w-5" aria-hidden="true" />,
-      tile: 'bg-[var(--a-leaf-soft)] text-[var(--a-leaf)]',
+      tile: 'bg-[var(--a-blue-soft)] text-[var(--a-accent)]',
       title: copy.taskFindTitle,
       hint: copy.taskFindHint,
     },
@@ -51,13 +51,13 @@ export function HeroSection() {
       <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 pb-8 pt-7 sm:px-6 sm:pb-12 sm:pt-12 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-6">
           <p className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--a-muted)]">
-            <MapPin className="h-4 w-4 text-[var(--a-accent)]" aria-hidden="true" />
+            <MapPin className="h-4 w-4 text-[var(--a-clay)]" aria-hidden="true" />
             {copy.heroEyebrow}
           </p>
 
           <h1 className="font-display mt-3 max-w-[16ch] text-[2.15rem] font-semibold leading-[1.05] text-[var(--a-ink)] sm:text-5xl">
             {copy.heroTitle}{' '}
-            <span className="text-[var(--a-accent)]">{copy.heroTitleItalic}</span>
+            <span className="text-[var(--a-clay)]">{copy.heroTitleItalic}</span>
           </h1>
 
           <p className="mt-3.5 max-w-[44ch] text-base leading-relaxed text-[var(--a-muted)] sm:text-lg">

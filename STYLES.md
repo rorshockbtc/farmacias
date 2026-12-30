@@ -1,29 +1,34 @@
-# STYLES.md — Accént 3.0 Brand Adapter Contract (`farmacias-las-flores` · Cuscatlán Daylight)
+# STYLES.md — Accént 3.0 Brand Adapter Contract (`farmacias-las-flores` · Ruta de las Flores)
 
 > **Style Control Plane (`STYLES.md` vs. `AGENTS.md`)**: Operational agent rules live in `AGENTS.md`. All visual, typographic, chromatic, structural, and motion rules for **Farmacias Las Flores** live here, in [`ART_DIRECTION.md`](./ART_DIRECTION.md), and in [`src/app/globals.css`](./src/app/globals.css).
 > Canonical Spec: https://design.pipes.pink · Studio: https://colonhyphenbracket.pink
 
 ---
 
-## 1. Color — El Salvador flag + wreath, on clean clinical white
+## 1. Color — painted Ataco walls, coffee, marigold and jacaranda (softened)
 
-Vibrant like the region, calm enough for someone who feels sick. ~85% of every screen is white / near-white.
+Local and warm, never corporate; calm enough for someone who feels sick. Most of every screen is warm cream and white.
 
 | Token | Hex | Role |
 |---|---|---|
-| `--a-bg` | `#FBFBF8` | Page canvas (faint warmth, never beige parchment) |
-| `--a-surface` | `#EEF4FC` | Alternating section strip (pale flag-sky) |
+| `--a-bg` | `#FCFAF6` | Warm cream canvas |
+| `--a-surface` | `#F6F1E8` | Sand strip, segmented controls |
+| `--a-accent-wash` | `#EAF4F0` | Soft turquoise section (symptom assistant) |
 | `--a-well` | `#FFFFFF` | Cards, inputs, header |
-| `--a-ink` / `--a-muted` | `#16202C` / `#56606E` | Text (15.9:1 / 6.2:1) |
-| `--a-accent*` | `#1A5FD6` (hover `#1450BF`, text `#1552C4`, soft `#E7EFFC`) | **Flag Cobalt — the only action color** (5.75:1 with white) |
-| `--a-leaf*` | `#147A55` (text `#11684A`, soft `#E6F4EC`) | **Wreath Green — availability, delivery, success, "live"** |
-| `--a-yellow*` | `#F5C235` (soft `#FFF4CC`, ink `#6B4D00`) | **Sun Gold — highlights, cart count, "hard to find"**. Always with dark ink; never as text on white |
+| `--a-ink` / `--a-muted` | `#2A2420` / `#6B6058` | Cocoa text (14.7:1 / 5.9:1) |
+| `--a-accent*` | `#0F766E` (hover `#0B5F59`, text `#0D6B64`, soft `#E3F2EF`) | **Turquesa colonial — the only action color** (5.47:1 with white) |
+| `--a-clay*` | `#B8492B` (text `#A8422A`, soft `#FBEAE2`) | **Barro / terracotta — brand mark, editorial accent, "I don't feel well"** |
+| `--a-yellow*` | `#F2B33D` (soft `#FDF1D6`, ink `#7A5200`) | **Marigold — highlights, cart count, "hard to find"**; always with dark ink |
+| `--a-lilac*` | `#5E4A9A` / `#EFEBF8` | **Jacaranda — sleep and anxiety** |
+| `--a-leaf*` | `#3F7A2E` (text `#3A722A`, soft `#EEF5E6`) | **Huerta green — in stock, delivery, success** |
 | `--a-danger*` | `#B42318` / `#FEF1EF` | Red-flag medical warnings only |
-| Heat scale | `#F5C235 → #F5A524 → #E4572E` | Public-health heat map only (sequential warm, never brand blue/green) |
+| Footer | `#2B211C` | Espresso (Ruta de las Flores is coffee country) |
+| Heat scale | `#F2B33D → #F5A524 → #E4572E` | Public-health heat map only |
 
-**Semantic rule of thumb**: *ink = selected state* (language, category chips) · *cobalt = do something* · *green = it's available / it worked* · *gold = notice this* · *red = see a doctor*.
+**Semantic rule of thumb**: *cocoa ink = selected state* · *turquoise = do something* · *green = available / it worked* · *marigold = notice this* · *terracotta = warmth and brand* · *red = see a doctor*.
 
-- No rose, pink, or mauve in the product UI (it read as a greeting card). Pure `#FA299E` is reserved exclusively for the Colon Hyphen Bracket `<Smile color="#FA299E" />` mark in `SiteFooter.tsx`.
+- No corporate blue, no rose or mauve.
+- Bloom petals use soft tints only: coral `#F7C6B5`, marigold `#FBDDA0`, turquoise `#BFE3DC`, jacaranda `#D9CFF0`; light leaks peach `#FCD9C4` + turquoise `#CDEBE4`. Pure `#FA299E` is reserved exclusively for the Colon Hyphen Bracket `<Smile color="#FA299E" />` mark in `SiteFooter.tsx`.
 - The WhatsApp preview (`WhatsAppSimDialog.tsx`) intentionally uses WhatsApp's own teal `#008069`, chat wallpaper `#EFEAE2` and read-receipt blue `#53BDEB` so people recognise it instantly.
 
 ## 2. Typography — two variable files

@@ -1,6 +1,6 @@
 # ART_DIRECTION.md — Farmacias Las Flores
 
-> **Thesis.** `colonhyphenbracket.pink` is *print*. `asterisk.pipes.pink` is *watercolor calm* (slow 8s glows, scroll-driven edge fades). `semi.colonhyphenbracket.pink` is *sunlit film* (drifting light leaks, dapple). **Farmacias Las Flores** is **Cuscatlán Daylight**: the cobalt, white, gold and green of the Salvadoran flag and its wreath, laid over clean clinical white, with flowers that bloom once and then let you rest.
+> **Thesis.** `colonhyphenbracket.pink` is *print*. `asterisk.pipes.pink` is *watercolor calm* (slow 8s glows, scroll-driven edge fades). `semi.colonhyphenbracket.pink` is *sunlit film* (drifting light leaks, dapple). **Farmacias Las Flores** is **Ruta de las Flores**: the softened colors of Ataco's painted walls (turquoise doors, terracotta, marigold, jacaranda) over warm cream, with coffee-dark ink and flowers that bloom once and then let you rest. Local and warm, never a corporate pharmacy chain.
 
 ---
 

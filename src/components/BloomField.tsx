@@ -50,19 +50,19 @@ export function Bloom({
   );
 }
 
-/** Brand mark: a small cobalt bloom with a sun-gold core (replaces the ❀ glyph). */
+/** Brand mark: a small terracotta bloom with a marigold core (replaces the ❀ glyph). */
 export function FlowerMark({ size = 36, onDark = false }: { size?: number; onDark?: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={`inline-flex shrink-0 items-center justify-center rounded-full ${
-        onDark ? 'bg-white/10' : 'bg-[var(--a-blue-soft)]'
+        onDark ? 'bg-white/10' : 'bg-[var(--a-clay-soft)]'
       }`}
       style={{ width: size, height: size }}
     >
       <Bloom
         size={Math.round(size * 0.78)}
-        petal={onDark ? '#CFE2FB' : 'var(--a-accent)'}
+        petal={onDark ? '#F7C6B5' : 'var(--a-clay)'}
         core="var(--a-yellow)"
         className="bloom-mark"
       />
@@ -79,31 +79,38 @@ export function BloomField() {
     <div className="bloom-field" aria-hidden="true">
       <span
         className="bloom-leak"
-        style={{ width: 340, height: 340, right: -90, top: -120, background: '#CFE2FB', ['--d' as string]: '0ms' }}
+        style={{ width: 340, height: 340, right: -90, top: -120, background: '#FCD9C4', ['--d' as string]: '0ms' }}
       />
       <span
         className="bloom-leak"
-        style={{ width: 260, height: 260, left: -110, bottom: -120, background: '#FFE7A3', ['--d' as string]: '250ms' }}
+        style={{ width: 260, height: 260, left: -110, bottom: -120, background: '#CDEBE4', ['--d' as string]: '250ms' }}
       />
 
-      {/* Top-right cluster */}
-      <Bloom size={92} petal="#D6E6FC" core="#F5C235" delayMs={150} style={{ right: -26, top: -22 }} />
-      <Bloom size={46} petal="#FFF0C2" core="#1A5FD6" delayMs={420} className="hidden sm:block" style={{ right: 78, top: 10 }} />
-      <Bloom size={34} petal="#D3EEDF" core="#F5C235" delayMs={650} style={{ right: 52, top: 58 }} />
+      {/* Top-right cluster: coral, marigold, jacaranda */}
+      <Bloom size={92} petal="#F7C6B5" core="#F2B33D" delayMs={150} style={{ right: -26, top: -22 }} />
+      <Bloom
+        size={46}
+        petal="#FBDDA0"
+        core="#B8492B"
+        delayMs={420}
+        className="hidden sm:block"
+        style={{ right: 78, top: 10 }}
+      />
+      <Bloom size={34} petal="#D9CFF0" core="#F2B33D" delayMs={650} style={{ right: 52, top: 58 }} />
 
-      {/* Bottom-left accents (hidden on the narrowest phones to keep the first screen calm) */}
+      {/* Bottom-left accents: turquoise and marigold (hidden on the narrowest phones) */}
       <Bloom
         size={58}
-        petal="#FFF0C2"
-        core="#147A55"
+        petal="#BFE3DC"
+        core="#F2B33D"
         delayMs={520}
         className="hidden sm:block"
         style={{ left: -16, bottom: 22 }}
       />
       <Bloom
         size={30}
-        petal="#D6E6FC"
-        core="#F5C235"
+        petal="#FBDDA0"
+        core="#0F766E"
         delayMs={800}
         className="hidden sm:block"
         style={{ left: 40, bottom: 8 }}

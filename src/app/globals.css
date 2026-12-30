@@ -15,38 +15,49 @@
 }
 
 :root {
-  /* Accént 3.0 — "Cuscatlán Daylight": El Salvador flag cobalt + sun gold + wreath green on clean clinical white */
-  --a-bg: #FBFBF8;
-  --a-surface: #EEF4FC;
+  /* Accént 3.0 — "Ruta de las Flores": painted Ataco walls, coffee, marigold and jacaranda,
+     softened for someone who feels unwell. Warm cream canvas, cocoa ink, one turquoise action color. */
+  --a-bg: #FCFAF6;
+  --a-surface: #F6F1E8;
   --a-card: #FFFFFF;
   --a-well: #FFFFFF;
-  --a-ink: #16202C;
-  --a-muted: #56606E;
-  --a-rule: rgba(22, 32, 44, 0.1);
-  --a-rule-strong: rgba(22, 32, 44, 0.18);
+  --a-ink: #2A2420;
+  --a-muted: #6B6058;
+  --a-rule: rgba(42, 36, 32, 0.11);
+  --a-rule-strong: rgba(42, 36, 32, 0.2);
 
-  /* Flag Cobalt — the single primary action color (5.75:1 with #FFFFFF) */
-  --a-accent: #1A5FD6;
-  --a-accent-fill: #1A5FD6;
-  --a-accent-fill-hover: #1450BF;
+  /* Turquesa colonial — the single action color (5.47:1 with #FFFFFF) */
+  --a-accent: #0F766E;
+  --a-accent-fill: #0F766E;
+  --a-accent-fill-hover: #0B5F59;
   --a-accent-fg: #FFFFFF;
-  --a-accent-text: #1552C4;
-  --a-blue-soft: #E7EFFC;
-  --a-sky: #CFE2FB;
+  --a-accent-text: #0D6B64;
+  --a-blue-soft: #E3F2EF;
+  --a-accent-wash: #EAF4F0;
+  --a-sky: #CDEBE4;
 
-  /* Sun Gold — highlights and markers only, always with dark ink (9.9:1) */
-  --a-yellow: #F5C235;
-  --a-yellow-soft: #FFF4CC;
-  --a-yellow-border: #E8BF45;
-  --a-yellow-ink: #6B4D00;
+  /* Barro / terracotta — warmth, editorial accent, brand mark (5.22:1 with #FFFFFF) */
+  --a-clay: #B8492B;
+  --a-clay-text: #A8422A;
+  --a-clay-soft: #FBEAE2;
 
-  /* Wreath Green — availability, delivery, success (5.32:1 with #FFFFFF) */
-  --a-leaf: #147A55;
-  --a-leaf-hover: #0F6345;
-  --a-leaf-text: #11684A;
-  --a-leaf-soft: #E6F4EC;
-  --a-sage: #147A55;
-  --a-sage-soft: #E6F4EC;
+  /* Marigold — highlights and markers, always with dark ink */
+  --a-yellow: #F2B33D;
+  --a-yellow-soft: #FDF1D6;
+  --a-yellow-border: #E7A93A;
+  --a-yellow-ink: #7A5200;
+
+  /* Jacaranda — soft calm accent (sleep, anxiety) */
+  --a-lilac: #5E4A9A;
+  --a-lilac-soft: #EFEBF8;
+
+  /* Huerta green — availability, delivery, success */
+  --a-leaf: #3F7A2E;
+  --a-leaf-hover: #33661F;
+  --a-leaf-text: #3A722A;
+  --a-leaf-soft: #EEF5E6;
+  --a-sage: #3F7A2E;
+  --a-sage-soft: #EEF5E6;
 
   --a-danger: #B42318;
   --a-danger-surface: #FEF1EF;
@@ -55,7 +66,7 @@
   --target-size: 44px;
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-bloom: cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-soft: 0 1px 2px rgba(22, 32, 44, 0.04), 0 4px 16px rgba(22, 32, 44, 0.05);
+  --shadow-soft: 0 1px 2px rgba(42, 36, 32, 0.04), 0 4px 16px rgba(42, 36, 32, 0.06);
 }
 
 @theme inline {
@@ -319,7 +330,7 @@ dialog.flf-dialog {
   width: min(94vw, 780px);
   max-height: min(90dvh, 880px);
   margin: auto;
-  box-shadow: 0 24px 64px rgba(22, 32, 44, 0.2);
+  box-shadow: 0 24px 64px rgba(42, 36, 32, 0.2);
   overflow: hidden;
 }
 
@@ -333,7 +344,7 @@ dialog.flf-dialog:modal {
 }
 
 dialog.flf-dialog::backdrop {
-  background: rgba(22, 32, 44, 0.5);
+  background: rgba(42, 36, 32, 0.5);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -342,7 +353,7 @@ dialog.flf-dialog::backdrop {
 @media print {
   body {
     background: #FFFFFF !important;
-    color: #16202C !important;
+    color: #2A2420 !important;
   }
 
   .no-print {

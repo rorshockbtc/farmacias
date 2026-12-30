@@ -274,7 +274,7 @@ export function PublicHealthHubView() {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#FBFBF8] lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#FCFAF6] lg:col-span-7">
               <svg
                 viewBox="0 0 640 420"
                 role="img"
@@ -289,25 +289,25 @@ export function PublicHealthHubView() {
                   <radialGradient id="heatRose">
                     <stop offset="0%" stopColor="#E4572E" stopOpacity="0.62" />
                     <stop offset="50%" stopColor="#F5A524" stopOpacity="0.32" />
-                    <stop offset="100%" stopColor="#F5C235" stopOpacity="0" />
+                    <stop offset="100%" stopColor="#F2B33D" stopOpacity="0" />
                   </radialGradient>
                   <radialGradient id="heatIndigo">
                     <stop offset="0%" stopColor="#F5A524" stopOpacity="0.5" />
-                    <stop offset="60%" stopColor="#F5C235" stopOpacity="0.24" />
-                    <stop offset="100%" stopColor="#F5C235" stopOpacity="0" />
+                    <stop offset="60%" stopColor="#F2B33D" stopOpacity="0.24" />
+                    <stop offset="100%" stopColor="#F2B33D" stopOpacity="0" />
                   </radialGradient>
                 </defs>
 
-                <rect width="640" height="420" fill="#EEF4FC" />
+                <rect width="640" height="420" fill="#F6F1E8" />
                 <path
                   d="M 0 330 Q 170 375, 340 390 L 640 410 L 640 420 L 0 420 Z"
-                  fill="#CFE2FB"
+                  fill="#CDEBE4"
                 />
 
                 <path
                   d="M 135 375 L 295 275 L 325 182 L 245 162 L 104 148 L 108 104 L 366 47 L 558 41"
                   fill="none"
-                  stroke="#1A5FD6"
+                  stroke="#0F766E"
                   strokeOpacity="0.22"
                   strokeWidth="2.5"
                   strokeDasharray="5 5"
@@ -337,7 +337,7 @@ export function PublicHealthHubView() {
                         cx={pt.x}
                         cy={pt.y}
                         r={isSelected ? 10 : 7}
-                        fill={isSelected ? '#1A5FD6' : '#16202C'}
+                        fill={isSelected ? '#0F766E' : '#2A2420'}
                         stroke="#FCFBF8"
                         strokeWidth="2.5"
                       />
@@ -345,7 +345,7 @@ export function PublicHealthHubView() {
                         x={pt.x}
                         y={pt.y - 13}
                         textAnchor="middle"
-                        fill="#16202C"
+                        fill="#2A2420"
                         fontSize="12"
                         fontWeight="700"
                       >

@@ -11,7 +11,7 @@ export function SiteFooter() {
   const isEs = lang === 'es';
 
   return (
-    <footer className="no-print border-t border-[var(--a-rule)] bg-[#101826] text-[#FBFBF8]">
+    <footer className="no-print border-t border-[var(--a-rule)] bg-[#2B211C] text-[#FCFAF6]">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="grid grid-cols-1 gap-8 border-b border-white/15 pb-8 md:grid-cols-12 md:items-center">
           <div className="md:col-span-7">
@@ -21,7 +21,7 @@ export function SiteFooter() {
                 Farmacias Las Flores
               </p>
             </div>
-            <p className="mt-3 max-w-[54ch] text-sm leading-relaxed text-[#FBFBF8]/80">
+            <p className="mt-3 max-w-[54ch] text-sm leading-relaxed text-[#FCFAF6]/80">
               {isEs
                 ? 'Prueba de concepto regional para Occidente de El Salvador — Salcoatitán, Sonsonate Norte, Apaneca, Concepción de Ataco, Acajutla, Ahuachapán y Santa Ana. Pagos en USD y Bitcoin.'
                 : 'Regional healthcare & pharmacy network proof of concept for Western El Salvador — Salcoatitán, Sonsonate Norte, Apaneca, Concepción de Ataco, Acajutla, Ahuachapán, and Santa Ana. USD & Bitcoin.'}
@@ -65,14 +65,14 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 pt-6 text-xs text-[#FBFBF8]/75 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 pt-6 text-xs text-[#FCFAF6]/75 sm:flex-row sm:items-center sm:justify-between">
           <span>
             {isEs ? 'Diseñado y construido por ' : 'Designed & built by '}
             <a
               href="https://colonhyphenbracket.pink"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-[#F5C235] underline underline-offset-4 hover:text-white"
+              className="font-semibold text-[#F2B33D] underline underline-offset-4 hover:text-white"
             >
               Colon Hyphen Bracket (: - ])
             </a>
@@ -81,7 +81,7 @@ export function SiteFooter() {
               href="https://design.pipes.pink"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-white underline underline-offset-4 hover:text-[#F5C235]"
+              className="font-semibold text-white underline underline-offset-4 hover:text-[#F2B33D]"
             >
               Accént Design System
             </a>
@@ -91,7 +91,7 @@ export function SiteFooter() {
             href="https://github.com/rorshockbtc/farmacias"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[#FBFBF8]/85 underline underline-offset-4 hover:text-white"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[#FCFAF6]/85 underline underline-offset-4 hover:text-white"
           >
             <span>GitHub · rorshockbtc/farmacias</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

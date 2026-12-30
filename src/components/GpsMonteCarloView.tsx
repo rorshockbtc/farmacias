@@ -368,7 +368,7 @@ export function GpsMonteCarloView() {
                   onClick={() => setRoutingMode('salcoatitan-flagship')}
                   className={`h-11 cursor-pointer rounded-full px-3.5 text-xs font-semibold transition-colors ${
                     routingMode === 'salcoatitan-flagship'
-                      ? 'bg-[#16202C] text-white'
+                      ? 'bg-[#2A2420] text-white'
                       : 'text-[var(--a-muted)]'
                   }`}
                 >
@@ -409,7 +409,7 @@ export function GpsMonteCarloView() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#FBFBF8]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#FCFAF6]">
               <svg
                 viewBox="0 0 640 420"
                 role="img"
@@ -423,25 +423,25 @@ export function GpsMonteCarloView() {
               >
                 <defs>
                   <linearGradient id="westLandMuted" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#FFF4CC" stopOpacity="0.55" />
-                    <stop offset="100%" stopColor="#E7EFFC" stopOpacity="0.55" />
+                    <stop offset="0%" stopColor="#FDF1D6" stopOpacity="0.55" />
+                    <stop offset="100%" stopColor="#E3F2EF" stopOpacity="0.55" />
                   </linearGradient>
                 </defs>
-                <rect width="640" height="420" fill="#FBFBF8" />
+                <rect width="640" height="420" fill="#FCFAF6" />
                 <rect width="640" height="420" fill="url(#westLandMuted)" />
 
                 <path
                   d="M 0 330 Q 170 375, 340 390 L 640 410 L 640 420 L 0 420 Z"
-                  fill="#CFE2FB"
+                  fill="#CDEBE4"
                 />
-                <text x="26" y="404" fill="#1552C4" fontSize="12" fontWeight="600">
+                <text x="26" y="404" fill="#0D6B64" fontSize="12" fontWeight="600">
                   {isEs ? 'Océano Pacífico · Costa Occidental (Acajutla)' : 'Pacific Coast · Acajutla Coastal Strip'}
                 </text>
 
                 <path
                   d="M 135 375 L 295 275 L 325 182 L 245 162 L 104 148 L 108 104 L 366 47 L 558 41"
                   fill="none"
-                  stroke="#E0A800"
+                  stroke="#D9962A"
                   strokeOpacity="0.65"
                   strokeWidth="3"
                   strokeDasharray="6 5"
@@ -460,7 +460,7 @@ export function GpsMonteCarloView() {
                       cy={pt.y}
                       r={radius5kmPx}
                       fill={isMain ? 'rgba(31, 78, 120, 0.10)' : 'rgba(200, 155, 66, 0.08)'}
-                      stroke={isMain ? '#1A5FD6' : '#E0A800'}
+                      stroke={isMain ? '#0F766E' : '#D9962A'}
                       strokeOpacity={isMain ? '0.55' : '0.35'}
                       strokeWidth={isMain ? '1.8' : '1.1'}
                       strokeDasharray="4 4"
@@ -473,7 +473,7 @@ export function GpsMonteCarloView() {
                   y1={originSvg.y}
                   x2={destSvg.x}
                   y2={destSvg.y}
-                  stroke="#147A55"
+                  stroke="#3F7A2E"
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
@@ -488,7 +488,7 @@ export function GpsMonteCarloView() {
                         cx={pt.x}
                         cy={pt.y}
                         r={isMain ? 9 : isWholesale ? 7.5 : 5.5}
-                        fill={isMain ? '#147A55' : isWholesale ? '#E0A800' : '#1A5FD6'}
+                        fill={isMain ? '#3F7A2E' : isWholesale ? '#D9962A' : '#0F766E'}
                         stroke="#FCFBF8"
                         strokeWidth="2"
                       />
@@ -496,7 +496,7 @@ export function GpsMonteCarloView() {
                         x={pt.x}
                         y={pt.y - 12}
                         textAnchor="middle"
-                        fill="#16202C"
+                        fill="#2A2420"
                         fontSize="11.5"
                         fontWeight={isMain || isWholesale ? '700' : '600'}
                       >
@@ -507,8 +507,8 @@ export function GpsMonteCarloView() {
                 })}
 
                 <g>
-                  <circle cx={destSvg.x} cy={destSvg.y} r="12" fill="#147A55" fillOpacity="0.22" />
-                  <circle cx={destSvg.x} cy={destSvg.y} r="5.5" fill="#147A55" stroke="#FFFFFF" strokeWidth="2" />
+                  <circle cx={destSvg.x} cy={destSvg.y} r="12" fill="#3F7A2E" fillOpacity="0.22" />
+                  <circle cx={destSvg.x} cy={destSvg.y} r="5.5" fill="#3F7A2E" stroke="#FFFFFF" strokeWidth="2" />
                 </g>
               </svg>
 

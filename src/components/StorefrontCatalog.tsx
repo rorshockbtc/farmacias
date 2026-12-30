@@ -46,11 +46,11 @@ const CATEGORY_TILE: Record<string, { icon: React.ReactNode; tile: string }> = {
   },
   'anxiety-sleep': {
     icon: <Moon className="h-5 w-5" aria-hidden="true" />,
-    tile: 'bg-[var(--a-blue-soft)] text-[var(--a-accent)]',
+    tile: 'bg-[var(--a-lilac-soft)] text-[var(--a-lilac)]',
   },
   'gastro-rehydration': {
     icon: <Droplets className="h-5 w-5" aria-hidden="true" />,
-    tile: 'bg-[#E3F1FB] text-[#1C6FA8]',
+    tile: 'bg-[var(--a-blue-soft)] text-[var(--a-accent)]',
   },
   'cold-fever': {
     icon: <Thermometer className="h-5 w-5" aria-hidden="true" />,
@@ -58,7 +58,7 @@ const CATEGORY_TILE: Record<string, { icon: React.ReactNode; tile: string }> = {
   },
   'discreet-care': {
     icon: <ShieldCheck className="h-5 w-5" aria-hidden="true" />,
-    tile: 'bg-[var(--a-blue-soft)] text-[var(--a-accent)]',
+    tile: 'bg-[var(--a-clay-soft)] text-[var(--a-clay)]',
   },
 };
 
@@ -388,7 +388,7 @@ function ProductLedgerRow({
                 onClick={() => onSelectUnit(btn.id)}
                 className={`flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-xl px-1 text-center transition-colors ${
                   active
-                    ? 'bg-[var(--a-well)] text-[var(--a-ink)] shadow-[0_1px_3px_rgba(22,32,44,0.12)]'
+                    ? 'bg-[var(--a-well)] text-[var(--a-ink)] shadow-[0_1px_3px_rgba(42,36,32,0.12)]'
                     : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
                 }`}
               >

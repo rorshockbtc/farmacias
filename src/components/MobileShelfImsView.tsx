@@ -587,7 +587,7 @@ export function MobileShelfImsView() {
               })}
             </div>
 
-            <div className="relative mt-4 overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#16202C]">
+            <div className="relative mt-4 overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#2A2420]">
               <img
                 src={activePhotoUrl}
                 alt={isEs ? 'Vista previa del estante escaneado' : 'Scanned pharmacy shelf preview'}
@@ -602,9 +602,9 @@ export function MobileShelfImsView() {
                     width: `${det.boxCoords.wPct}%`,
                     height: `${det.boxCoords.hPct}%`,
                   }}
-                  className="pointer-events-none absolute rounded-md border-2 border-[#F5C235] bg-[#1A5FD6]/25"
+                  className="pointer-events-none absolute rounded-md border-2 border-[#F2B33D] bg-[#0F766E]/25"
                 >
-                  <span className="font-num inline-block max-w-full truncate rounded-br bg-[#1A5FD6] px-1.5 py-0.5 text-xs font-bold text-white">
+                  <span className="font-num inline-block max-w-full truncate rounded-br bg-[#0F766E] px-1.5 py-0.5 text-xs font-bold text-white">
                     #{idx + 1} · {Math.round(det.confidence * 100)}%
                   </span>
                 </div>

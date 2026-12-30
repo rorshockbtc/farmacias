@@ -144,7 +144,7 @@ export function DiagnosticsTriagePanel() {
   return (
     <section
       id="diagnostico"
-      className="border-b border-[var(--a-rule)] bg-[var(--a-surface)] py-10 sm:py-14"
+      className="border-b border-[var(--a-rule)] bg-[var(--a-accent-wash)] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
