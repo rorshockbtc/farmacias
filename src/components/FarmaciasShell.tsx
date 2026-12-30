@@ -1,19 +1,36 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { useAppState } from '@/context/AppStateContext';
 import { CheckoutDialog } from './CheckoutDialog';
 import { DiagnosticsTriagePanel } from './DiagnosticsTriagePanel';
-import { GpsMonteCarloView } from './GpsMonteCarloView';
 import { HeroSection } from './HeroSection';
-import { MobileShelfImsView } from './MobileShelfImsView';
-import { PublicHealthHubView } from './PublicHealthHubView';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { SpecialOrderDialog } from './SpecialOrderDialog';
 import { StorefrontCatalog } from './StorefrontCatalog';
 import { WhatsAppPdfDialog } from './WhatsAppPdfDialog';
 import { WhatsAppSimDialog } from './WhatsAppSimDialog';
+
+// Partner/operator views load on demand so a patient's phone only downloads the storefront.
+const ViewLoading = () => (
+  <div className="mx-auto max-w-6xl px-4 py-16 text-sm text-[var(--a-muted)] sm:px-6" role="status">
+    …
+  </div>
+);
+const MobileShelfImsView = dynamic(
+  () => import('./MobileShelfImsView').then((m) => m.MobileShelfImsView),
+  { loading: ViewLoading }
+);
+const GpsMonteCarloView = dynamic(
+  () => import('./GpsMonteCarloView').then((m) => m.GpsMonteCarloView),
+  { loading: ViewLoading }
+);
+const PublicHealthHubView = dynamic(
+  () => import('./PublicHealthHubView').then((m) => m.PublicHealthHubView),
+  { loading: ViewLoading }
+);
 
 export function FarmaciasShell() {
   const { lang, activeTab, toastMessage } = useAppState();
@@ -55,7 +72,7 @@ export function FarmaciasShell() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print fixed bottom-4 left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 rounded-full border border-[var(--a-yellow-border)] bg-[#1A2029] px-5 py-3 text-center text-xs font-semibold text-white shadow-lg"
+          className="no-print fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl bg-[var(--a-ink)] px-5 py-3 text-center text-sm font-medium text-white shadow-lg"
         >
           {toastMessage}
         </div>

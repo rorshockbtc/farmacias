@@ -156,7 +156,7 @@ export function CheckoutDialog() {
         <div className="space-y-4 py-2">
           <div className="rounded-2xl border border-[var(--a-accent)]/30 bg-[var(--a-blue-soft)] p-5">
             <p className="flex items-center gap-2 font-semibold text-[var(--a-accent-text)]">
-              <CheckCircle2 className="h-5 w-5 text-[var(--a-pink)]" aria-hidden="true" />
+              <CheckCircle2 className="h-5 w-5 text-[var(--a-leaf)]" aria-hidden="true" />
               <span>
                 {isEs
                   ? `¡Pedido ${submittedOrderId} confirmado en la ruta de hoy!`
@@ -173,7 +173,7 @@ export function CheckoutDialog() {
           <button
             type="button"
             onClick={launchWhatsAppDemo}
-            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-pink)] px-5 text-sm font-semibold text-white hover:bg-[var(--a-pink-hover)]"
+            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-leaf)] px-5 text-sm font-semibold text-white hover:bg-[var(--a-leaf-hover)]"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -255,7 +255,7 @@ export function CheckoutDialog() {
           {/* Destination & 5 km Radius Delivery Selector */}
           <div className="space-y-2.5 rounded-xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-4">
             <label htmlFor="checkout-dest" className="flex items-center gap-1.5 text-sm font-semibold text-[var(--a-accent-text)]">
-              <Bike className="h-4 w-4 text-[var(--a-pink)]" aria-hidden="true" />
+              <Bike className="h-4 w-4 text-[var(--a-leaf)]" aria-hidden="true" />
               <span>{isEs ? 'Destino de entrega (Radio local 5 km)' : 'Delivery Destination (5 km Local Radius)'}</span>
             </label>
             <select
@@ -397,7 +397,7 @@ export function CheckoutDialog() {
               <button
                 type="button"
                 onClick={launchWhatsAppDemo}
-                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--a-pink)]/40 bg-[var(--a-pink-soft)] px-5 text-sm font-semibold text-[var(--a-pink-text)] hover:bg-[var(--a-pink)] hover:text-white"
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--a-leaf)]/40 bg-[var(--a-leaf-soft)] px-5 text-sm font-semibold text-[var(--a-leaf-text)] hover:bg-[var(--a-leaf)] hover:text-white"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>{isEs ? 'Simular Pedido en WhatsApp' : 'Simulate Order in WhatsApp'}</span>

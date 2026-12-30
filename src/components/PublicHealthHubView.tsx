@@ -216,7 +216,7 @@ export function PublicHealthHubView() {
     <section className="py-8 sm:py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="border-b border-[var(--a-rule)] pb-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-pink-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--a-pink-text)]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-leaf-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--a-leaf-text)]">
             <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {isEs
@@ -240,7 +240,7 @@ export function PublicHealthHubView() {
         <div className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display flex items-center gap-2 text-xl font-semibold text-[var(--a-ink)] sm:text-2xl">
-              <Flame className="h-5 w-5 text-[var(--a-pink)]" aria-hidden="true" />
+              <Flame className="h-5 w-5 text-[#E4572E]" aria-hidden="true" />
               <span>
                 {isEs
                   ? 'Mapa de Calor Epidemiológico (Occidente SV)'
@@ -259,7 +259,7 @@ export function PublicHealthHubView() {
                     className={`h-11 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors ${
                       active
                         ? btn.id === 'unmet-carry'
-                          ? 'bg-[var(--a-pink)] text-white'
+                          ? 'bg-[var(--a-leaf)] text-white'
                           : btn.id === 'common'
                             ? 'bg-[var(--a-yellow-soft)] text-[var(--a-yellow-ink)] ring-2 ring-[var(--a-yellow-border)]'
                             : 'bg-[var(--a-accent-fill)] text-white'
@@ -274,7 +274,7 @@ export function PublicHealthHubView() {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#F7F3EB] lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#FBFBF8] lg:col-span-7">
               <svg
                 viewBox="0 0 640 420"
                 role="img"
@@ -287,27 +287,27 @@ export function PublicHealthHubView() {
               >
                 <defs>
                   <radialGradient id="heatRose">
-                    <stop offset="0%" stopColor="#A63A62" stopOpacity="0.56" />
-                    <stop offset="55%" stopColor="#D2B36B" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="#D2B36B" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#E4572E" stopOpacity="0.62" />
+                    <stop offset="50%" stopColor="#F5A524" stopOpacity="0.32" />
+                    <stop offset="100%" stopColor="#F5C235" stopOpacity="0" />
                   </radialGradient>
                   <radialGradient id="heatIndigo">
-                    <stop offset="0%" stopColor="#1F4E78" stopOpacity="0.48" />
-                    <stop offset="60%" stopColor="#6D9DC5" stopOpacity="0.22" />
-                    <stop offset="100%" stopColor="#6D9DC5" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#F5A524" stopOpacity="0.5" />
+                    <stop offset="60%" stopColor="#F5C235" stopOpacity="0.24" />
+                    <stop offset="100%" stopColor="#F5C235" stopOpacity="0" />
                   </radialGradient>
                 </defs>
 
-                <rect width="640" height="420" fill="#F5F0E6" />
+                <rect width="640" height="420" fill="#EEF4FC" />
                 <path
                   d="M 0 330 Q 170 375, 340 390 L 640 410 L 640 420 L 0 420 Z"
-                  fill="#CEDEEB"
+                  fill="#CFE2FB"
                 />
 
                 <path
                   d="M 135 375 L 295 275 L 325 182 L 245 162 L 104 148 L 108 104 L 366 47 L 558 41"
                   fill="none"
-                  stroke="#1F4E78"
+                  stroke="#1A5FD6"
                   strokeOpacity="0.22"
                   strokeWidth="2.5"
                   strokeDasharray="5 5"
@@ -319,8 +319,7 @@ export function PublicHealthHubView() {
                   const ratio = val / maxIntensity;
                   const bloomRadius = Math.round(28 + ratio * 50);
                   const isSelected = spot.id === selectedSpot.id;
-                  const useRoseHeat =
-                    filter === 'unmet-carry' || filter === 'all' || ratio >= 0.72;
+                  const useRoseHeat = ratio >= 0.55;
 
                   return (
                     <g
@@ -338,7 +337,7 @@ export function PublicHealthHubView() {
                         cx={pt.x}
                         cy={pt.y}
                         r={isSelected ? 10 : 7}
-                        fill={isSelected ? '#A63A62' : '#1F4E78'}
+                        fill={isSelected ? '#1A5FD6' : '#16202C'}
                         stroke="#FCFBF8"
                         strokeWidth="2.5"
                       />
@@ -346,7 +345,7 @@ export function PublicHealthHubView() {
                         x={pt.x}
                         y={pt.y - 13}
                         textAnchor="middle"
-                        fill="#1E242B"
+                        fill="#16202C"
                         fontSize="12"
                         fontWeight="700"
                       >
@@ -365,11 +364,11 @@ export function PublicHealthHubView() {
                 </span>
                 <span className="inline-flex items-center gap-3">
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-3 w-3 rounded-full bg-[#D2B36B]" />
+                    <span className="h-3 w-3 rounded-full bg-[#F5A524]" />
                     {isEs ? 'Moderado' : 'Moderate'}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-3 w-3 rounded-full bg-[#A63A62]" />
+                    <span className="h-3 w-3 rounded-full bg-[#E4572E]" />
                     {isEs ? 'Alta concentración' : 'High cluster'}
                   </span>
                 </span>
@@ -387,7 +386,7 @@ export function PublicHealthHubView() {
                       {selectedSpot.town}
                     </h3>
                   </div>
-                  <span className="font-num rounded-full bg-[var(--a-pink)] px-3 py-1 text-sm font-bold text-white">
+                  <span className="font-num rounded-full bg-[var(--a-leaf)] px-3 py-1 text-sm font-bold text-white">
                     {getIntensity(selectedSpot)} {isEs ? 'señales' : 'signals'}
                   </span>
                 </div>
@@ -413,8 +412,8 @@ export function PublicHealthHubView() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[var(--a-pink-soft)]/80 p-3.5">
-                    <div className="flex justify-between text-xs font-bold text-[var(--a-pink-text)]">
+                  <div className="rounded-xl bg-[var(--a-leaf-soft)]/80 p-3.5">
+                    <div className="flex justify-between text-xs font-bold text-[var(--a-leaf-text)]">
                       <span>{isEs ? 'Encargos Sin Stock ($40–$50)' : 'Unmet Carry Gap ($40–$50)'}</span>
                       <span className="font-num">{selectedSpot.unmetSpecialCases}</span>
                     </div>
@@ -477,7 +476,7 @@ export function PublicHealthHubView() {
         {/* Cross-Pharmacy Multi-Store Stock Matrix for Doctors */}
         <div className="mt-10">
           <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-[var(--a-pink)]" aria-hidden="true" />
+            <Activity className="h-5 w-5 text-[var(--a-leaf)]" aria-hidden="true" />
             <h2 className="font-display text-2xl font-semibold text-[var(--a-ink)]">
               {isEs
                 ? 'Matriz de Existencias para Médicos y Clínicas (Cero Llamadas)'
@@ -537,7 +536,7 @@ export function PublicHealthHubView() {
                         </td>
                       );
                     })}
-                    <td className="font-num px-4 py-3 text-xs font-bold text-[var(--a-pink-text)]">
+                    <td className="font-num px-4 py-3 text-xs font-bold text-[var(--a-leaf-text)]">
                       ${prod.priceBlister.toFixed(2)} / ${prod.priceBox.toFixed(2)}
                     </td>
                   </tr>
@@ -553,7 +552,7 @@ export function PublicHealthHubView() {
                   <p className="font-semibold text-[var(--a-ink)]">
                     {isEs ? prod.nameEs : prod.nameEn}
                   </p>
-                  <span className="font-num shrink-0 text-xs font-bold text-[var(--a-pink-text)]">
+                  <span className="font-num shrink-0 text-xs font-bold text-[var(--a-leaf-text)]">
                     ${prod.priceBlister.toFixed(2)} / ${prod.priceBox.toFixed(2)}
                   </span>
                 </div>

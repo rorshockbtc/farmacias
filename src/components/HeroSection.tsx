@@ -1,112 +1,147 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, Camera, MapPin, PackageSearch } from 'lucide-react';
+import { ArrowRight, Bike, HeartPulse, MapPin, PackageSearch, Search, Wallet } from 'lucide-react';
 import { useAppState } from '@/context/AppStateContext';
 import { UI_COPY } from '@/lib/i18n';
+import { BloomField } from './BloomField';
+
+// 1×1 transparent gif: phones (< lg) never download the hero photo they don't display.
+const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 export function HeroSection() {
-  const { lang, setActiveTab, openSpecialOrder } = useAppState();
+  const { lang, openSpecialOrder } = useAppState();
   const copy = UI_COPY[lang];
   const isEs = lang === 'es';
 
-  return (
-    <section className="relative border-b border-[var(--a-rule)] bg-[var(--a-bg)]">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-7">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-yellow-soft)] px-3.5 py-1 text-xs font-medium text-[var(--a-yellow-ink)] ring-1 ring-[var(--a-yellow-border)]/50">
-            <MapPin className="h-3.5 w-3.5 text-[var(--a-accent)]" aria-hidden="true" />
-            <span>{copy.heroEyebrow}</span>
-          </span>
+  const tasks = [
+    {
+      key: 'sick',
+      href: '#diagnostico',
+      icon: <HeartPulse className="h-5 w-5" aria-hidden="true" />,
+      tile: 'bg-[var(--a-blue-soft)] text-[var(--a-accent)]',
+      title: copy.taskSickTitle,
+      hint: copy.taskSickHint,
+    },
+    {
+      key: 'find',
+      href: '#catalogo',
+      icon: <Search className="h-5 w-5" aria-hidden="true" />,
+      tile: 'bg-[var(--a-leaf-soft)] text-[var(--a-leaf)]',
+      title: copy.taskFindTitle,
+      hint: copy.taskFindHint,
+    },
+    {
+      key: 'special',
+      onClick: () => openSpecialOrder(''),
+      icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />,
+      tile: 'bg-[var(--a-yellow-soft)] text-[var(--a-yellow-ink)]',
+      title: copy.taskSpecialTitle,
+      hint: copy.taskSpecialHint,
+    },
+  ];
 
-          <h1 className="font-display mt-3.5 text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--a-ink)] sm:text-5xl">
+  const rowClass =
+    'task-row group flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border border-[var(--a-rule)] bg-[var(--a-well)] px-4 py-3.5 text-left hover:border-[var(--a-accent)]/40';
+
+  return (
+    <section className="relative isolate overflow-hidden border-b border-[var(--a-rule)] bg-[var(--a-bg)]">
+      <BloomField />
+
+      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 pb-8 pt-7 sm:px-6 sm:pb-12 sm:pt-12 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-6">
+          <p className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--a-muted)]">
+            <MapPin className="h-4 w-4 text-[var(--a-accent)]" aria-hidden="true" />
+            {copy.heroEyebrow}
+          </p>
+
+          <h1 className="font-display mt-3 max-w-[16ch] text-[2.15rem] font-semibold leading-[1.05] text-[var(--a-ink)] sm:text-5xl">
             {copy.heroTitle}{' '}
-            <span className="font-editorial italic font-normal text-[var(--a-accent-text)]">
-              {copy.heroTitleItalic}
-            </span>
+            <span className="text-[var(--a-accent)]">{copy.heroTitleItalic}</span>
           </h1>
 
-          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--a-muted)] sm:text-lg">
+          <p className="mt-3.5 max-w-[44ch] text-base leading-relaxed text-[var(--a-muted)] sm:text-lg">
             {copy.heroDek}
           </p>
 
-          {/* Calm Accént single-primary-CTA hierarchy: 1 Añil Indigo fill + 1 quiet floral pill + 1 subtle text link */}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <a
-              href="#diagnostico"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
-            >
-              <span>
-                {isEs ? 'Consultar síntomas o stock' : 'Check symptoms or stock'}
-              </span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+          <ul className="mt-6 grid gap-2.5" aria-label={isEs ? '¿Qué necesitas?' : 'What do you need?'}>
+            {tasks.map((task) => {
+              const inner = (
+                <>
+                  <span
+                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${task.tile}`}
+                  >
+                    {task.icon}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-semibold text-[var(--a-ink)]">{task.title}</span>
+                    <span className="block text-sm leading-snug text-[var(--a-muted)]">{task.hint}</span>
+                  </span>
+                  <ArrowRight
+                    className="task-arrow h-5 w-5 shrink-0 text-[var(--a-muted)] group-hover:text-[var(--a-accent)]"
+                    aria-hidden="true"
+                  />
+                </>
+              );
+              return (
+                <li key={task.key}>
+                  {task.href ? (
+                    <a href={task.href} className={rowClass}>
+                      {inner}
+                    </a>
+                  ) : (
+                    <button type="button" onClick={task.onClick} className={rowClass}>
+                      {inner}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
 
-            <button
-              type="button"
-              onClick={() => openSpecialOrder('')}
-              className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border border-[var(--a-pink)]/35 bg-[var(--a-pink-soft)] px-5 text-sm font-semibold text-[var(--a-pink-text)] transition-colors hover:bg-[var(--a-pink)] hover:text-white"
-            >
-              <PackageSearch className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {isEs ? 'Encargo Especial (Sin Stock)' : 'Request Special Order'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('ims')}
-              className="inline-flex h-11 cursor-pointer items-center gap-1.5 px-2 text-sm font-semibold text-[var(--a-accent-text)] underline underline-offset-4 hover:text-[var(--a-pink-text)]"
-            >
-              <Camera className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {isEs ? 'Foto-IMS móvil' : 'Pharmacy Photo-IMS'}
-              </span>
-            </button>
-          </div>
-
-          <dl className="mt-7 grid grid-cols-3 gap-3 border-t border-[var(--a-rule)] pt-5">
-            <div>
-              <dt className="text-xs text-[var(--a-muted)]">{copy.heroStat1Label}</dt>
-              <dd className="font-num mt-1 text-lg font-bold text-[var(--a-accent-text)] sm:text-xl">
-                $1.00
-              </dd>
-            </div>
-            <div className="border-l border-[var(--a-rule)] pl-3">
-              <dt className="text-xs text-[var(--a-muted)]">{copy.heroStat2Label}</dt>
-              <dd className="font-num mt-1 text-lg font-bold text-[var(--a-pink-text)] sm:text-xl">
-                $2.00
-              </dd>
-            </div>
-            <div className="border-l border-[var(--a-rule)] pl-3">
-              <dt className="text-xs text-[var(--a-muted)]">{copy.heroStat3Label}</dt>
-              <dd className="font-num mt-1 text-lg font-bold text-[var(--a-ink)] sm:text-xl">
-                {isEs ? '$10/mes' : '$10/mo'}
-              </dd>
-            </div>
-          </dl>
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--a-muted)]">
+            <li className="inline-flex items-center gap-1.5">
+              <Bike className="h-4 w-4 text-[var(--a-leaf)]" aria-hidden="true" />
+              {copy.heroStat1Label}
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-[var(--a-leaf)]" aria-hidden="true" />
+              {copy.heroStat2Label}
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <Wallet className="h-4 w-4 text-[var(--a-leaf)]" aria-hidden="true" />
+              {copy.heroStat3Label}
+            </li>
+          </ul>
         </div>
 
-        {/* Pressed-flower botanical watercolor plate glazed cleanly onto warm linen */}
-        <div className="lg:col-span-5">
-          <figure className="relative overflow-hidden rounded-2xl border border-[var(--a-yellow-border)]/60 bg-[var(--a-bg)] p-2">
-            <img
-              src="/images/hero-watercolor-ruta.jpg"
-              alt={
-                isEs
-                  ? 'Acuarela botánica de Salcoatitán y Occidente de El Salvador con botica y entrega en moto'
-                  : 'Botanical watercolor illustration of Salcoatitán and Western El Salvador apothecary and moto courier'
-              }
-              className="wc-glaze aspect-[16/10] w-full rounded-xl object-cover lg:aspect-[4/3]"
-            />
-            <figcaption className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--a-rule)] px-1 pt-2 text-xs text-[var(--a-muted)]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--a-ink)]">
-                <MapPin className="h-3.5 w-3.5 text-[var(--a-accent)]" aria-hidden="true" />
-                {isEs ? 'Salcoatitán · Occidente SV' : 'Salcoatitán · Western El Salvador'}
+        {/* Pharmacy shelf photography — trust over illustration. Desktop only.
+            NOTE: currently a generated stand-in; swap for a photo of Diego's actual shelf. */}
+        <div className="hidden lg:col-span-6 lg:block">
+          <figure className="relative overflow-hidden rounded-3xl border border-[var(--a-rule)] bg-[var(--a-surface)] shadow-[var(--shadow-soft)]">
+            <picture>
+              <source media="(max-width: 1023px)" srcSet={BLANK_PIXEL} />
+              <source srcSet="/images/hero-shelf.webp" type="image/webp" />
+              <img
+                src="/images/shelf-supplements.jpg"
+                alt={
+                  isEs
+                    ? 'Estante de farmacia con Melatonina, Vitamina D3, Magnesio, Yodo y Atarax'
+                    : 'Pharmacy shelf stocked with Melatonin, Vitamin D3, Magnesium, Iodine and Atarax'
+                }
+                width={1152}
+                height={864}
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </picture>
+            <figcaption className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-2xl bg-white/92 px-3.5 py-2.5 text-sm backdrop-blur">
+              <span className="inline-flex items-center gap-2 font-semibold text-[var(--a-ink)]">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--a-leaf)]" />
+                {isEs ? 'Vitaminas y suplementos difíciles de hallar' : 'Hard-to-find vitamins & supplements'}
               </span>
-              <span className="font-num rounded-full bg-[var(--a-blue-soft)] px-2.5 py-0.5 font-semibold text-[var(--a-accent-text)]">
-                {isEs ? 'Radio 5 km' : '5 km radius'}
-              </span>
+              <span className="text-[var(--a-muted)]">{isEs ? 'Imagen de ejemplo' : 'Example image'}</span>
             </figcaption>
           </figure>
         </div>

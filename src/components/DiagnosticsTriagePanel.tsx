@@ -15,6 +15,7 @@ import {
 import { useAppState } from '@/context/AppStateContext';
 import { getPharmacyShortName, PHARMACY_NETWORK } from '@/lib/geo-delivery';
 import { UI_COPY } from '@/lib/i18n';
+import { FlowerMark } from './BloomField';
 import type { TriageResult } from '@/lib/triage-engine';
 
 interface Turn {
@@ -24,18 +25,19 @@ interface Turn {
   triage?: TriageResult;
 }
 
-const SCENARIO_CHIPS = {
+// Short, calm chip labels; the full sentence is what gets sent.
+const SCENARIO_CHIPS: Record<'es' | 'en', { label: string; query: string }[]> = {
   es: [
-    'Tengo fiebre, dolor de estómago y mucha diarrea',
-    'Ansiedad fuerte / ataque de pánico — ¿tienen Atarax?',
-    'Busco Melatonina, Vitamina D3, Magnesio o Yodo',
-    'Necesito crema antihemorroidal con envío discreto',
+    { label: 'Fiebre y diarrea', query: 'Tengo fiebre, dolor de estómago y mucha diarrea' },
+    { label: 'Ansiedad o pánico', query: 'Ansiedad fuerte / ataque de pánico — ¿tienen Atarax?' },
+    { label: 'Vitaminas y suplementos', query: 'Busco Melatonina, Vitamina D3, Magnesio o Yodo' },
+    { label: 'Crema antihemorroidal', query: 'Necesito crema antihemorroidal con envío discreto' },
   ],
   en: [
-    'I have a fever, stomach pain, and lots of diarrhea',
-    'Having a panic attack — do you have Atarax locally?',
-    'Looking for Melatonin, Vitamin D3, Magnesium, or Iodine',
-    'Need hemorrhoid cream delivered discreetly today',
+    { label: 'Fever & diarrhea', query: 'I have a fever, stomach pain, and lots of diarrhea' },
+    { label: 'Anxiety or panic', query: 'Having a panic attack — do you have Atarax locally?' },
+    { label: 'Vitamins & supplements', query: 'Looking for Melatonin, Vitamin D3, Magnesium, or Iodine' },
+    { label: 'Hemorrhoid cream', query: 'Need hemorrhoid cream delivered discreetly today' },
   ],
 };
 
@@ -142,137 +144,147 @@ export function DiagnosticsTriagePanel() {
   return (
     <section
       id="diagnostico"
-      className="border-b border-[var(--a-rule)] bg-[var(--a-surface)] py-8 sm:py-10"
+      className="border-b border-[var(--a-rule)] bg-[var(--a-surface)] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-blue-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-accent-text)]">
-              {isEs
-                ? 'Orientación preliminar y disponibilidad regional'
-                : 'Preliminary symptom guidance & regional stock'}
-            </span>
-            <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--a-ink)] sm:text-3xl">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <h2 className="font-display text-[1.75rem] font-semibold leading-tight text-[var(--a-ink)] sm:text-4xl">
               {copy.triageTitle}
             </h2>
-            <p className="mt-1.5 max-w-[65ch] text-base text-[var(--a-muted)]">
+            <p className="mt-2 max-w-[42ch] text-base leading-relaxed text-[var(--a-muted)]">
               {copy.triageSubtitle}
+            </p>
+            <p className="mt-4 flex items-start gap-2 text-sm text-[var(--a-ink)]">
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--a-danger)]"
+                aria-hidden="true"
+              />
+              <span>{copy.triageDisclaimer}</span>
             </p>
           </div>
 
-          <div className="inline-flex shrink-0 self-start rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] p-1">
-            <button
-              type="button"
-              onClick={() => setUserMode('patient')}
-              className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors ${
-                userMode === 'patient'
-                  ? 'bg-[var(--a-accent-fill)] text-white'
-                  : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
-              }`}
-            >
-              <User className="h-4 w-4" aria-hidden="true" />
-              <span>{copy.triagePatientMode}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setUserMode('doctor')}
-              className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors ${
-                userMode === 'doctor'
-                  ? 'bg-[var(--a-pink)] text-white'
-                  : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
-              }`}
-            >
-              <Stethoscope className="h-4 w-4" aria-hidden="true" />
-              <span>{copy.triageDoctorMode}</span>
-            </button>
+          <div className="lg:col-span-7">
+            <div className="rounded-3xl border border-[var(--a-rule)] bg-[var(--a-well)] p-4 shadow-[var(--shadow-soft)] sm:p-5">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submitQuery(input);
+                }}
+                className="flex flex-col gap-2.5 sm:flex-row"
+              >
+                <label htmlFor="triage-input" className="sr-only">
+                  {copy.triageTitle}
+                </label>
+                <input
+                  id="triage-input"
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={copy.triagePlaceholder}
+                  autoComplete="off"
+                  enterKeyHint="send"
+                  className="h-12 flex-1 rounded-2xl border border-[var(--a-rule-strong)] bg-[var(--a-bg)] px-4 text-base text-[var(--a-ink)] placeholder:text-[var(--a-muted)] focus:border-[var(--a-accent)] focus:bg-white focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={loading || !input.trim()}
+                  className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[var(--a-accent-fill)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>{copy.triageSend}</span>
+                </button>
+              </form>
+
+              <p className="mt-4 text-xs font-medium text-[var(--a-muted)]">
+                {isEs ? 'O elige una opción:' : 'Or tap one:'}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {SCENARIO_CHIPS[lang].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => submitQuery(chip.query)}
+                    disabled={loading}
+                    className="min-h-[44px] cursor-pointer rounded-full border border-[var(--a-rule)] bg-[var(--a-bg)] px-4 text-sm font-medium text-[var(--a-ink)] transition-colors hover:border-[var(--a-accent)] hover:bg-[var(--a-blue-soft)] disabled:opacity-50"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--a-rule)] pt-3">
+                <div
+                  role="group"
+                  aria-label={isEs ? 'Estoy consultando como' : "I'm asking as"}
+                  className="inline-flex items-center gap-1 text-xs"
+                >
+                  <span className="mr-1 text-[var(--a-muted)]">{isEs ? 'Soy:' : "I'm a:"}</span>
+                  {(
+                    [
+                      { id: 'patient', label: copy.triagePatientMode, icon: <User className="h-3.5 w-3.5" aria-hidden="true" /> },
+                      { id: 'doctor', label: copy.triageDoctorMode, icon: <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" /> },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      aria-pressed={userMode === m.id}
+                      onClick={() => setUserMode(m.id)}
+                      className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-3 font-semibold transition-colors ${
+                        userMode === m.id
+                          ? 'bg-[var(--a-blue-soft)] text-[var(--a-accent-text)]'
+                          : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
+                      }`}
+                    >
+                      {m.icon}
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    openWhatsAppSim({
+                      titleEs: 'Asistente por WhatsApp (Vista Demo)',
+                      titleEn: 'WhatsApp Assistant (Demo Preview)',
+                      customerMessageEs:
+                        'Hola, tengo fiebre y dolor de estómago en Santa Catarina Masahuat. ¿Qué tienen disponible para hoy?',
+                      customerMessageEn:
+                        'Hi, I have a fever and stomach pain in Santa Catarina Masahuat. What do you have in stock today?',
+                      botReplyEs:
+                        'Hola, soy el asistente de Farmacias Las Flores. Como orientación preliminar podría ser gastroenteritis viral o malestar estomacal. Tenemos Suero Oral ($0.60/sobre) y Bismuto ($1.75/blíster) en Santa Catarina y Salcoatitán. Si tienes fiebre >38.5°C o síntomas fuertes, acude a un médico.',
+                      botReplyEn:
+                        'Hi from Farmacias Las Flores. As a preliminary guide this could be viral gastroenteritis or food irritation. We have Oral Rehydration ($0.60/packet) & Bismuth ($1.75/blister) in Santa Catarina and Salcoatitán. If fever stays >38.5°C or severe, please see a doctor.',
+                      diegoNoteEs:
+                        'Soy Diego: nuestra moto pasa a las 4:00 PM con tarifa de $1.00 (menos de 5 km). ¿Te lo enviamos?',
+                      diegoNoteEn:
+                        'Diego here: our courier heads out at 4:00 PM for $1.00 (under 5 km). Want us to send it over?',
+                      includePdfCard: true,
+                    })
+                  }
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--a-leaf-text)] hover:underline"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>{isEs ? 'Prefiero WhatsApp' : 'Prefer WhatsApp?'}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {SCENARIO_CHIPS[lang].map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              onClick={() => submitQuery(chip)}
-              className="min-h-[44px] cursor-pointer rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-4 py-2 text-left text-xs font-medium text-[var(--a-ink)] transition-colors hover:border-[var(--a-accent)] hover:text-[var(--a-accent-text)]"
-            >
-              “{chip}”
-            </button>
-          ))}
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            submitQuery(input);
-          }}
-          className="mt-4 flex flex-col gap-2 sm:flex-row"
-        >
-          <label htmlFor="triage-input" className="sr-only">
-            {copy.triagePlaceholder}
-          </label>
-          <input
-            id="triage-input"
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={copy.triagePlaceholder}
-            className="h-12 flex-1 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-5 text-base text-[var(--a-ink)] placeholder:text-[var(--a-muted)] focus:border-[var(--a-accent)] focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={loading || !input.trim()}
-            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-accent-fill)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Send className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span>{copy.triageSend}</span>
-          </button>
-        </form>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--a-muted)]">
-          <p className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--a-yellow-ink)]" aria-hidden="true" />
-            <span>{copy.triageDisclaimer}</span>
-          </p>
-          <button
-            type="button"
-            onClick={() =>
-              openWhatsAppSim({
-                titleEs: 'Asistente por WhatsApp (Vista Demo)',
-                titleEn: 'WhatsApp Assistant (Demo Preview)',
-                customerMessageEs:
-                  'Hola, tengo fiebre y dolor de estómago en Santa Catarina Masahuat. ¿Qué tienen disponible para hoy?',
-                customerMessageEn:
-                  'Hi, I have a fever and stomach pain in Santa Catarina Masahuat. What do you have in stock today?',
-                botReplyEs:
-                  'Hola, soy el asistente de Farmacias Las Flores. Como orientación preliminar podría ser gastroenteritis viral o malestar estomacal. Tenemos Suero Oral ($0.60/sobre) y Bismuto ($1.75/blíster) en Santa Catarina y Salcoatitán. Si tienes fiebre >38.5°C o síntomas fuertes, acude a un médico.',
-                botReplyEn:
-                  'Hi from Farmacias Las Flores. As a preliminary guide this could be viral gastroenteritis or food irritation. We have Oral Rehydration ($0.60/packet) & Bismuth ($1.75/blister) in Santa Catarina and Salcoatitán. If fever stays >38.5°C or severe, please see a doctor.',
-                diegoNoteEs:
-                  'Soy Diego: nuestra moto pasa a las 4:00 PM con tarifa de $1.00 (menos de 5 km). ¿Te lo enviamos?',
-                diegoNoteEn:
-                  'Diego here: our courier heads out at 4:00 PM for $1.00 (under 5 km). Want us to send it over?',
-                includePdfCard: true,
-              })
-            }
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 font-semibold text-[var(--a-accent-text)] underline underline-offset-4 hover:text-[var(--a-pink-text)]"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>{isEs ? 'Ver cómo funcionaría en WhatsApp' : 'Preview how this works in WhatsApp'}</span>
-          </button>
-        </div>
-
         {turns.length > 0 ? (
-          <div className="mt-6 space-y-5 border-t border-[var(--a-rule)] pt-5">
+          <div className="mx-auto mt-8 max-w-3xl space-y-4" aria-live="polite">
             {turns.map((turn) => {
               if (turn.role === 'user') {
                 return (
                   <div key={turn.id} className="flex justify-end">
-                    <div className="max-w-xl rounded-2xl rounded-tr-sm bg-[var(--a-accent-fill)] px-4 py-3 text-sm text-white">
+                    <div className="max-w-xl rounded-2xl rounded-tr-md bg-[var(--a-accent-fill)] px-4 py-3 text-[15px] text-white">
                       {turn.text}
                     </div>
                   </div>
@@ -287,20 +299,20 @@ export function DiagnosticsTriagePanel() {
               return (
                 <div
                   key={turn.id}
-                  className="rounded-2xl border border-[var(--a-rule)] bg-[var(--a-well)] p-4 sm:p-6"
+                  className="rounded-3xl border border-[var(--a-rule)] bg-[var(--a-well)] p-4 shadow-[var(--shadow-soft)] sm:p-6"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--a-rule)] pb-3">
-                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--a-accent-text)]">
-                      <CheckCircle2 className="h-4 w-4 text-[var(--a-pink)]" aria-hidden="true" />
-                      {isEs ? 'Respuesta Farmacias Las Flores' : 'Farmacias Las Flores Assistant'}
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--a-ink)]">
+                      <FlowerMark size={26} />
+                      {isEs ? 'Asistente Las Flores' : 'Las Flores assistant'}
                     </span>
                     {triage ? (
-                      <span className="rounded-full bg-[var(--a-yellow-soft)] px-3 py-0.5 text-xs font-semibold text-[var(--a-yellow-ink)]">
+                      <span className="text-xs text-[var(--a-muted)]">
                         {triage.mode === 'gemini'
-                          ? `Gemini Live · ${triage.model || 'flash'}`
+                          ? isEs ? 'Respuesta con IA' : 'AI-assisted'
                           : isEs
-                            ? 'Motor Local Verificado'
-                            : 'Verified Local Engine'}
+                            ? 'Respuesta guiada'
+                            : 'Guided answer'}
                       </span>
                     ) : null}
                   </div>
@@ -312,7 +324,7 @@ export function DiagnosticsTriagePanel() {
                   {triage ? (
                     <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[var(--a-rule)] pt-4 md:grid-cols-2">
                       <div>
-                        <h3 className="text-sm font-semibold text-[var(--a-accent-text)]">
+                        <h3 className="text-sm font-semibold text-[var(--a-ink)]">
                           {copy.possibleCausesLabel}
                         </h3>
                         <ul className="mt-2 space-y-1.5 text-sm text-[var(--a-ink)]">
@@ -320,7 +332,7 @@ export function DiagnosticsTriagePanel() {
                             <li key={cause} className="flex items-start gap-2">
                               <span
                                 aria-hidden="true"
-                                className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[var(--a-yellow)] ring-1 ring-[var(--a-yellow-border)]"
+                                className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[var(--a-accent)]"
                               />
                               <span>{cause}</span>
                             </li>
@@ -328,7 +340,7 @@ export function DiagnosticsTriagePanel() {
                         </ul>
                       </div>
 
-                      <div className="rounded-xl border border-[var(--a-danger)]/20 bg-[var(--a-danger-surface)] p-3.5">
+                      <div className="rounded-2xl bg-[var(--a-danger-surface)] p-4">
                         <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[var(--a-danger)]">
                           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                           {copy.redFlagLabel}
@@ -343,13 +355,14 @@ export function DiagnosticsTriagePanel() {
                   {matchedProducts.length > 0 ? (
                     <div className="mt-5 border-t border-[var(--a-rule)] pt-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-[var(--a-accent-text)]">
+                        <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--a-leaf-text)]">
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                           {copy.matchedStockLabel}
                         </h3>
                         <button
                           type="button"
                           onClick={() => openSpecialOrder('')}
-                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--a-pink-text)] underline underline-offset-4"
+                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--a-accent-text)] hover:underline"
                         >
                           <PackageSearch className="h-4 w-4" aria-hidden="true" />
                           <span>
@@ -395,8 +408,8 @@ export function DiagnosticsTriagePanel() {
                                 >
                                   <Plus className="h-4 w-4" aria-hidden="true" />
                                   <span className="font-num">
-                                    {isEs ? 'Pedir Blíster' : 'Order Blister'} ($
-                                    {prod.priceBlister.toFixed(2)})
+                                    {isEs ? 'Blíster' : 'Blister'} · $
+                                    {prod.priceBlister.toFixed(2)}
                                   </span>
                                 </button>
                                 <button
@@ -407,7 +420,7 @@ export function DiagnosticsTriagePanel() {
                                   }}
                                   className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-surface)] px-3.5 text-xs font-semibold text-[var(--a-ink)] hover:border-[var(--a-accent)]"
                                 >
-                                  <span>{isEs ? 'Envío $1/$2' : 'Deliver $1/$2'}</span>
+                                  <span>{isEs ? 'Pedir y enviar' : 'Add & deliver'}</span>
                                 </button>
                               </div>
                             </div>

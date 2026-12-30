@@ -280,7 +280,7 @@ export function MobileShelfImsView() {
 
           <div className="flex flex-col items-start gap-2 rounded-2xl border border-[var(--a-rule)] bg-[var(--a-surface)] p-3.5 md:items-end">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="inline-flex items-center gap-1.5 text-[var(--a-pink-text)]">
+              <span className="inline-flex items-center gap-1.5 text-[var(--a-leaf-text)]">
                 <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                 {isEs ? 'IMS bilingüe ($10/mes · abierto)' : 'Bilingual IMS ($10/mo · open)'}
               </span>
@@ -305,7 +305,7 @@ export function MobileShelfImsView() {
         {/* Mobile Smartphone Camera Upload Card */}
         <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[var(--a-accent)]/25 bg-[var(--a-blue-soft)]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--a-pink)] text-white">
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--a-leaf)] text-white">
               <Camera className="h-6 w-6" aria-hidden="true" />
             </span>
             <div>
@@ -587,7 +587,7 @@ export function MobileShelfImsView() {
               })}
             </div>
 
-            <div className="relative mt-4 overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#1E242B]">
+            <div className="relative mt-4 overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#16202C]">
               <img
                 src={activePhotoUrl}
                 alt={isEs ? 'Vista previa del estante escaneado' : 'Scanned pharmacy shelf preview'}
@@ -602,9 +602,9 @@ export function MobileShelfImsView() {
                     width: `${det.boxCoords.wPct}%`,
                     height: `${det.boxCoords.hPct}%`,
                   }}
-                  className="pointer-events-none absolute rounded-md border-2 border-[#E6C77E] bg-[#1F4E78]/25"
+                  className="pointer-events-none absolute rounded-md border-2 border-[#F5C235] bg-[#1A5FD6]/25"
                 >
-                  <span className="font-num inline-block max-w-full truncate rounded-br bg-[#1F4E78] px-1.5 py-0.5 text-xs font-bold text-white">
+                  <span className="font-num inline-block max-w-full truncate rounded-br bg-[#1A5FD6] px-1.5 py-0.5 text-xs font-bold text-white">
                     #{idx + 1} · {Math.round(det.confidence * 100)}%
                   </span>
                 </div>
@@ -734,7 +734,7 @@ export function MobileShelfImsView() {
                       publishDetectedItems(detectedItems, 'shelf-photo-ai');
                       setActiveTab('store');
                     }}
-                    className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-pink)] px-5 text-sm font-semibold text-white hover:bg-[var(--a-pink-hover)]"
+                    className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-leaf)] px-5 text-sm font-semibold text-white hover:bg-[var(--a-leaf-hover)]"
                   >
                     <span>
                       {isEs
@@ -750,7 +750,7 @@ export function MobileShelfImsView() {
 
         {/* PART C: Regional Best-Sellers & Zero Inventory Carry Risk */}
         <div className="mt-12 border-t border-[var(--a-rule)] pt-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-pink-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-pink-text)]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-leaf-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-leaf-text)]">
             <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {isEs
@@ -786,8 +786,8 @@ export function MobileShelfImsView() {
               ))}
             </div>
 
-            <div className="rounded-2xl border border-[var(--a-pink)]/20 bg-[var(--a-pink-soft)]/55 p-4 lg:col-span-5">
-              <p className="flex items-center gap-2 text-sm font-bold text-[var(--a-pink-text)]">
+            <div className="rounded-2xl border border-[var(--a-leaf)]/20 bg-[var(--a-leaf-soft)]/55 p-4 lg:col-span-5">
+              <p className="flex items-center gap-2 text-sm font-bold text-[var(--a-leaf-text)]">
                 <PackageSearch className="h-4 w-4" aria-hidden="true" />
                 <span>
                   {isEs
@@ -805,7 +805,7 @@ export function MobileShelfImsView() {
                       <p className="text-sm font-semibold text-[var(--a-ink)]">
                         {isEs ? so.medicineEs : so.medicineEn}
                       </p>
-                      <span className="font-num shrink-0 rounded-full bg-[var(--a-pink)] px-2 py-0.5 text-xs font-bold text-white">
+                      <span className="font-num shrink-0 rounded-full bg-[var(--a-leaf)] px-2 py-0.5 text-xs font-bold text-white">
                         ~${so.estimatedPriceUsd}
                       </span>
                     </div>
@@ -904,7 +904,7 @@ export function MobileShelfImsView() {
                   <button
                     type="button"
                     onClick={() => publishDetectedItems(sheetRows, 'spreadsheet-import')}
-                    className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-pink)] px-4 text-xs font-semibold text-white"
+                    className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-leaf)] px-4 text-xs font-semibold text-white"
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     <span>{isEs ? 'Importar a Supabase' : 'Import to Supabase'}</span>

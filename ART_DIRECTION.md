@@ -1,14 +1,15 @@
-# ART_DIRECTION.md — Farmacias Las Flores (`❀`)
+# ART_DIRECTION.md — Farmacias Las Flores
 
-> **Thesis.** `colonhyphenbracket.pink` is *print* (Guy Billout). `asterisk.pipes.pink` is *watercolor* (Jean-Michel Folon). `semi.colonhyphenbracket.pink` is *Sunlit Film & Prism Light*. **Farmacias Las Flores (`❀`)** is **Botanical Herbarium Watercolor × Neighborhood Apothecary Truth**: warm volcanic highland washes composited via `mix-blend-mode: multiply` over Warm Sandstone (`#E8E2D5`), paired with authentic Salvadoran pharmacy shelf photography.
+> **Thesis.** `colonhyphenbracket.pink` is *print*. `asterisk.pipes.pink` is *watercolor calm* (slow 8s glows, scroll-driven edge fades). `semi.colonhyphenbracket.pink` is *sunlit film* (drifting light leaks, dapple). **Farmacias Las Flores** is **Cuscatlán Daylight**: the cobalt, white, gold and green of the Salvadoran flag and its wreath, laid over clean clinical white, with flowers that bloom once and then let you rest.
 
 ---
 
-## 1. Visual Architecture
+## 1. Who we design for
 
-1. **Threshold Hero Plate (`hero-watercolor-ruta.png`)**:
-   - Painted on pure white paper and glazed directly into Warm Sandstone via `mix-blend-mode: multiply` (`.wc-glaze`) so the pigment feels soaked into archival apothecary paper rather than boxed inside a generic SaaS hero rectangle.
-2. **Real-World Shelf Photography (`shelf-supplements.png`, `shelf-otc-gastro.png`, `shelf-blisters-notebook.png`)**:
-   - Shows pharmacy owners immediately that no desktop PC or barcode gun is required: snap a smartphone photo of organized shelves or a handwritten ledger, review the extracted structured inventory on your phone in seconds, and join the regional network.
-3. **Calm, Trustworthy Medical Dignity**:
-   - Patients searching late at night for fever/diarrhea guidance, anxiety relief (Atarax), or discreet personal care (hemorrhoid cream) encounter warm paper, clear typography (`>= 16px`), compassionate honesty, and zero alarmist clutter.
+Someone in Salcoatitán, Juayúa or Ataco who feels unwell, may be on a cheap Android phone with patchy data, and would rather be on WhatsApp. Every screen should answer "what do I do next?" in one glance, with as few words as possible.
+
+## 2. Visual architecture
+
+1. **Blooms, not bouquets.** The floral identity lives in small, pale, geometric five-petal blooms (maquilishuat / izote silhouettes) tucked into corners and the logo mark — never full watercolor wreaths, which read as a greeting card.
+2. **Photography for trust.** The desktop hero uses pharmacy-shelf photography. The current shelf images are generated stand-ins; replace them with photos of Diego's real shelves as soon as possible (same crop: 4:3, eye-level, shelf labels legible).
+3. **Calm medical dignity.** White space, one action color, plain-language headings ("How are you feeling?"), visible emergency guidance (911), and discreet-care cues for sensitive purchases.

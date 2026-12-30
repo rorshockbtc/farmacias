@@ -255,7 +255,7 @@ export function GpsMonteCarloView() {
 
         {/* Live Special Orders Queue Managed by Diego (Supabase public.special_orders) */}
         <div className="mt-8 border-b border-[var(--a-rule)] pb-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-pink-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-pink-text)]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--a-leaf-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-leaf-text)]">
             <PackageSearch className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {isEs
@@ -312,7 +312,7 @@ export function GpsMonteCarloView() {
                           onClick={() => advanceSpecialOrderStatus(req.id, st.id)}
                           className={`h-11 cursor-pointer rounded-full px-2.5 text-xs font-semibold transition-colors ${
                             active
-                              ? 'bg-[var(--a-pink)] text-white'
+                              ? 'bg-[var(--a-leaf)] text-white'
                               : 'border border-[var(--a-rule)] bg-[var(--a-surface)] text-[var(--a-muted)] hover:text-[var(--a-ink)]'
                           }`}
                         >
@@ -368,7 +368,7 @@ export function GpsMonteCarloView() {
                   onClick={() => setRoutingMode('salcoatitan-flagship')}
                   className={`h-11 cursor-pointer rounded-full px-3.5 text-xs font-semibold transition-colors ${
                     routingMode === 'salcoatitan-flagship'
-                      ? 'bg-[#1E242B] text-white'
+                      ? 'bg-[#16202C] text-white'
                       : 'text-[var(--a-muted)]'
                   }`}
                 >
@@ -380,7 +380,7 @@ export function GpsMonteCarloView() {
                 <button
                   type="button"
                   onClick={() => setPlayingDay((p) => !p)}
-                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-pink)] px-4 text-xs font-semibold text-white hover:bg-[var(--a-pink-hover)]"
+                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-leaf)] px-4 text-xs font-semibold text-white hover:bg-[var(--a-leaf-hover)]"
                 >
                   {playingDay ? (
                     <Square className="h-3.5 w-3.5" aria-hidden="true" />
@@ -409,7 +409,7 @@ export function GpsMonteCarloView() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#F7F3EB]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#FBFBF8]">
               <svg
                 viewBox="0 0 640 420"
                 role="img"
@@ -423,25 +423,25 @@ export function GpsMonteCarloView() {
               >
                 <defs>
                   <linearGradient id="westLandMuted" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#F4EBD4" stopOpacity="0.55" />
-                    <stop offset="100%" stopColor="#E6EEF5" stopOpacity="0.55" />
+                    <stop offset="0%" stopColor="#FFF4CC" stopOpacity="0.55" />
+                    <stop offset="100%" stopColor="#E7EFFC" stopOpacity="0.55" />
                   </linearGradient>
                 </defs>
-                <rect width="640" height="420" fill="#F7F3EB" />
+                <rect width="640" height="420" fill="#FBFBF8" />
                 <rect width="640" height="420" fill="url(#westLandMuted)" />
 
                 <path
                   d="M 0 330 Q 170 375, 340 390 L 640 410 L 640 420 L 0 420 Z"
-                  fill="#CEDEEB"
+                  fill="#CFE2FB"
                 />
-                <text x="26" y="404" fill="#1B446A" fontSize="12" fontWeight="600">
+                <text x="26" y="404" fill="#1552C4" fontSize="12" fontWeight="600">
                   {isEs ? 'Océano Pacífico · Costa Occidental (Acajutla)' : 'Pacific Coast · Acajutla Coastal Strip'}
                 </text>
 
                 <path
                   d="M 135 375 L 295 275 L 325 182 L 245 162 L 104 148 L 108 104 L 366 47 L 558 41"
                   fill="none"
-                  stroke="#C89B42"
+                  stroke="#E0A800"
                   strokeOpacity="0.65"
                   strokeWidth="3"
                   strokeDasharray="6 5"
@@ -460,7 +460,7 @@ export function GpsMonteCarloView() {
                       cy={pt.y}
                       r={radius5kmPx}
                       fill={isMain ? 'rgba(31, 78, 120, 0.10)' : 'rgba(200, 155, 66, 0.08)'}
-                      stroke={isMain ? '#1F4E78' : '#C89B42'}
+                      stroke={isMain ? '#1A5FD6' : '#E0A800'}
                       strokeOpacity={isMain ? '0.55' : '0.35'}
                       strokeWidth={isMain ? '1.8' : '1.1'}
                       strokeDasharray="4 4"
@@ -473,7 +473,7 @@ export function GpsMonteCarloView() {
                   y1={originSvg.y}
                   x2={destSvg.x}
                   y2={destSvg.y}
-                  stroke="#A63A62"
+                  stroke="#147A55"
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
@@ -488,7 +488,7 @@ export function GpsMonteCarloView() {
                         cx={pt.x}
                         cy={pt.y}
                         r={isMain ? 9 : isWholesale ? 7.5 : 5.5}
-                        fill={isMain ? '#A63A62' : isWholesale ? '#C89B42' : '#1F4E78'}
+                        fill={isMain ? '#147A55' : isWholesale ? '#E0A800' : '#1A5FD6'}
                         stroke="#FCFBF8"
                         strokeWidth="2"
                       />
@@ -496,7 +496,7 @@ export function GpsMonteCarloView() {
                         x={pt.x}
                         y={pt.y - 12}
                         textAnchor="middle"
-                        fill="#1E242B"
+                        fill="#16202C"
                         fontSize="11.5"
                         fontWeight={isMain || isWholesale ? '700' : '600'}
                       >
@@ -507,8 +507,8 @@ export function GpsMonteCarloView() {
                 })}
 
                 <g>
-                  <circle cx={destSvg.x} cy={destSvg.y} r="12" fill="#A63A62" fillOpacity="0.22" />
-                  <circle cx={destSvg.x} cy={destSvg.y} r="5.5" fill="#A63A62" stroke="#FFFFFF" strokeWidth="2" />
+                  <circle cx={destSvg.x} cy={destSvg.y} r="12" fill="#147A55" fillOpacity="0.22" />
+                  <circle cx={destSvg.x} cy={destSvg.y} r="5.5" fill="#147A55" stroke="#FFFFFF" strokeWidth="2" />
                 </g>
               </svg>
 
@@ -535,7 +535,7 @@ export function GpsMonteCarloView() {
             <div className="rounded-2xl border border-[var(--a-rule)] bg-[var(--a-well)] p-5">
               <div className="flex items-center justify-between gap-2 border-b border-[var(--a-rule)] pb-3">
                 <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--a-accent-text)]">
-                  <Bike className="h-4 w-4 text-[var(--a-pink)]" aria-hidden="true" />
+                  <Bike className="h-4 w-4 text-[var(--a-leaf)]" aria-hidden="true" />
                   {playingDay
                     ? `${isEs ? 'Pedido en vivo' : 'Live Order'} · ${activeOrder.timeLabel}`
                     : isEs
@@ -571,8 +571,8 @@ export function GpsMonteCarloView() {
                 </div>
 
                 {playingDay ? (
-                  <div className="rounded-xl bg-[var(--a-pink-soft)]/70 p-3">
-                    <dt className="text-xs font-semibold text-[var(--a-pink-text)]">
+                  <div className="rounded-xl bg-[var(--a-leaf-soft)]/70 p-3">
+                    <dt className="text-xs font-semibold text-[var(--a-leaf-text)]">
                       {activeOrder.isSpecialOrder
                         ? isEs
                           ? 'Encargo Especial (Cero capital inmovilizado)'
@@ -623,7 +623,7 @@ export function GpsMonteCarloView() {
                     }}
                     className="inline-flex h-11 cursor-pointer items-center gap-1 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-3 text-xs font-medium text-[var(--a-ink)] hover:border-[var(--a-accent)] hover:text-[var(--a-accent-text)]"
                   >
-                    <MapPin className="h-3.5 w-3.5 text-[var(--a-pink)]" aria-hidden="true" />
+                    <MapPin className="h-3.5 w-3.5 text-[var(--a-leaf)]" aria-hidden="true" />
                     <span>{getDestName(dest, lang).split(' (')[0]}</span>
                   </button>
                 ))}
@@ -744,10 +744,10 @@ export function GpsMonteCarloView() {
                   </dd>
                 </div>
                 <div className="border-l border-[var(--a-rule)] pl-3">
-                  <dt className="text-xs font-semibold text-[var(--a-pink-text)]">
+                  <dt className="text-xs font-semibold text-[var(--a-leaf-text)]">
                     {isEs ? 'Temporada Alta (P90)' : 'Peak Season (P90)'}
                   </dt>
-                  <dd className="font-num mt-1 text-xl font-bold text-[var(--a-pink-text)] sm:text-2xl">
+                  <dd className="font-num mt-1 text-xl font-bold text-[var(--a-leaf-text)] sm:text-2xl">
                     ${mcResult.p90MonthlyEarningsUsd.toLocaleString()}
                   </dd>
                 </div>
@@ -779,7 +779,7 @@ export function GpsMonteCarloView() {
                             style={{ height: `${heightPct}%` }}
                             className={`w-full rounded-t-md transition-all ${
                               isMedianBand
-                                ? 'bg-[var(--a-pink)]'
+                                ? 'bg-[var(--a-leaf)]'
                                 : 'bg-[var(--a-accent)]/35 hover:bg-[var(--a-accent)]'
                             }`}
                             title={`${bucket.rangeLabel}: ${bucket.pct}%`}
@@ -803,7 +803,7 @@ export function GpsMonteCarloView() {
                     ${mcResult.expectedSaasRevenueUsd}/{isEs ? 'mes' : 'mo'}
                   </dd>
                 </div>
-                <div className="border-l-4 border-[var(--a-pink)] pl-3">
+                <div className="border-l-4 border-[var(--a-leaf)] pl-3">
                   <dt className="text-xs text-[var(--a-muted)]">
                     {isEs ? 'Enrutamiento ($1)' : 'Routing ($1/ord)'}
                   </dt>
@@ -853,7 +853,7 @@ export function GpsMonteCarloView() {
               },
               {
                 price: '$100',
-                border: 'border-[var(--a-pink)]',
+                border: 'border-[var(--a-leaf)]',
                 unit: isEs ? '/ mes (o 10% utilidad)' : '/ mo (or 10% share)',
                 title: isEs ? 'Hub Distribuidor' : 'Regional Hub Pro',
                 desc: isEs

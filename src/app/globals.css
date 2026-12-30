@@ -1,57 +1,68 @@
 @import "tailwindcss";
 @import "accent-ui/styles.css";
 
+/* Registered so the scroll-driven edge fades interpolate smoothly (Asterisk tablist technique) */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 :root {
-  /* Accént 3.0 — Pressed-Flower Botanical Apothecary & Salvadoran Añil Indigo */
-  --a-bg: #F7F3EB;
-  --a-surface: #EFE9DD;
-  --a-card: #EFE9DD;
-  --a-well: #FCFBF8;
-  --a-ink: #1E242B;
-  --a-muted: #525B66;
-  --a-rule: rgba(30, 36, 43, 0.12);
+  /* Accént 3.0 — "Cuscatlán Daylight": El Salvador flag cobalt + sun gold + wreath green on clean clinical white */
+  --a-bg: #FBFBF8;
+  --a-surface: #EEF4FC;
+  --a-card: #FFFFFF;
+  --a-well: #FFFFFF;
+  --a-ink: #16202C;
+  --a-muted: #56606E;
+  --a-rule: rgba(22, 32, 44, 0.1);
+  --a-rule-strong: rgba(22, 32, 44, 0.18);
 
-  /* Historic Salvadoran Añil Indigo — Single Primary Focus (WCAG AAA 8.4:1 with #FFFFFF) */
-  --a-accent: #1F4E78;
-  --a-accent-fill: #1F4E78;
-  --a-accent-fill-hover: #163A59;
+  /* Flag Cobalt — the single primary action color (5.75:1 with #FFFFFF) */
+  --a-accent: #1A5FD6;
+  --a-accent-fill: #1A5FD6;
+  --a-accent-fill-hover: #1450BF;
   --a-accent-fg: #FFFFFF;
-  --a-accent-text: #1B446A;
-  --a-blue-soft: #E6EEF5;
+  --a-accent-text: #1552C4;
+  --a-blue-soft: #E7EFFC;
+  --a-sky: #CFE2FB;
 
-  /* Pressed Marigold / Flor de Izote Ochre — Warm Floral Highlight (never harsh yellow) */
-  --a-yellow: #E6C77E;
-  --a-yellow-soft: #F4EBD4;
-  --a-yellow-border: #D2B36B;
-  --a-yellow-ink: #5C4312;
+  /* Sun Gold — highlights and markers only, always with dark ink (9.9:1) */
+  --a-yellow: #F5C235;
+  --a-yellow-soft: #FFF4CC;
+  --a-yellow-border: #E8BF45;
+  --a-yellow-ink: #6B4D00;
 
-  /* Dusty Bougainvillea / Hibiscus Rose — Quiet Floral Accent (WCAG AA 5.8:1 with #FFFFFF) */
-  --a-pink: #A63A62;
-  --a-pink-hover: #8A2E50;
-  --a-pink-text: #84294B;
-  --a-pink-soft: #F4E6EC;
+  /* Wreath Green — availability, delivery, success (5.32:1 with #FFFFFF) */
+  --a-leaf: #147A55;
+  --a-leaf-hover: #0F6345;
+  --a-leaf-text: #11684A;
+  --a-leaf-soft: #E6F4EC;
+  --a-sage: #147A55;
+  --a-sage-soft: #E6F4EC;
 
-  /* Calm Sage Live-DB Indicator & Clinical Sky */
-  --a-sage: #2F6F55;
-  --a-sage-soft: #E4F0EA;
-  --a-sky: #2D6B8E;
-  --a-sky-fg: #FFFFFF;
-  --a-sky-surface: #E3EFF5;
-  --a-sky-ink: #173B4F;
-
-  --a-danger: #9B2C2C;
-  --a-danger-surface: #FBEAEA;
+  --a-danger: #B42318;
+  --a-danger-surface: #FEF1EF;
 
   --a-radius-cta: 9999px;
   --target-size: 44px;
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bloom: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-soft: 0 1px 2px rgba(22, 32, 44, 0.04), 0 4px 16px rgba(22, 32, 44, 0.05);
 }
 
 @theme inline {
   --color-background: var(--a-bg);
   --color-foreground: var(--a-ink);
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mark: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -71,7 +82,7 @@
   }
 
   html {
-    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    scroll-padding-top: calc(7rem + env(safe-area-inset-top, 0px));
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -124,11 +135,15 @@
 }
 
 .font-display {
-  font-family: var(--font-fraunces), Georgia, serif;
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
 }
 
+/* Editorial voice now rides the clinical sans — no faux italics, no greeting-card serif */
 .font-editorial {
-  font-family: var(--font-newsreader), Georgia, serif;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-style: normal;
 }
 
 .font-mark {
@@ -144,6 +159,156 @@
   mix-blend-mode: multiply;
 }
 
+/* ───────────────────────── Bloom field (Semi light-leak × Asterisk calm) ─────────────────────────
+   Flowers unfold once on load, petal by petal, then hold perfectly still so nothing keeps moving
+   next to someone who feels unwell (no persistent motion → no pause control needed, WCAG 2.2.2). */
+
+.bloom-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bloom-leak {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  opacity: 0.55;
+}
+
+.bloom {
+  position: absolute;
+  overflow: visible;
+}
+
+.bloom .petal {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: rotate(var(--r, 0deg));
+}
+
+.bloom .core {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bloom-leak {
+    animation: leak-arrive 2.6s var(--ease-editorial) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  .bloom .petal {
+    animation: petal-unfold 1.5s var(--ease-bloom) both;
+    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 85ms);
+  }
+
+  .bloom .core {
+    animation: core-open 0.9s var(--ease-bloom) both;
+    animation-delay: calc(var(--d, 0ms) + 520ms);
+  }
+
+  .bloom-mark .petal {
+    animation-duration: 1.1s;
+  }
+}
+
+@keyframes petal-unfold {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--r, 0deg) - 55deg)) scale(0.12);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg)) scale(1);
+  }
+}
+
+@keyframes core-open {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes leak-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+}
+
+/* Quiet lift on tappable task rows (color + shadow only; spatial nudge only when motion is welcome) */
+.task-row {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.task-row:hover {
+  box-shadow: var(--shadow-soft);
+}
+
+.task-row .task-arrow {
+  transition: transform 0.25s var(--ease-editorial);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .task-row:hover .task-arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* ───────────── Horizontal chip scroller with scroll-driven edge fades (Asterisk tablist) ───────────── */
+.chip-scroller {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 2rem;
+  --fade-size: 2rem;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: chip-fade-start linear both, chip-fade-end linear both;
+  /* The minifier expands the shorthand with an explicit 0s duration, which pins scroll-driven
+     animations to their end state. Scroll timelines need `auto`. */
+  animation-duration: auto;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+
+.chip-scroller > * {
+  flex-shrink: 0;
+}
+
+@keyframes chip-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes chip-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
 dialog.flf-dialog {
   padding: 0;
   border: 1px solid var(--a-rule);
@@ -154,7 +319,7 @@ dialog.flf-dialog {
   width: min(94vw, 780px);
   max-height: min(90dvh, 880px);
   margin: auto;
-  box-shadow: 0 24px 64px rgba(30, 36, 43, 0.22);
+  box-shadow: 0 24px 64px rgba(22, 32, 44, 0.2);
   overflow: hidden;
 }
 
@@ -168,7 +333,7 @@ dialog.flf-dialog:modal {
 }
 
 dialog.flf-dialog::backdrop {
-  background: rgba(30, 36, 43, 0.54);
+  background: rgba(22, 32, 44, 0.5);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -177,7 +342,7 @@ dialog.flf-dialog::backdrop {
 @media print {
   body {
     background: #FFFFFF !important;
-    color: #1E242B !important;
+    color: #16202C !important;
   }
 
   .no-print {

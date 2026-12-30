@@ -192,7 +192,7 @@ export function SpecialOrderDialog() {
             </p>
             <p className="mt-2 text-sm text-[var(--a-ink)]">
               <strong>{submitted.medicineEn}</strong> ·{' '}
-              <span className="font-num font-semibold text-[var(--a-pink-text)]">
+              <span className="font-num font-semibold text-[var(--a-leaf-text)]">
                 ~${submitted.estimatedPriceUsd} USD
               </span>
             </p>
@@ -224,7 +224,7 @@ export function SpecialOrderDialog() {
                 diegoNoteEn: `Hey, Diego here in Salcoatitán. I can reserve this on today’s regional relay so you don’t need a bus ride. Want to confirm with USD or Bitcoin?`,
               });
             }}
-            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-pink)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-pink-hover)]"
+            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-leaf)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-leaf-hover)]"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -330,7 +330,7 @@ export function SpecialOrderDialog() {
               </div>
 
               {/* Tap-to-drop Western El Salvador Mini Pin Map */}
-              <div className="overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[#F7F3EA]">
+              <div className="overflow-hidden rounded-xl border border-[var(--a-rule)] bg-[#FBFBF8]">
                 <svg
                   viewBox="0 0 320 180"
                   onClick={handleMiniMapClick}
@@ -338,22 +338,22 @@ export function SpecialOrderDialog() {
                   aria-label={isEs ? 'Toca para colocar tu pin en Occidente' : 'Tap to drop your pin in Western El Salvador'}
                   className="h-36 w-full cursor-crosshair"
                 >
-                  <rect width="320" height="180" fill="#F5F0E6" />
-                  <path d="M 0 138 Q 140 165, 320 148 L 320 180 L 0 180 Z" fill="#CEDEEB" />
-                  <text x="16" y="168" fontSize="11" fill="#1B446A" fontWeight="600">
+                  <rect width="320" height="180" fill="#EEF4FC" />
+                  <path d="M 0 138 Q 140 165, 320 148 L 320 180 L 0 180 Z" fill="#CFE2FB" />
+                  <text x="16" y="168" fontSize="11" fill="#1552C4" fontWeight="600">
                     {isEs ? 'Costa Occidental · Acajutla' : 'Pacific Coast · Acajutla'}
                   </text>
-                  <text x="225" y="28" fontSize="11" fill="#1E242B" fontWeight="600">
+                  <text x="225" y="28" fontSize="11" fill="#16202C" fontWeight="600">
                     Santa Ana
                   </text>
-                  <text x="140" y="88" fontSize="11" fill="#1F4E78" fontWeight="700">
+                  <text x="140" y="88" fontSize="11" fill="#1A5FD6" fontWeight="700">
                     Salcoatitán
                   </text>
-                  <text x="40" y="64" fontSize="11" fill="#1E242B" fontWeight="600">
+                  <text x="40" y="64" fontSize="11" fill="#16202C" fontWeight="600">
                     Ataco / Ahuachapán
                   </text>
-                  <circle cx={pinPt.x} cy={pinPt.y} r="10" fill="#A63A62" fillOpacity="0.24" />
-                  <circle cx={pinPt.x} cy={pinPt.y} r="5.5" fill="#A63A62" stroke="#FFFFFF" strokeWidth="2" />
+                  <circle cx={pinPt.x} cy={pinPt.y} r="10" fill="#147A55" fillOpacity="0.24" />
+                  <circle cx={pinPt.x} cy={pinPt.y} r="5.5" fill="#147A55" stroke="#FFFFFF" strokeWidth="2" />
                 </svg>
               </div>
             </div>
@@ -395,7 +395,7 @@ export function SpecialOrderDialog() {
 
           <button
             type="submit"
-            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-pink)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-pink-hover)]"
+            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--a-leaf)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--a-leaf-hover)]"
           >
             <PackageSearch className="h-4 w-4" aria-hidden="true" />
             <span>

@@ -1,17 +1,10 @@
 'use client';
 
 import React from 'react';
-import {
-  Camera,
-  Database,
-  FileText,
-  Network,
-  ShoppingBag,
-  Stethoscope,
-  Store,
-} from 'lucide-react';
+import { Camera, FileText, Network, ShoppingBag, Stethoscope, Store } from 'lucide-react';
 import { useAppState, type ActiveTab } from '@/context/AppStateContext';
 import { UI_COPY } from '@/lib/i18n';
+import { FlowerMark } from './BloomField';
 
 export function SiteHeader() {
   const {
@@ -56,24 +49,19 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="no-print sticky top-0 z-40 w-full border-b border-[var(--a-rule)] bg-[var(--a-bg)]/95 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 w-full border-b border-[var(--a-rule)] bg-[var(--a-well)]/92 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6">
         <button
           type="button"
           onClick={() => setActiveTab('store')}
           className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
         >
-          <span
-            aria-hidden="true"
-            className="font-mark inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--a-pink)] text-lg font-extrabold text-white"
-          >
-            ❀
-          </span>
+          <FlowerMark size={36} />
           <span className="min-w-0 leading-tight">
-            <span className="font-display block text-base font-semibold tracking-tight text-[var(--a-ink)] sm:hidden whitespace-nowrap">
+            <span className="font-display block whitespace-nowrap text-[17px] font-semibold text-[var(--a-ink)] sm:hidden">
               Las Flores
             </span>
-            <span className="font-display hidden truncate text-lg font-semibold tracking-tight text-[var(--a-ink)] sm:block">
+            <span className="font-display hidden truncate text-lg font-semibold text-[var(--a-ink)] sm:block">
               Farmacias Las Flores
             </span>
             <span className="hidden truncate text-xs text-[var(--a-muted)] sm:block">
@@ -83,109 +71,104 @@ export function SiteHeader() {
         </button>
 
         <div className="flex shrink-0 items-center gap-2">
-          {/* Subtle Live Supabase DB status pill on sm+ */}
           {dbConnected ? (
             <span
               title="Supabase Postgres + Storage connected"
-              className="hidden items-center gap-1.5 rounded-full bg-[var(--a-sage-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-sage)] md:inline-flex"
+              className="hidden items-center gap-1.5 rounded-full bg-[var(--a-leaf-soft)] px-3 py-1 text-xs font-semibold text-[var(--a-leaf-text)] md:inline-flex"
             >
-              <Database className="h-3.5 w-3.5" aria-hidden="true" />
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--a-leaf)]" />
               <span>{isEs ? 'BD en vivo' : 'Live DB'}</span>
             </span>
           ) : null}
 
-          {/* Explicit 2-button EN | ES switcher */}
           <div
             role="group"
             aria-label={isEs ? 'Idioma' : 'Language'}
-            className="inline-flex h-11 items-center rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] p-0.5"
+            className="inline-flex h-11 items-center rounded-full border border-[var(--a-rule)] bg-[var(--a-bg)] p-0.5"
           >
-            <button
-              type="button"
-              onClick={() => setLang('en')}
-              aria-pressed={lang === 'en'}
-              className={`h-10 min-w-[38px] cursor-pointer rounded-full px-2.5 text-xs font-bold transition-colors ${
-                lang === 'en'
-                  ? 'bg-[var(--a-accent-fill)] text-white'
-                  : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang('es')}
-              aria-pressed={lang === 'es'}
-              className={`h-10 min-w-[38px] cursor-pointer rounded-full px-2.5 text-xs font-bold transition-colors ${
-                lang === 'es'
-                  ? 'bg-[var(--a-accent-fill)] text-white'
-                  : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
-              }`}
-            >
-              ES
-            </button>
+            {(['en', 'es'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                aria-pressed={lang === code}
+                className={`h-10 min-w-[40px] cursor-pointer rounded-full px-2.5 text-xs font-bold transition-colors ${
+                  lang === code
+                    ? 'bg-[var(--a-ink)] text-white'
+                    : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
+                }`}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
           </div>
 
-          {/* PDF trigger kept in header on sm+, tucked into storefront bar on 390px mobile for spacious top bar */}
           <button
             type="button"
             onClick={() => setPdfCatalogOpen(true)}
             className="hidden h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--a-rule)] bg-[var(--a-well)] px-3.5 text-xs font-semibold text-[var(--a-ink)] transition-colors hover:border-[var(--a-accent)] sm:inline-flex"
           >
-            <FileText className="h-4 w-4 shrink-0 text-[var(--a-pink)]" aria-hidden="true" />
+            <FileText className="h-4 w-4 shrink-0 text-[var(--a-accent)]" aria-hidden="true" />
             <span className="whitespace-nowrap">{copy.pdfCatalogBtn}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}
-            className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--a-accent-fill)] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)] whitespace-nowrap"
+            aria-label={isEs ? `Pedido, ${cartCount} artículos` : `Order, ${cartCount} items`}
+            className="inline-flex h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--a-accent-fill)] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--a-accent-fill-hover)]"
           >
             <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">{copy.cartBtn}</span>
-            <span className="font-num inline-flex min-w-[20px] items-center justify-center rounded-full bg-white/20 px-1.5 text-xs font-bold text-white">
+            <span
+              className={`font-num inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold ${
+                cartCount > 0 ? 'bg-[var(--a-yellow)] text-[var(--a-ink)]' : 'bg-white/20 text-white'
+              }`}
+            >
               {cartCount}
             </span>
           </button>
         </div>
       </div>
 
-      {/* Single-row 4-column stakeholder persona ribbon */}
+      {/* Demo view switcher — reads as a deliberate "view as" control, not primary navigation */}
       <nav
-        aria-label={isEs ? 'Cambiar vista de usuario' : 'Switch stakeholder view'}
-        className="border-t border-[var(--a-rule)] bg-[var(--a-surface)]/85"
+        aria-label={isEs ? 'Ver la demo como' : 'View demo as'}
+        className="border-t border-[var(--a-rule)] bg-[var(--a-bg)]"
       >
-        <div
-          role="tablist"
-          className="mx-auto grid max-w-6xl grid-cols-4 sm:flex sm:items-center sm:gap-2 sm:px-6"
-        >
-          {tabs.map((tab) => {
-            const selected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative flex h-11 cursor-pointer items-center justify-center gap-1.5 px-1 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
-                  selected
-                    ? 'text-[var(--a-accent-text)]'
-                    : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
-                }`}
-              >
-                <span className={selected ? 'text-[var(--a-pink)]' : ''}>{tab.icon}</span>
-                <span className="truncate sm:hidden">{tab.shortLabel}</span>
-                <span className="hidden sm:inline whitespace-nowrap">{tab.label}</span>
-                {selected ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-1 bottom-0 border-b-[3px] border-[var(--a-pink)]"
-                  />
-                ) : null}
-              </button>
-            );
-          })}
+        <div className="mx-auto flex max-w-6xl items-center sm:gap-3 sm:px-6">
+          <span className="hidden shrink-0 text-xs font-medium text-[var(--a-muted)] sm:inline">
+            {isEs ? 'Ver demo como' : 'View demo as'}
+          </span>
+          <div role="tablist" className="grid w-full grid-cols-4 sm:flex sm:w-auto sm:items-center sm:gap-1">
+            {tabs.map((tab) => {
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative flex h-11 cursor-pointer items-center justify-center gap-1.5 px-1 text-xs font-semibold transition-colors sm:px-3.5 sm:text-sm ${
+                    selected
+                      ? 'text-[var(--a-ink)]'
+                      : 'text-[var(--a-muted)] hover:text-[var(--a-ink)]'
+                  }`}
+                >
+                  <span className={selected ? 'text-[var(--a-accent)]' : ''}>{tab.icon}</span>
+                  <span className="truncate sm:hidden">{tab.shortLabel}</span>
+                  <span className="hidden whitespace-nowrap sm:inline">{tab.label}</span>
+                  {selected ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[var(--a-accent)]"
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </nav>
     </header>

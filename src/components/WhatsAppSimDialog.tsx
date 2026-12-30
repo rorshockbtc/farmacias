@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCheck, FileText, Send } from 'lucide-react';
 import { useAppState } from '@/context/AppStateContext';
+import { FlowerMark } from './BloomField';
 import { NativeDialog } from './NativeDialog';
 
 interface SimMsg {
@@ -82,10 +83,10 @@ export function WhatsAppSimDialog() {
     >
       <div className="overflow-hidden rounded-2xl border border-[var(--a-rule)] bg-[#EFEAE2]">
         {/* Realistic WhatsApp-style header bar */}
-        <div className="flex items-center justify-between gap-3 bg-[var(--a-accent-fill)] px-4 py-3 text-white">
+        <div className="flex items-center justify-between gap-3 bg-[#008069] px-4 py-3 text-white">
           <div className="flex items-center gap-2.5">
-            <span className="font-mark inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--a-pink)] text-lg font-extrabold text-white">
-              ❀
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white">
+              <FlowerMark size={36} />
             </span>
             <div>
               <p className="text-sm font-semibold leading-tight">
@@ -120,7 +121,7 @@ export function WhatsAppSimDialog() {
                   {!isCust ? (
                     <p
                       className={`mb-1 text-xs font-bold ${
-                        msg.sender === 'bot' ? 'text-[var(--a-accent-text)]' : 'text-[var(--a-pink-text)]'
+                        msg.sender === 'bot' ? 'text-[var(--a-accent-text)]' : 'text-[var(--a-leaf-text)]'
                       }`}
                     >
                       {msg.sender === 'bot'
@@ -135,7 +136,7 @@ export function WhatsAppSimDialog() {
                   <p className="whitespace-pre-line leading-relaxed">{msg.text}</p>
                   <p className="font-num mt-1 flex items-center justify-end gap-1 text-xs text-[var(--a-muted)]">
                     <span>{msg.time}</span>
-                    {isCust ? <CheckCheck className="h-3.5 w-3.5 text-[var(--a-accent)]" aria-hidden="true" /> : null}
+                    {isCust ? <CheckCheck className="h-3.5 w-3.5 text-[#53BDEB]" aria-hidden="true" /> : null}
                   </p>
                 </div>
               </div>
@@ -152,7 +153,7 @@ export function WhatsAppSimDialog() {
                 }}
                 className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--a-accent)]/30 bg-white px-4 py-3 text-left shadow-xs hover:bg-[var(--a-blue-soft)]"
               >
-                <FileText className="h-7 w-7 shrink-0 text-[var(--a-pink)]" aria-hidden="true" />
+                <FileText className="h-7 w-7 shrink-0 text-[var(--a-leaf)]" aria-hidden="true" />
                 <div>
                   <p className="text-sm font-bold text-[#111827]">
                     Catalogo_Farmacias_Las_Flores_Hoy.pdf
@@ -167,7 +168,7 @@ export function WhatsAppSimDialog() {
         </div>
 
         {/* Quick-reply pills + input */}
-        <div className="border-t border-black/10 bg-[#F7F4EE] p-3">
+        <div className="border-t border-black/10 bg-[#F4F7FC] p-3">
           <div className="flex flex-wrap gap-1.5 pb-2.5">
             {quickReplies.map((qr) => (
               <button
@@ -197,7 +198,7 @@ export function WhatsAppSimDialog() {
             <button
               type="submit"
               aria-label={isEs ? 'Enviar' : 'Send'}
-              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--a-accent-fill)] text-white hover:bg-[var(--a-accent-fill-hover)]"
+              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#008069] text-white hover:bg-[#006E5A]"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </button>
